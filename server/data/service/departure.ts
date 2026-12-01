@@ -62,30 +62,19 @@ export class Departure {
 
       if (connectionsFollowed >= maxConnectionsToFollow) break;
 
-      const nextService = await this.getNextServiceByVehicle(services);
+      const nextService = await service.getNextServiceByVehicle(services);
       if (nextService == null) break;
 
+      movementIndex = 1;
       service = nextService;
-      movementIndex = 0;
       connectionsFollowed++;
     }
 
+    // Trim back to the last servicing movement.
+    while (result.at(-1)?.isServicing === false) {
+      result.pop();
+    }
+
     return result;
-  }
-
-  async getNextServiceByVehicle(
-    services: ServiceRepository,
-  ): Promise<Service | null> {
-    if (this.service.nextServiceOfEntireVehicle == null) return null;
-
-    const connection = this.service.nextServiceOfEntireVehicle;
-    const sourceId = connection.otherServiceSourceId;
-    const intrasourceId = connection.otherServiceIntrasourceId;
-    const other = await services.requireService(sourceId, intrasourceId);
-
-    // corequery-gtfs should break connections if the next service is cancelled,
-    // so I don't think we'd ever hit this condition - at least, when using
-    // corequery-gtfs! I guess it's just in case?
-    return other.isCancelled ? null : other;
   }
 }

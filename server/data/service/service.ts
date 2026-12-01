@@ -6,6 +6,7 @@ import { itsOk } from "@dan-schel/js-utils";
 import type { ServiceOriginatingMovement } from "@/server/data/service/service-originating-movement.js";
 import type { ServiceTerminatingMovement } from "@/server/data/service/service-terminating-movement.js";
 import { getHexCodesForColor, type Color } from "@/server/data/color.js";
+import type { ServiceRepository } from "@/server/data/service/service-repository.js";
 
 type ServiceLiveDataType = "scheduled" | "updated" | "added";
 
@@ -88,6 +89,21 @@ export class Service {
 
   with(fields: Partial<ServiceFields>): Service {
     return new Service({ ...this, ...fields });
+  }
+
+  async getNextServiceByVehicle(
+    services: ServiceRepository,
+  ): Promise<Service | null> {
+    if (this.nextServiceOfEntireVehicle == null) return null;
+
+    // We shouldn't need to check that the other service wasn't cancelled or
+    // otherwise changed, because `corequery-gtfs` (or other service sources)
+    // should break connections (i.e. not supply them to Corequery) in
+    // situations where they no longer apply, e.g. due to realtime data updates.
+    return await services.requireService(
+      this.nextServiceOfEntireVehicle.otherServiceSourceId,
+      this.nextServiceOfEntireVehicle.otherServiceIntrasourceId,
+    );
   }
 
   getColorHexCodes() {

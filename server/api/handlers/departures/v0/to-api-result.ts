@@ -48,7 +48,7 @@ async function computeDestinationTexts<CustomContextType>(
 ) {
   const myTerminus = app.stops.require(service.termination.stopId).name;
 
-  const nextService = await getNextServiceIfApplicable(app, service);
+  const nextService = await service.getNextServiceByVehicle(app.services);
   if (nextService == null) {
     return { primary: myTerminus, secondary: null };
   }
@@ -63,17 +63,4 @@ async function computeDestinationTexts<CustomContextType>(
     primary: nextTerminus,
     secondary: `via ${myTerminus}`,
   };
-}
-
-async function getNextServiceIfApplicable<CustomContextType>(
-  app: Corequery<CustomContextType>,
-  service: Departure["service"],
-) {
-  if (service.nextServiceOfEntireVehicle == null) return null;
-
-  const connection = service.nextServiceOfEntireVehicle;
-  const sourceId = connection.otherServiceSourceId;
-  const intrasourceId = connection.otherServiceIntrasourceId;
-  const other = await app.services.requireService(sourceId, intrasourceId);
-  return other.isCancelled ? null : other;
 }
