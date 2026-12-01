@@ -8,32 +8,32 @@ type HexCodes = {
 
 const hexCodes: Record<Color, HexCodes> = {
   red: {
-    lightModeHexCode: "#db0f0f",
-    darkModeHexCode: "#ff5252",
+    lightModeHexCode: "#db0f0fff",
+    darkModeHexCode: "#ff5252ff",
   },
   yellow: {
-    lightModeHexCode: "#d19600",
-    darkModeHexCode: "#ffc124",
+    lightModeHexCode: "#d19600ff",
+    darkModeHexCode: "#ffc124ff",
   },
   green: {
-    lightModeHexCode: "#1caf0e",
-    darkModeHexCode: "#33d025",
+    lightModeHexCode: "#1caf0eff",
+    darkModeHexCode: "#33d025ff",
   },
   cyan: {
-    lightModeHexCode: "#00a7cc",
-    darkModeHexCode: "#1ad5ff",
+    lightModeHexCode: "#00a7ccff",
+    darkModeHexCode: "#1ad5ffff",
   },
   blue: {
-    lightModeHexCode: "#3352c1",
-    darkModeHexCode: "#8aa3ff",
+    lightModeHexCode: "#3352c1ff",
+    darkModeHexCode: "#8aa3ffff",
   },
   pink: {
-    lightModeHexCode: "#d73cab",
-    darkModeHexCode: "#ff61d2",
+    lightModeHexCode: "#d73cabff",
+    darkModeHexCode: "#ff61d2ff",
   },
   purple: {
-    lightModeHexCode: "#a135e3",
-    darkModeHexCode: "#cc7aff",
+    lightModeHexCode: "#a135e3ff",
+    darkModeHexCode: "#cc7affff",
   },
   gray: {
     lightModeHexCode: "#000714cc",

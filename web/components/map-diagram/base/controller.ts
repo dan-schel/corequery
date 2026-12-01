@@ -54,8 +54,7 @@ export abstract class BaseMapDiagramController<
     if (transparencyYLevel == null) return color;
 
     const transparencyStop = clamp(transparencyYLevel / this.height, 0, 1);
-    const alphaHex = Math.floor(TRANSPARENCY_PERCENTAGE * 255).toString(16);
-    const transparentColor = color + alphaHex.padStart(2, "0");
+    const transparentColor = `color-mix(in srgb, ${color} ${TRANSPARENCY_PERCENTAGE * 100}%, transparent)`;
 
     const gradient = this.ctx.createLinearGradient(0, 0, 0, this.height);
     gradient.addColorStop(0, transparentColor);
