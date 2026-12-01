@@ -122,8 +122,8 @@ export class Service {
     id: string;
     stops: { stopId: number; isServicing: boolean; time: Temporal.Instant }[];
     lineIds: number[];
-    previousServiceOfEntireVehicleId: string | null;
-    nextServiceOfEntireVehicleId: string | null;
+    previousServiceOfEntireVehicleId?: string | null;
+    nextServiceOfEntireVehicleId?: string | null;
   }) {
     // It's checked in the constructor, yes, but we have to validate here first
     // because we're about to rely on it below to form the movements.
