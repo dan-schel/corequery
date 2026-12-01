@@ -56,4 +56,11 @@ export const departureSchema = z.object({
     time: z.string(),
     formerTime: z.string().nullable(),
   }),
+
+  vehicleMovementsOfInterest: z
+    .object({
+      stopId: z.number(),
+      isServicing: z.boolean(),
+    })
+    .array(),
 });

@@ -33,7 +33,7 @@ export class Departure {
 
   async getVehicleMovementsOfInterest(
     services: ServiceRepository,
-    { maxConnectionsToFollow = 3 }: { maxConnectionsToFollow?: number },
+    { maxConnectionsToFollow = 3 }: { maxConnectionsToFollow?: number } = {},
   ): Promise<ServiceMovement[]> {
     let service = this.service;
     let movementIndex = this.movementIndex;

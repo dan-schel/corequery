@@ -9,11 +9,14 @@ export async function toApiResult<CustomContextType>(
   const { service, movement } = departure;
 
   const destinationTexts = await computeDestinationTexts(app, service);
+  const vehicleMovementsOfInterest =
+    await departure.getVehicleMovementsOfInterest(app.services);
 
   return {
     sourceId: service.sourceId,
     intrasourceId: service.intrasourceId,
 
+    // TODO: Remove these.
     primaryDestinationText: destinationTexts.primary,
     secondaryDestinationText: destinationTexts.secondary,
 
@@ -31,6 +34,11 @@ export async function toApiResult<CustomContextType>(
       formerTime:
         movement.formerTimeRelevantToDeparturesAlgorithm?.toString() ?? null,
     },
+
+    vehicleMovementsOfInterest: vehicleMovementsOfInterest.map((x) => ({
+      isServicing: x.isServicing,
+      stopId: x.stopId,
+    })),
   };
 }
 
