@@ -238,7 +238,7 @@ describe("Departure", () => {
     });
   });
 
-  it("includes at least one further movement when the departure isn't an arrival, even if it's the same stop again", async () => {
+  it("always includes the next movement (if available), even if it's the same stop again", async () => {
     const a = Service.simple({
       lineIds: [1],
       id: "a",
@@ -269,11 +269,22 @@ describe("Departure", () => {
         { stopId: 2, isServicing: true, time }, // <-- movementIndex is 1
         { stopId: 2, isServicing: true, time },
         { stopId: 2, isServicing: true, time },
+        { stopId: 3, isServicing: true, time }, // <-- movementIndex is later 4
+      ],
+      nextServiceOfEntireVehicleId: "d",
+    });
+
+    const d = Service.simple({
+      lineIds: [1],
+      id: "d",
+      stops: [
+        { stopId: 3, isServicing: true, time },
+        { stopId: 3, isServicing: true, time },
         { stopId: 3, isServicing: true, time },
       ],
     });
 
-    const { repository } = createRepository([a, b, c]);
+    const { repository } = createRepository([a, b, c, d]);
 
     const resultA = await new Departure({
       service: a,
@@ -288,6 +299,11 @@ describe("Departure", () => {
     const resultC = await new Departure({
       service: c,
       movementIndex: 1,
+    }).getVehicleMovementsOfInterest(repository);
+
+    const resultD = await new Departure({
+      service: c,
+      movementIndex: 4,
     }).getVehicleMovementsOfInterest(repository);
 
     // This is admittedly a strange case that I can't see ever happening in
@@ -319,6 +335,11 @@ describe("Departure", () => {
     expectStoppingPattern(resultC, [
       { stopId: 2, isServicing: true },
       { stopId: 2, isServicing: true },
+    ]);
+
+    expectStoppingPattern(resultD, [
+      { stopId: 3, isServicing: true },
+      { stopId: 3, isServicing: true },
     ]);
   });
 });

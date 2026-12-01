@@ -49,7 +49,24 @@ export class Departure {
       const movement = itsOk(service.movements[movementIndex]);
 
       if (movement.isServicing) {
-        if (seenServicedStops.has(movement.stopId)) break;
+        // If the service is stopping at a stop it's already stopped at before,
+        // the PREVIOUS stop it stopped at is the last "interesting" one, so
+        // we'll break here.
+        if (seenServicedStops.has(movement.stopId)) {
+          // But, in the weird situation where we haven't actually seen any
+          // other stops except this one, i.e. the departure was for stop A, and
+          // the next servicing stop is stop A again, then we wouldn't want to
+          // just return a result of length 1.
+          //
+          // Length 1 would mean this service is just an arrival, which
+          // terminates here and doesn't continue, but that's not true for this
+          // service. This service is gonna continue... back to here... somehow.
+          if (seenServicedStops.size === 1) {
+            result.push(movement);
+          }
+
+          break;
+        }
         seenServicedStops.add(movement.stopId);
       }
 
