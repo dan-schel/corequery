@@ -37,15 +37,17 @@ describe("Departure", () => {
       ]);
     });
 
-    it("includes at least one further movement when the departure isn't an arrival, even if it's the same stop again", async () => {
+    it('doesn\'t even consider the full service "interesting" if it duplicates a stop', async () => {
       const service = Service.simple({
         lineIds: [1],
         id: "a",
         stops: [
-          { stopId: 1, isServicing: true, time },
-          { stopId: 2, isServicing: true, time }, // <-- movementIndex is 1
+          { stopId: 1, isServicing: true, time }, // <-- movementIndex is 0
           { stopId: 2, isServicing: true, time },
-          { stopId: 3, isServicing: true, time },
+          { stopId: 3, isServicing: false, time },
+          { stopId: 4, isServicing: true, time },
+          { stopId: 1, isServicing: true, time },
+          { stopId: 5, isServicing: true, time },
         ],
       });
 
@@ -53,30 +55,15 @@ describe("Departure", () => {
 
       const result = await new Departure({
         service,
-        movementIndex: 1,
+        movementIndex: 0,
       }).getVehicleMovementsOfInterest(repository);
 
-      // This is admittedly a strange case that I can't see ever happening in
-      // real life. The train's next stop is... here again?? Idk, maybe the
-      // train moved into a siding and then comes back out, and they allow
-      // passengers to stay on in the meantime or something.
-      //
-      // Regardless, if we trimmed the next stop, the frontend will think this
-      // is an arrival, even though it isn't!
-      //
-      // This case is kinda similar to the "arrival which continues" situation
-      // at Flinders Street, where a terminating train forms a new service, and
-      // we don't want to show the terminating service as an "arrival". We just
-      // show the next service, even when the "no arrivals" filter is disabled.
-      //
-      // Similarly, if the trains next stop is here again, showing "Arrival"
-      // would be misleading. We want to show where the train goes next!
       expectStoppingPattern(result, [
+        { stopId: 1, isServicing: true },
         { stopId: 2, isServicing: true },
-        { stopId: 2, isServicing: true },
+        { stopId: 3, isServicing: false },
+        { stopId: 4, isServicing: true },
       ]);
-
-      expect(result[0]).toBe(service.movements[1]);
     });
 
     it("follows multiple connections without duplicating their shared stops", async () => {
@@ -249,6 +236,48 @@ describe("Departure", () => {
 
       expect(getService.mock.calls).toEqual([["b"]]);
     });
+  });
+
+  it("includes at least one further movement when the departure isn't an arrival, even if it's the same stop again", async () => {
+    const service = Service.simple({
+      lineIds: [1],
+      id: "a",
+      stops: [
+        { stopId: 1, isServicing: true, time },
+        { stopId: 2, isServicing: true, time }, // <-- movementIndex is 1
+        { stopId: 2, isServicing: true, time },
+        { stopId: 3, isServicing: true, time },
+      ],
+    });
+
+    const { repository } = createRepository([service]);
+
+    const result = await new Departure({
+      service,
+      movementIndex: 1,
+    }).getVehicleMovementsOfInterest(repository);
+
+    // This is admittedly a strange case that I can't see ever happening in
+    // real life. The train's next stop is... here again?? Idk, maybe the
+    // train moved into a siding and then comes back out, and they allow
+    // passengers to stay on in the meantime or something.
+    //
+    // Regardless, if we trimmed the next stop, the frontend will think this
+    // is an arrival, even though it isn't!
+    //
+    // This case is kinda similar to the "arrival which continues" situation
+    // at Flinders Street, where a terminating train forms a new service, and
+    // we don't want to show the terminating service as an "arrival". We just
+    // show the next service, even when the "no arrivals" filter is disabled.
+    //
+    // Similarly, if the trains next stop is here again, showing "Arrival"
+    // would be misleading. We want to show where the train goes next!
+    expectStoppingPattern(result, [
+      { stopId: 2, isServicing: true },
+      { stopId: 2, isServicing: true },
+    ]);
+
+    expect(result[0]).toBe(service.movements[1]);
   });
 });
 
