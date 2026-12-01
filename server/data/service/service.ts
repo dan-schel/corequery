@@ -1,12 +1,14 @@
-import type { Tags } from "@/server/data/tags.js";
+import { Tags } from "@/server/data/tags.js";
 import type { ServiceMovement } from "@/server/data/service/service-movement.js";
 import type { ServiceConnection } from "@/server/data/service/connection/service-connection.js";
-import type { EntireVehicleFormsServiceConnection } from "@/server/data/service/connection/entire-vehicle-forms-service-connection.js";
+import { EntireVehicleFormsServiceConnection } from "@/server/data/service/connection/entire-vehicle-forms-service-connection.js";
 import { itsOk } from "@dan-schel/js-utils";
-import type { ServiceOriginatingMovement } from "@/server/data/service/service-originating-movement.js";
-import type { ServiceTerminatingMovement } from "@/server/data/service/service-terminating-movement.js";
+import { ServiceOriginatingMovement } from "@/server/data/service/service-originating-movement.js";
+import { ServiceTerminatingMovement } from "@/server/data/service/service-terminating-movement.js";
 import { getHexCodesForColor, type Color } from "@/server/data/color.js";
 import type { ServiceRepository } from "@/server/data/service/service-repository.js";
+import { ServicePassingMovement } from "@/server/data/service/service-passing-movement.js";
+import { ServiceRegularMovement } from "@/server/data/service/service-regular-movement.js";
 
 type ServiceLiveDataType = "scheduled" | "updated" | "added";
 
@@ -108,5 +110,109 @@ export class Service {
 
   getColorHexCodes() {
     return this.color != null ? getHexCodesForColor(this.color) : null;
+  }
+
+  static simple({
+    id,
+    stops,
+    lineIds,
+    previousServiceOfEntireVehicleId = null,
+    nextServiceOfEntireVehicleId = null,
+  }: {
+    id: string;
+    stops: { stopId: number; isServicing: boolean; time: Temporal.Instant }[];
+    lineIds: number[];
+    previousServiceOfEntireVehicleId: string | null;
+    nextServiceOfEntireVehicleId: string | null;
+  }) {
+    // It's checked in the constructor, yes, but we have to validate here first
+    // because we're about to rely on it below to form the movements.
+    if (stops.length < 2) throw new Error("Cannot form service.");
+
+    const origination = itsOk(stops[0]);
+    const termination = itsOk(stops.at(-1));
+
+    // Same with these checks.
+    if (!origination.isServicing) throw new Error("First stop was passing.");
+    if (!termination.isServicing) throw new Error("Last stop was passing.");
+
+    const movements = [
+      new ServiceOriginatingMovement({
+        stopId: origination.stopId,
+        originalPositionId: null,
+        currentPositionId: null,
+
+        departureTimeType: "scheduled-time" as const,
+        departureTime: origination.time,
+        formerDepartureTime: null,
+      }),
+
+      ...stops.slice(1, -1).map(({ stopId, isServicing, time }) => {
+        if (!isServicing) return new ServicePassingMovement({ stopId });
+
+        return new ServiceRegularMovement({
+          stopId,
+          originalPositionId: null,
+          currentPositionId: null,
+
+          arrivalTimeType: "scheduled-time" as const,
+          arrivalTime: time,
+          formerArrivalTime: null,
+
+          departureTimeType: "scheduled-time" as const,
+          departureTime: time,
+          formerDepartureTime: null,
+
+          picksUp: true,
+          dropsOff: true,
+        });
+      }),
+
+      new ServiceTerminatingMovement({
+        stopId: termination.stopId,
+        originalPositionId: null,
+        currentPositionId: null,
+
+        arrivalTimeType: "scheduled-time" as const,
+        arrivalTime: termination.time,
+        formerArrivalTime: null,
+      }),
+    ];
+
+    const connections: EntireVehicleFormsServiceConnection[] = [];
+
+    if (previousServiceOfEntireVehicleId != null) {
+      connections.push(
+        new EntireVehicleFormsServiceConnection({
+          direction: "from-other",
+          otherServiceSourceId: "test",
+          otherServiceIntrasourceId: previousServiceOfEntireVehicleId,
+        }),
+      );
+    }
+    if (nextServiceOfEntireVehicleId != null) {
+      connections.push(
+        new EntireVehicleFormsServiceConnection({
+          direction: "to-other",
+          otherServiceSourceId: "test",
+          otherServiceIntrasourceId: nextServiceOfEntireVehicleId,
+        }),
+      );
+    }
+
+    return new Service({
+      sourceId: "test",
+      intrasourceId: id,
+
+      lineIds,
+      tags: Tags.EMPTY,
+      color: null,
+
+      liveDataType: "scheduled",
+      movements: movements,
+      isCancelled: false,
+
+      connections: connections,
+    });
   }
 }
