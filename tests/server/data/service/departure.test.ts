@@ -239,7 +239,7 @@ describe("Departure", () => {
   });
 
   it("includes at least one further movement when the departure isn't an arrival, even if it's the same stop again", async () => {
-    const service = Service.simple({
+    const a = Service.simple({
       lineIds: [1],
       id: "a",
       stops: [
@@ -250,10 +250,43 @@ describe("Departure", () => {
       ],
     });
 
-    const { repository } = createRepository([service]);
+    const b = Service.simple({
+      lineIds: [1],
+      id: "a",
+      stops: [
+        { stopId: 1, isServicing: true, time }, // <-- movementIndex is 0
+        { stopId: 2, isServicing: false, time },
+        { stopId: 1, isServicing: true, time },
+        { stopId: 3, isServicing: true, time },
+      ],
+    });
 
-    const result = await new Departure({
-      service,
+    const c = Service.simple({
+      lineIds: [1],
+      id: "c",
+      stops: [
+        { stopId: 1, isServicing: true, time },
+        { stopId: 2, isServicing: true, time }, // <-- movementIndex is 1
+        { stopId: 2, isServicing: true, time },
+        { stopId: 2, isServicing: true, time },
+        { stopId: 3, isServicing: true, time },
+      ],
+    });
+
+    const { repository } = createRepository([a, b, c]);
+
+    const resultA = await new Departure({
+      service: a,
+      movementIndex: 1,
+    }).getVehicleMovementsOfInterest(repository);
+
+    const resultB = await new Departure({
+      service: b,
+      movementIndex: 0,
+    }).getVehicleMovementsOfInterest(repository);
+
+    const resultC = await new Departure({
+      service: c,
       movementIndex: 1,
     }).getVehicleMovementsOfInterest(repository);
 
@@ -272,12 +305,21 @@ describe("Departure", () => {
     //
     // Similarly, if the trains next stop is here again, showing "Arrival"
     // would be misleading. We want to show where the train goes next!
-    expectStoppingPattern(result, [
+    expectStoppingPattern(resultA, [
       { stopId: 2, isServicing: true },
       { stopId: 2, isServicing: true },
     ]);
 
-    expect(result[0]).toBe(service.movements[1]);
+    expectStoppingPattern(resultB, [
+      { stopId: 1, isServicing: true },
+      { stopId: 2, isServicing: false },
+      { stopId: 1, isServicing: true },
+    ]);
+
+    expectStoppingPattern(resultC, [
+      { stopId: 2, isServicing: true },
+      { stopId: 2, isServicing: true },
+    ]);
   });
 });
 
