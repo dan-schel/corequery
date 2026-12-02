@@ -57,14 +57,14 @@ export function Departure(props: DepartureProps) {
           >
             {primaryDestinationStr}
           </TextBlock>
-          {/* {props.departure.secondaryDestinationText != null && (
+          {/* {secondaryDestinationStr != null && (
             <TextBlock
               style={"departure-info"}
               class="shrink min-w-0"
               dynamicColor={props.departure.color}
               oneLine
             >
-              {props.departure.secondaryDestinationText}
+              {secondaryDestinationStr}
             </TextBlock>
           )} */}
         </Row>
