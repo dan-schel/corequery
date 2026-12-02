@@ -1,21 +1,30 @@
 import type { DeparturesV0ApiDeparture } from "@/server/api/handlers/departures/v0/index.js";
 import type { Corequery } from "@/server/corequery.js";
 import type { Departure } from "@/server/data/index.js";
+import { itsOk } from "@dan-schel/js-utils";
 
 export async function toApiResult<CustomContextType>(
   app: Corequery<CustomContextType>,
-  departure: Departure,
+  dep: Departure,
 ): Promise<DeparturesV0ApiDeparture> {
-  const { service, movement } = departure;
+  const { service, movement, movementIndex } = dep;
 
-  const destinationTexts = await computeDestinationTexts(app, service);
+  const vehicleMOIs = await dep.getVehicleMovementsOfInterest(app.services);
+
+  // The departure movement itself should always be the first stop, so this
+  // shouldn't be possible.
+  if (vehicleMOIs.length === 0) throw new Error();
+
+  const lastStopOfInterest = itsOk(vehicleMOIs.at(-1)).stopId;
+  const lastStopOfInterestName = app.stops.require(lastStopOfInterest).name;
+  const isArrival = vehicleMOIs.length === 1;
 
   return {
     sourceId: service.sourceId,
     intrasourceId: service.intrasourceId,
 
-    primaryDestinationText: destinationTexts.primary,
-    secondaryDestinationText: destinationTexts.secondary,
+    primaryDestinationText: isArrival ? "Arrival" : lastStopOfInterestName,
+    secondaryDestinationText: app.getViaStringForDeparture(dep, vehicleMOIs),
 
     lineIds: service.lineIds,
     color: service.getColorHexCodes(),
@@ -23,49 +32,32 @@ export async function toApiResult<CustomContextType>(
     isCancelled: service.isCancelled,
 
     movement: {
-      index: departure.movementIndex,
+      index: movementIndex,
       positionId: movement.currentPositionId,
 
       timeType: movement.timeTypeRelevantToDeparturesAlgorithm,
       time: movement.timeRelevantToDeparturesAlgorithm.toString(),
       formerTime:
         movement.formerTimeRelevantToDeparturesAlgorithm?.toString() ?? null,
+
+      // Note that the value of `picksUp` would erroneously be false for
+      // terminating movements for services which continue, though in reality,
+      // those services are always filtered out (by `corequery-gtfs`, regardless
+      // of filter), so it's a non issue.
+      //
+      // Drops off isn't currently needed by the frontend for any reason. If we
+      // decide to add `dropsOff` later, the same issue (but in reverse) for
+      // originating movements of services which formed from a continuing
+      // service would apply (it would be false, even though that originating
+      // movement is actually kinda a regular movement when you consider the
+      // services as being "joined").
+      picksUp: movement.picksUp,
     },
+
+    originStopId: service.origination.stopId,
+    vehicleMovementsOfInterest: vehicleMOIs.map((x) => ({
+      stopId: x.stopId,
+      isServicing: x.isServicing,
+    })),
   };
-}
-
-async function computeDestinationTexts<CustomContextType>(
-  app: Corequery<CustomContextType>,
-  service: Departure["service"],
-) {
-  const myTerminus = app.stops.require(service.termination.stopId).name;
-
-  const nextService = await getNextServiceIfApplicable(app, service);
-  if (nextService == null) {
-    return { primary: myTerminus, secondary: null };
-  }
-
-  // TODO: Crawl the connections until either the chain ends, or we find a
-  // servicing movement at a stop which was already serviced. Once we find
-  // that repeated servicing movement, we use the previous servicing movement
-  // as the "destination".
-  const nextTerminus = app.stops.require(nextService.termination.stopId).name;
-
-  return {
-    primary: nextTerminus,
-    secondary: `via ${myTerminus}`,
-  };
-}
-
-async function getNextServiceIfApplicable<CustomContextType>(
-  app: Corequery<CustomContextType>,
-  service: Departure["service"],
-) {
-  if (service.nextServiceOfEntireVehicle == null) return null;
-
-  const connection = service.nextServiceOfEntireVehicle;
-  const sourceId = connection.otherServiceSourceId;
-  const intrasourceId = connection.otherServiceIntrasourceId;
-  const other = await app.services.requireService(sourceId, intrasourceId);
-  return other.isCancelled ? null : other;
 }

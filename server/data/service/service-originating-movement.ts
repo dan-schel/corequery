@@ -43,6 +43,14 @@ export class ServiceOriginatingMovement {
     return true as const;
   }
 
+  get picksUp() {
+    return true;
+  }
+
+  get dropsOff() {
+    return false;
+  }
+
   get isNonTerminal() {
     return false as const;
   }

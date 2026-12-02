@@ -26,6 +26,11 @@ export function Departure(props: DepartureProps) {
     [props.departure, currentMinute, foda.formatTimezone],
   );
 
+  const stoppingPatternStr = useMemo(() => {
+    const getStopName = (stopId: number) => foda.stops.require(stopId).name;
+    return props.departure.getStoppingPatternFormatter(getStopName).run();
+  }, [props.departure, foda]);
+
   // TODO: When trips are replaced, they can have a "former" primary
   // destination, e.g. a Traralgon train which is "replaced" to terminate at
   // Morwell. In this situation, we should show the old destination struck out.
@@ -68,7 +73,7 @@ export function Departure(props: DepartureProps) {
             }
             oneLine
           >
-            The stopping pattern goes here
+            {stoppingPatternStr}
           </TextBlock>
           <DepartureInfoRow
             times={formattedTimes}
