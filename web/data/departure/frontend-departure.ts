@@ -1,6 +1,7 @@
 import type { DEPARTURES_V0 } from "@/shared/apis";
 import type { TextColor } from "@/web/components/core/ColoredText";
 import { FormattedServiceTimes } from "@/web/components/service-times/formatted-service-times";
+import { FrontendDepartureVehicleMovementsOfInterest } from "@/web/data/departure/frontend-departure-vehicle-movements-of-interest";
 import type { FrontendServiceTimeType } from "@/web/data/service/frontend-service-movement";
 import type { ClientFodaSyncedResultOf } from "@/web/hooks/api/types";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
@@ -14,8 +15,6 @@ type FrontendDepartureFields = {
   readonly intrasourceId: string;
 
   readonly lineIds: readonly number[];
-  readonly primaryDestinationText: string;
-  readonly secondaryDestinationText: string | null;
   readonly color: TextColor | null;
 
   readonly isCancelled: boolean;
@@ -26,6 +25,8 @@ type FrontendDepartureFields = {
   readonly time: Temporal.Instant;
   readonly formerTime: Temporal.Instant | null;
   readonly movementIndex: number;
+
+  readonly vehicleMovementsOfInterest: FrontendDepartureVehicleMovementsOfInterest;
 };
 
 export class FrontendDeparture {
@@ -33,8 +34,6 @@ export class FrontendDeparture {
   readonly intrasourceId: string;
 
   readonly lineIds: readonly number[];
-  readonly primaryDestinationText: string;
-  readonly secondaryDestinationText: string | null;
   readonly color: TextColor | null;
 
   readonly isCancelled: boolean;
@@ -46,13 +45,13 @@ export class FrontendDeparture {
   readonly formerTime: Temporal.Instant | null;
   readonly movementIndex: number;
 
+  readonly vehicleMovementsOfInterest: FrontendDepartureVehicleMovementsOfInterest;
+
   constructor(fields: FrontendDepartureFields) {
     this.sourceId = fields.sourceId;
     this.intrasourceId = fields.intrasourceId;
 
     this.lineIds = fields.lineIds;
-    this.primaryDestinationText = fields.primaryDestinationText;
-    this.secondaryDestinationText = fields.secondaryDestinationText;
     this.color = fields.color;
 
     this.isCancelled = fields.isCancelled;
@@ -63,6 +62,8 @@ export class FrontendDeparture {
     this.time = fields.time;
     this.formerTime = fields.formerTime;
     this.movementIndex = fields.movementIndex;
+
+    this.vehicleMovementsOfInterest = fields.vehicleMovementsOfInterest;
   }
 
   get servicePageUrl() {
@@ -83,8 +84,6 @@ export class FrontendDeparture {
       intrasourceId: departure.intrasourceId,
 
       lineIds: departure.lineIds,
-      primaryDestinationText: departure.primaryDestinationText,
-      secondaryDestinationText: departure.secondaryDestinationText,
       color: departure.color,
 
       isCancelled: departure.isCancelled,
@@ -98,6 +97,11 @@ export class FrontendDeparture {
           ? Temporal.Instant.from(departure.movement.formerTime)
           : null,
       movementIndex: departure.movement.index,
+
+      vehicleMovementsOfInterest:
+        new FrontendDepartureVehicleMovementsOfInterest(
+          departure.vehicleMovementsOfInterest,
+        ),
     });
   }
 

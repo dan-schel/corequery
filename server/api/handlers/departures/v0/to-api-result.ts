@@ -8,17 +8,12 @@ export async function toApiResult<CustomContextType>(
 ): Promise<DeparturesV0ApiDeparture> {
   const { service, movement } = departure;
 
-  const destinationTexts = await computeDestinationTexts(app, service);
   const vehicleMovementsOfInterest =
     await departure.getVehicleMovementsOfInterest(app.services);
 
   return {
     sourceId: service.sourceId,
     intrasourceId: service.intrasourceId,
-
-    // TODO: Remove these.
-    primaryDestinationText: destinationTexts.primary,
-    secondaryDestinationText: destinationTexts.secondary,
 
     lineIds: service.lineIds,
     color: service.getColorHexCodes(),
@@ -36,31 +31,8 @@ export async function toApiResult<CustomContextType>(
     },
 
     vehicleMovementsOfInterest: vehicleMovementsOfInterest.map((x) => ({
-      isServicing: x.isServicing,
       stopId: x.stopId,
+      isServicing: x.isServicing,
     })),
-  };
-}
-
-async function computeDestinationTexts<CustomContextType>(
-  app: Corequery<CustomContextType>,
-  service: Departure["service"],
-) {
-  const myTerminus = app.stops.require(service.termination.stopId).name;
-
-  const nextService = await service.getNextServiceByVehicle(app.services);
-  if (nextService == null) {
-    return { primary: myTerminus, secondary: null };
-  }
-
-  // TODO: Crawl the connections until either the chain ends, or we find a
-  // servicing movement at a stop which was already serviced. Once we find
-  // that repeated servicing movement, we use the previous servicing movement
-  // as the "destination".
-  const nextTerminus = app.stops.require(nextService.termination.stopId).name;
-
-  return {
-    primary: nextTerminus,
-    secondary: `via ${myTerminus}`,
   };
 }
