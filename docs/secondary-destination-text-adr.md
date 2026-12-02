@@ -10,6 +10,7 @@ User settings will likely want to modify the structure of the primary/secondary 
   - Watergardens via Town Hall
   - Town Hall, then Watergardens
   - Watergardens (Town Hall is implied?)
+  - Watergardens via Metro Tunnel
 
 - A train at South Yarra going to Flinders Street via the City Loop:
   - Flinders Street via City Loop
