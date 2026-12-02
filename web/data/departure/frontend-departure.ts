@@ -101,6 +101,8 @@ export class FrontendDeparture {
       vehicleMovementsOfInterest:
         new FrontendDepartureVehicleMovementsOfInterest(
           departure.vehicleMovementsOfInterest,
+          departure.originStopId,
+          departure.movement.picksUp,
         ),
     });
   }

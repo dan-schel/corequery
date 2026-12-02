@@ -28,8 +28,22 @@ export async function toApiResult<CustomContextType>(
       time: movement.timeRelevantToDeparturesAlgorithm.toString(),
       formerTime:
         movement.formerTimeRelevantToDeparturesAlgorithm?.toString() ?? null,
+
+      // Note that the value of `picksUp` would erroneously be false for
+      // terminating movements for services which continue, though in reality,
+      // those services are always filtered out (by `corequery-gtfs`, regardless
+      // of filter), so it's a non issue.
+      //
+      // Drops off isn't currently needed by the frontend for any reason. If we
+      // decide to add `dropsOff` later, the same issue (but in reverse) for
+      // originating movements of services which formed from a continuing
+      // service would apply (it would be false, even though that originating
+      // movement is actually kinda a regular movement when you consider the
+      // services as being "joined").
+      picksUp: movement.picksUp,
     },
 
+    originStopId: service.origination.stopId,
     vehicleMovementsOfInterest: vehicleMovementsOfInterest.map((x) => ({
       stopId: x.stopId,
       isServicing: x.isServicing,

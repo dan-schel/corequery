@@ -9,6 +9,8 @@ type VehicleMovementsOfInterestFromApi = ClientFodaSyncedResultOf<
 export class FrontendDepartureVehicleMovementsOfInterest {
   constructor(
     private readonly _raw: readonly VehicleMovementsOfInterestFromApi[],
+    private readonly _originStopId: number,
+    private readonly _picksUp: boolean,
   ) {
     if (this._raw.length < 1) throw new Error("Length must be 1+.");
 
@@ -24,16 +26,13 @@ export class FrontendDepartureVehicleMovementsOfInterest {
   }
 
   getStoppingPatternString(getStopName: (stopId: number) => string) {
-    // TODO: The API needs to return the origin stop ID.
-    // if (this._isArrival()) {
-    //   return `Arrival from ${getStopName(departure.pattern.origin.stop)}`;
-    // }
+    if (this._isArrival()) {
+      return `Arrival from ${getStopName(this._originStopId)}`;
+    }
 
-    // TODO: The API needs to return the picksUp and dropsOff values for the
-    // "perspective" movement.
-    // if (!departure.perspective.picksUp) {
-    //   return "Do not board - Not taking additional passengers";
-    // }
+    if (this._picksUp === false) {
+      return "Do not board - Not taking additional passengers";
+    }
 
     const stops = this._raw.map((x, i) => ({
       name: getStopName(x.stopId),
@@ -53,7 +52,7 @@ export class FrontendDepartureVehicleMovementsOfInterest {
       return `Stops all stations to ${lastStop.name}`;
     }
 
-    // Check for a (semi-)continuous run of express stops.
+    // Check for a semi-continuous run of express stops.
     const lastBeforeExpress = Math.min(...express.map((x) => x.index)) - 1;
     const firstAfterExpress = Math.max(...express.map((x) => x.index)) + 1;
     const servedInExpressSection = stops
