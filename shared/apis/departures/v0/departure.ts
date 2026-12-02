@@ -4,6 +4,9 @@ export const departureSchema = z.object({
   sourceId: z.string(),
   intrasourceId: z.string(),
 
+  primaryDestinationText: z.string(),
+  secondaryDestinationText: z.string().nullable(),
+
   lineIds: z.number().array().readonly(),
   color: z
     .object({
@@ -14,14 +17,11 @@ export const departureSchema = z.object({
 
   isCancelled: z.boolean(),
 
-  originStopId: z.number(),
-
   movement: z.object({
     // So that it can link to a service page.
     index: z.number(),
 
     positionId: z.number().nullable(),
-    picksUp: z.boolean(),
 
     // "time" not "departureTime", as for arrivals it'll be the arrival time.
     timeType: z.enum([
@@ -31,8 +31,11 @@ export const departureSchema = z.object({
     ]),
     time: z.string(),
     formerTime: z.string().nullable(),
+
+    picksUp: z.boolean(),
   }),
 
+  originStopId: z.number(),
   vehicleMovementsOfInterest: z
     .object({
       stopId: z.number(),

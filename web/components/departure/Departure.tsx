@@ -26,21 +26,10 @@ export function Departure(props: DepartureProps) {
     [props.departure, currentMinute, foda.formatTimezone],
   );
 
-  const primaryDestinationStr = useMemo(
-    () =>
-      props.departure.vehicleMovementsOfInterest.getPrimaryDestinationString(
-        (stopId) => foda.stops.require(stopId).name,
-      ),
-    [props.departure, foda],
-  );
-
-  const stoppingPatternStr = useMemo(
-    () =>
-      props.departure.vehicleMovementsOfInterest.getStoppingPatternString(
-        (stopId) => foda.stops.require(stopId).name,
-      ),
-    [props.departure, foda],
-  );
+  const stoppingPatternStr = useMemo(() => {
+    const getStopName = (stopId: number) => foda.stops.require(stopId).name;
+    return props.departure.getStoppingPatternFormatter(getStopName).run();
+  }, [props.departure, foda]);
 
   // TODO: When trips are replaced, they can have a "former" primary
   // destination, e.g. a Traralgon train which is "replaced" to terminate at
@@ -55,18 +44,18 @@ export function Departure(props: DepartureProps) {
             style={"departure-headline-strong"}
             dynamicColor={props.departure.color}
           >
-            {primaryDestinationStr}
+            {props.departure.primaryDestinationText}
           </TextBlock>
-          {/* {secondaryDestinationStr != null && (
+          {props.departure.secondaryDestinationText != null && (
             <TextBlock
               style={"departure-info"}
               class="shrink min-w-0"
               dynamicColor={props.departure.color}
               oneLine
             >
-              {secondaryDestinationStr}
+              {props.departure.secondaryDestinationText}
             </TextBlock>
-          )} */}
+          )}
         </Row>
         <ServiceTimesText
           style="departure"

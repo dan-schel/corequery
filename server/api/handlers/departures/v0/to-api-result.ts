@@ -1,19 +1,30 @@
 import type { DeparturesV0ApiDeparture } from "@/server/api/handlers/departures/v0/index.js";
 import type { Corequery } from "@/server/corequery.js";
 import type { Departure } from "@/server/data/index.js";
+import { itsOk } from "@dan-schel/js-utils";
 
 export async function toApiResult<CustomContextType>(
   app: Corequery<CustomContextType>,
-  departure: Departure,
+  dep: Departure,
 ): Promise<DeparturesV0ApiDeparture> {
-  const { service, movement } = departure;
+  const { service, movement, movementIndex } = dep;
 
-  const vehicleMovementsOfInterest =
-    await departure.getVehicleMovementsOfInterest(app.services);
+  const vehicleMOIs = await dep.getVehicleMovementsOfInterest(app.services);
+
+  // The departure movement itself should always be the first stop, so this
+  // shouldn't be possible.
+  if (vehicleMOIs.length === 0) throw new Error();
+
+  const lastStopOfInterest = itsOk(vehicleMOIs.at(-1)).stopId;
+  const lastStopOfInterestName = app.stops.require(lastStopOfInterest).name;
+  const isArrival = vehicleMOIs.length === 1;
 
   return {
     sourceId: service.sourceId,
     intrasourceId: service.intrasourceId,
+
+    primaryDestinationText: isArrival ? "Arrival" : lastStopOfInterestName,
+    secondaryDestinationText: app.getViaStringForDeparture(dep, vehicleMOIs),
 
     lineIds: service.lineIds,
     color: service.getColorHexCodes(),
@@ -21,7 +32,7 @@ export async function toApiResult<CustomContextType>(
     isCancelled: service.isCancelled,
 
     movement: {
-      index: departure.movementIndex,
+      index: movementIndex,
       positionId: movement.currentPositionId,
 
       timeType: movement.timeTypeRelevantToDeparturesAlgorithm,
@@ -44,7 +55,7 @@ export async function toApiResult<CustomContextType>(
     },
 
     originStopId: service.origination.stopId,
-    vehicleMovementsOfInterest: vehicleMovementsOfInterest.map((x) => ({
+    vehicleMovementsOfInterest: vehicleMOIs.map((x) => ({
       stopId: x.stopId,
       isServicing: x.isServicing,
     })),

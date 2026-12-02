@@ -9,6 +9,7 @@ import type {
   FooterConfig,
   LandingPageConfig,
   TerminologyConfig,
+  GetViaStringForDepartureConfig,
 } from "@/server/config/index.js";
 import { getCorequeryPackageVersion } from "@/server/get-corequery-package-version.js";
 import type { Logger } from "@/server/logger/logger.js";
@@ -41,6 +42,7 @@ export class Corequery<CustomContextType = unknown> {
   readonly aboutPageConfig: AboutPageConfig;
   readonly terminologyConfig: TerminologyConfig;
   readonly formatTimezone: string;
+  readonly getViaStringForDeparture: GetViaStringForDepartureConfig;
 
   readonly custom: CustomContextType;
 
@@ -88,6 +90,8 @@ export class Corequery<CustomContextType = unknown> {
     this.aboutPageConfig = this._config.aboutPage;
     this.terminologyConfig = this._config.terminology;
     this.formatTimezone = this._config.formatTimezone;
+    this.getViaStringForDeparture =
+      this._config.getViaStringForDeparture ?? (() => null);
 
     this.custom = this._config.custom;
 

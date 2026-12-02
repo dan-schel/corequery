@@ -1,41 +1,30 @@
-import type { DEPARTURES_V0 } from "@/shared/apis";
-import type { ClientFodaSyncedResultOf } from "@/web/hooks/api/types";
+import type { VehicleMovementsOfInterest } from "@/web/data/departure/frontend-departure";
 import { itsOk, listifyAnd } from "@dan-schel/js-utils";
 
-type VehicleMovementsOfInterestFromApi = ClientFodaSyncedResultOf<
-  typeof DEPARTURES_V0
->["feeds"][number]["departures"][number]["vehicleMovementsOfInterest"][number];
-
-export class FrontendDepartureVehicleMovementsOfInterest {
+export class FrontendDepartureStoppingPatternFormatter {
   constructor(
-    private readonly _raw: readonly VehicleMovementsOfInterestFromApi[],
+    private readonly _vehicleMOIs: VehicleMovementsOfInterest,
     private readonly _originStopId: number,
     private readonly _picksUp: boolean,
+    private readonly _getStopName: (stopId: number) => string,
   ) {
-    if (this._raw.length < 1) throw new Error("Length must be 1+.");
+    if (this._vehicleMOIs.length < 1) throw new Error("Vehicle MOIs invalid.");
 
-    const lastEntry = itsOk(this._raw[this._raw.length - 1]);
-    if (!lastEntry.isServicing) throw new Error("Last stop must be servicing.");
+    const lastEntry = itsOk(this._vehicleMOIs[this._vehicleMOIs.length - 1]);
+    if (!lastEntry.isServicing) throw new Error("Last vehicle MOI invalid.");
   }
 
-  getPrimaryDestinationString(getStopName: (stopId: number) => string) {
-    if (this._isArrival()) return "Arrival";
-
-    const lastStopId = itsOk(this._raw[this._raw.length - 1]).stopId;
-    return getStopName(lastStopId);
-  }
-
-  getStoppingPatternString(getStopName: (stopId: number) => string) {
+  run() {
     if (this._isArrival()) {
-      return `Arrival from ${getStopName(this._originStopId)}`;
+      return `Arrival from ${this._getStopName(this._originStopId)}`;
     }
 
     if (this._picksUp === false) {
       return "Do not board - Not taking additional passengers";
     }
 
-    const stops = this._raw.map((x, i) => ({
-      name: getStopName(x.stopId),
+    const stops = this._vehicleMOIs.map((x, i) => ({
+      name: this._getStopName(x.stopId),
       express: !x.isServicing,
       index: i,
     }));
@@ -71,6 +60,6 @@ export class FrontendDepartureVehicleMovementsOfInterest {
   }
 
   private _isArrival() {
-    return this._raw.length === 1;
+    return this._vehicleMOIs.length === 1;
   }
 }
