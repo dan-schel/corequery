@@ -50,6 +50,7 @@ export default function About() {
   }
 
   if (error != null || data == null) {
+    // TODO: Add a retry button that calls `refetch`.
     return (
       <Page {...headers}>
         <Column class="px-4 py-8">

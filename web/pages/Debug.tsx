@@ -18,6 +18,7 @@ export default function Debug() {
     <Page {...useSimpleHeaders({ title: "Developer info" })}>
       <Column class="px-4 py-8 gap-8">
         {error != null && (
+          // TODO: Add a retry button that calls `refetch`.
           <Alert type="error">
             <TextBlock>
               An error occurred while fetching the latest version info from the
