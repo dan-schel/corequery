@@ -3,7 +3,7 @@ import type {
   ClientArgsOf,
   ClientResultOf,
 } from "@/web/hooks/api/types";
-import { useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 import { useDeepCompareEffect } from "@/web/hooks/use-deep-compare-effect";
 import { useApi, type CallApiOptions } from "@/web/hooks/api/use-api";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
@@ -33,8 +33,10 @@ export function useFodaSyncedQuery<Args, Result extends FodaSyncedResult>(
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
-  useDeepCompareEffect(() => {
-    let cancelled = false;
+  const latestRequestIdRef = useRef(0);
+
+  const startFetch = useCallback(() => {
+    const requestId = latestRequestIdRef.current;
 
     async function fetchData() {
       try {
@@ -42,7 +44,7 @@ export function useFodaSyncedQuery<Args, Result extends FodaSyncedResult>(
         setError(null);
 
         const result = await callApi(api, args, options);
-        if (cancelled) return;
+        if (requestId !== latestRequestIdRef.current) return;
 
         // `foda.hash` will remain constant throughout this function, but we'll
         // want to track how it has effectively changed once `forceFodaUpdate()`
@@ -51,7 +53,7 @@ export function useFodaSyncedQuery<Args, Result extends FodaSyncedResult>(
 
         if (result.foundationalDataHash !== fodaHash) {
           fodaHash = await forceFodaUpdate();
-          if (cancelled) return;
+          if (requestId !== latestRequestIdRef.current) return;
         }
 
         if (result.foundationalDataHash !== fodaHash) {
@@ -85,21 +87,34 @@ export function useFodaSyncedQuery<Args, Result extends FodaSyncedResult>(
         // Preact would render with updated `data` but not updated `foda`.
         setData(result.innerResult);
       } catch (e) {
-        if (cancelled) return;
+        if (requestId !== latestRequestIdRef.current) return;
 
         console.warn(e);
         setError(e);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (requestId === latestRequestIdRef.current) setLoading(false);
       }
     }
 
     void fetchData();
+  }, [callApi, api, args, options, foda.hash, forceFodaUpdate]);
+
+  const refetch = useCallback(() => {
+    // Invalidate any in-flight requests (if there are any).
+    latestRequestIdRef.current++;
+
+    // Start a new one!
+    startFetch();
+  }, [startFetch]);
+
+  useDeepCompareEffect(() => {
+    startFetch();
 
     return () => {
-      cancelled = true;
+      // Invalidate any in-flight requests (if there are any).
+      latestRequestIdRef.current++;
     };
   }, [api, args, options]);
 
-  return { data, loading, error };
+  return { data, loading, error, refetch };
 }
