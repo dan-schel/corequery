@@ -26,9 +26,15 @@ export function useQuery<Args, Result>(
   const [error, setError] = useState<unknown>(null);
 
   const latestRequestIdRef = useRef(0);
+  const latestValuesRef = useRef({ callApi, api, args, options });
+  latestValuesRef.current = { callApi, api, args, options };
 
   const startFetch = useCallback(() => {
     const requestId = latestRequestIdRef.current;
+
+    // Using a ref to pass these in, so that the `refetch` function this hook
+    // exposes can be stable.
+    const { callApi, api, args, options } = latestValuesRef.current;
 
     async function fetchData() {
       try {
@@ -50,7 +56,7 @@ export function useQuery<Args, Result>(
     }
 
     void fetchData();
-  }, [callApi, api, args, options]);
+  }, []);
 
   const refetch = useCallback(() => {
     // Invalidate any in-flight requests (if there are any).
@@ -67,7 +73,7 @@ export function useQuery<Args, Result>(
       // Invalidate any in-flight requests (if there are any).
       latestRequestIdRef.current++;
     };
-  }, [api, args, options]);
+  }, [api, args, options, startFetch]);
 
   return { data, loading, error, refetch };
 }

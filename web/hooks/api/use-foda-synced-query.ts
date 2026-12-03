@@ -34,9 +34,37 @@ export function useFodaSyncedQuery<Args, Result extends FodaSyncedResult>(
   const [error, setError] = useState<unknown>(null);
 
   const latestRequestIdRef = useRef(0);
+  const latestValuesRef = useRef({
+    callApi,
+    api,
+    args,
+    options,
+    fodaHash: foda.hash,
+    forceFodaUpdate,
+  });
+  latestValuesRef.current = {
+    callApi,
+    api,
+    args,
+    options,
+    fodaHash: foda.hash,
+    forceFodaUpdate,
+  };
 
   const startFetch = useCallback(() => {
     const requestId = latestRequestIdRef.current;
+
+    // Using a ref to pass these in, so that the `refetch` function this hook
+    // exposes can be stable. (And besides, we wouldn't want foda updates
+    // triggering a refetch!)
+    const {
+      callApi,
+      api,
+      args,
+      options,
+      fodaHash: currentFodaHash,
+      forceFodaUpdate,
+    } = latestValuesRef.current;
 
     async function fetchData() {
       try {
@@ -46,10 +74,10 @@ export function useFodaSyncedQuery<Args, Result extends FodaSyncedResult>(
         const result = await callApi(api, args, options);
         if (requestId !== latestRequestIdRef.current) return;
 
-        // `foda.hash` will remain constant throughout this function, but we'll
-        // want to track how it has effectively changed once `forceFodaUpdate()`
-        // completes.
-        let fodaHash = foda.hash;
+        // `foda.hash`/`currentFodaHash` stays constant throughout this
+        // function, even as the FODA updates behind the scenes. We'll have to
+        // track these changes ourselves.
+        let fodaHash = currentFodaHash;
 
         if (result.foundationalDataHash !== fodaHash) {
           fodaHash = await forceFodaUpdate();
@@ -97,7 +125,7 @@ export function useFodaSyncedQuery<Args, Result extends FodaSyncedResult>(
     }
 
     void fetchData();
-  }, [callApi, api, args, options, foda.hash, forceFodaUpdate]);
+  }, []);
 
   const refetch = useCallback(() => {
     // Invalidate any in-flight requests (if there are any).
@@ -114,7 +142,7 @@ export function useFodaSyncedQuery<Args, Result extends FodaSyncedResult>(
       // Invalidate any in-flight requests (if there are any).
       latestRequestIdRef.current++;
     };
-  }, [api, args, options]);
+  }, [api, args, options, startFetch]);
 
   return { data, loading, error, refetch };
 }
