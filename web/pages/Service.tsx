@@ -153,6 +153,7 @@ function ServiceLoadingPage() {
 
 function ServiceErrorPage() {
   // TODO: Use something prettier!
+  // TODO: Add a retry button that calls `refetch`.
   return (
     <Page
       {...useSimpleHeaders({

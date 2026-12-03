@@ -17,6 +17,7 @@ type DepartureFeedProps = {
   departures: FrontendDeparture[];
   loading: boolean;
   hadError: boolean;
+  onRefetch: () => void;
 };
 
 export function DepartureFeed(props: DepartureFeedProps) {
@@ -49,6 +50,7 @@ export function DepartureFeed(props: DepartureFeedProps) {
         queryCount={props.feed.desiredCount}
         loading={props.loading}
         hadError={props.hadError}
+        onRefetch={props.onRefetch}
       />
     </Column>
   );

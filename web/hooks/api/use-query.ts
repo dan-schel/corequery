@@ -3,7 +3,7 @@ import type {
   ClientArgsOf,
   ClientResultOf,
 } from "@/web/hooks/api/types";
-import { useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 import { useDeepCompareEffect } from "@/web/hooks/use-deep-compare-effect";
 import { useApi, type CallApiOptions } from "@/web/hooks/api/use-api";
 
@@ -25,8 +25,16 @@ export function useQuery<Args, Result>(
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
-  useDeepCompareEffect(() => {
-    let cancelled = false;
+  const latestRequestIdRef = useRef(0);
+  const latestValuesRef = useRef({ callApi, api, args, options });
+  latestValuesRef.current = { callApi, api, args, options };
+
+  const startFetch = useCallback(() => {
+    const requestId = latestRequestIdRef.current;
+
+    // Using a ref to pass these in, so that the `refetch` function this hook
+    // exposes can be stable.
+    const { callApi, api, args, options } = latestValuesRef.current;
 
     async function fetchData() {
       try {
@@ -34,25 +42,38 @@ export function useQuery<Args, Result>(
         setError(null);
 
         const result = await callApi(api, args, options);
-        if (cancelled) return;
+        if (requestId !== latestRequestIdRef.current) return;
 
         setData(result);
       } catch (e) {
-        if (cancelled) return;
+        if (requestId !== latestRequestIdRef.current) return;
 
         console.warn(e);
         setError(e);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (requestId === latestRequestIdRef.current) setLoading(false);
       }
     }
 
     void fetchData();
+  }, []);
+
+  const refetch = useCallback(() => {
+    // Invalidate any in-flight requests (if there are any).
+    latestRequestIdRef.current++;
+
+    // Start a new one!
+    startFetch();
+  }, [startFetch]);
+
+  useDeepCompareEffect(() => {
+    startFetch();
 
     return () => {
-      cancelled = true;
+      // Invalidate any in-flight requests (if there are any).
+      latestRequestIdRef.current++;
     };
-  }, [api, args, options]);
+  }, [api, args, options, startFetch]);
 
-  return { data, loading, error };
+  return { data, loading, error, refetch };
 }
