@@ -20,7 +20,7 @@ type DepartureFeedsProps = {
 
 export function DepartureFeeds(props: DepartureFeedsProps) {
   // TODO: Discard data if feeds changes at all.
-  const { data, loading, error } = useFodaSyncedQuery(DEPARTURES_V0, {
+  const { data, loading, error, refetch } = useFodaSyncedQuery(DEPARTURES_V0, {
     instant: props.instant.toString(),
     direction: "forwards",
     feeds: props.feeds.map((x) => ({ ...x, skips: [] })),
@@ -48,6 +48,15 @@ export function DepartureFeeds(props: DepartureFeedsProps) {
       {departureArrayMapping.map((x, i) => (
         <DepartureFeed
           key={i}
+
+          // All feeds have a bottom border, but usually on mobile the page is
+          // scrollable and the bottom of the last feed is flush against the
+          // bottom of the page (well, the bottom nav). The bottom border still
+          // needs to be there in case the screen is really tall, but otherwise
+          // this 1px negative margin should hide it underneath the bottom nav
+          // and prevent an ugly double thickness border.
+          class="not-desktop:last:-mb-px"
+
           feed={x.feed}
           departures={x.departures}
 
@@ -57,14 +66,7 @@ export function DepartureFeeds(props: DepartureFeedsProps) {
           loading={loading}
 
           hadError={error != null}
-
-          // All feeds have a bottom border, but usually on mobile the page is
-          // scrollable and the bottom of the last feed is flush against the
-          // bottom of the page (well, the bottom nav). The bottom border still
-          // needs to be there in case the screen is really tall, but otherwise
-          // this 1px negative margin should hide it underneath the bottom nav
-          // and prevent an ugly double thickness border.
-          class="not-desktop:last:-mb-px"
+          onRefetch={refetch}
         />
       ))}
     </Grid>

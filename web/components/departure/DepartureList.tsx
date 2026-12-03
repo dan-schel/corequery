@@ -18,6 +18,7 @@ type DepartureListProps = {
   queryCount: number;
   loading: boolean;
   hadError: boolean;
+  onRefetch: () => void;
 };
 
 export function DepartureList(props: DepartureListProps) {
@@ -42,8 +43,10 @@ export function DepartureList(props: DepartureListProps) {
         queryCount={props.queryCount}
         centerContent
       >
-        <ErrorMessage text="An error occurred while retrieving departures" />
-        {/* TODO: Add a retry button (to the ErrorMessage component). */}
+        <ErrorMessage
+          text="An error occurred while retrieving departures"
+          onRetry={props.onRefetch}
+        />
       </Container>
     );
   }
