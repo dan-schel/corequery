@@ -21,7 +21,7 @@ async function callApi<Args, Result>(
 ): Promise<Result> {
   const { timeout, debugDelay, debugError } = options;
 
-  // If timeout was set, they probably don't use retrying, and therefore
+  // If timeout was set, they probably don't want us retrying, and therefore
   // exceeding the timeout!
   const defaultRetryIntervalsMs = timeout == null ? [500, 2000] : [];
   const retryIntervalsMs = options.retryIntervalsMs ?? defaultRetryIntervalsMs;
