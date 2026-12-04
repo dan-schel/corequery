@@ -63,7 +63,7 @@ export function Departure(props: DepartureProps) {
           dynamicColor={props.departure.color}
         />
       </Row>
-      <Row xAlign="space-between" yAlign="bottom">
+      <Row xAlign="space-between" yAlign="bottom" class="gap-2">
         <Column class="gap-3 min-w-0 shrink">
           <TextBlock
             style={
