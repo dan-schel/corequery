@@ -48,6 +48,10 @@ export function createApiRouter<CustomContextType>(
   setup(apis.DEPARTURES_V0, handlers.DEPARTURES_V0);
   setup(apis.FOUNDATIONAL_DATA_V1, handlers.FOUNDATIONAL_DATA_V1);
   setup(apis.SERVICE_V0, handlers.SERVICE_V0);
+  setup(
+    apis.SERVICE_SOURCE_DEBUG_PAGE_V1,
+    handlers.SERVICE_SOURCE_DEBUG_PAGE_V1,
+  );
   setup(apis.VERSION_CHECK_V1, handlers.VERSION_CHECK_V1);
   setup(apis.VERSIONS_V1, handlers.VERSIONS_V1);
 

@@ -10,7 +10,9 @@ export const valueStyleSchema = z.enum([
 ]);
 
 const unknownDynamicPageContentSchema = z.object({
-  type: z.string().refine((x) => !isUnderstoodDynamicPageContentType(x)),
+  type: z
+    .string()
+    .refine((x): boolean => !isUnderstoodDynamicPageContentType(x)),
 });
 
 export const understoodDynamicPageElementSchema = z.union([
