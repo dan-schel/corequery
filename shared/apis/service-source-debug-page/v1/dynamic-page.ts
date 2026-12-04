@@ -94,6 +94,7 @@ const understoodDynamicPageContentTypeMap: Record<
 export function isUnderstoodDynamicPageContentType(
   type: string,
 ): type is UnderstoodDynamicPageContentType {
+  // Unlike `in`, `Object.hasOwn` doesn't match inherited keys like `toString`.
   return Object.hasOwn(understoodDynamicPageContentTypeMap, type);
 }
 

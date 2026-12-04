@@ -129,7 +129,8 @@ const understoodLineDiagramEntryTypeMap: Record<
 export function isUnderstoodLineDiagramEntryType(
   type: string,
 ): type is UnderstoodLineDiagramEntryType {
-  return type in understoodLineDiagramEntryTypeMap;
+  // Unlike `in`, `Object.hasOwn` doesn't match inherited keys like `toString`.
+  return Object.hasOwn(understoodLineDiagramEntryTypeMap, type);
 }
 
 export const lineDiagramFodaSchema = z.object({
