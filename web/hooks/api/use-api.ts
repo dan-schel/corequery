@@ -21,10 +21,9 @@ async function callApi<Args, Result>(
 ): Promise<Result> {
   const { timeout, debugDelay, debugError } = options;
 
-  // If timeout was set, they probably don't want us retrying, and therefore
-  // exceeding the timeout!
-  const defaultRetryIntervalsMs = timeout == null ? [500, 2000] : [];
-  const retryIntervalsMs = options.retryIntervalsMs ?? defaultRetryIntervalsMs;
+  // If the default changes, then useMutation should be adjusted (because we
+  // wouldn't want mutations retrying, certainly not by default).
+  const retryIntervalsMs = options.retryIntervalsMs ?? [];
 
   if (debugDelay != null) {
     await new Promise((resolve) => setTimeout(resolve, debugDelay));

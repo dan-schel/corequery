@@ -20,11 +20,17 @@ type DepartureFeedsProps = {
 
 export function DepartureFeeds(props: DepartureFeedsProps) {
   // TODO: Discard data if feeds changes at all.
-  const { data, loading, error, refetch } = useFodaSyncedQuery(DEPARTURES_V0, {
-    instant: props.instant.toString(),
-    direction: "forwards",
-    feeds: props.feeds.map((x) => ({ ...x, skips: [] })),
-  });
+  const { data, loading, error, refetch } = useFodaSyncedQuery(
+    DEPARTURES_V0,
+    {
+      instant: props.instant.toString(),
+      direction: "forwards",
+      feeds: props.feeds.map((x) => ({ ...x, skips: [] })),
+    },
+    {
+      retryIntervalsMs: [1000, 5000],
+    },
+  );
 
   const departureArrayMapping = useMemo(
     () =>
