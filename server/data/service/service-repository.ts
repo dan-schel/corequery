@@ -38,10 +38,10 @@ export class ServiceRepository {
     return new ZipperDeparturesIterator(iterators, direction);
   }
 
-  getDebugPage(sourceId: string, systemPath: string | null) {
+  async getDebugPage(sourceId: string, systemPath: string | null) {
     const source = this._getSource(sourceId);
     if (source == null || source.getDebugPageSystem == null) return null;
-    return source.getDebugPageSystem().getPage(systemPath);
+    return await source.getDebugPageSystem().getPage(systemPath);
   }
 
   private _getSource(sourceId: string): ServiceSource | null {

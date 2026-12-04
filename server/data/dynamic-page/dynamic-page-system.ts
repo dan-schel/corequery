@@ -1,5 +1,5 @@
 export type DynamicPageSystem = {
-  getPage: (systemPath: string | null) => DynamicPage | null;
+  getPage: (systemPath: string | null) => Promise<DynamicPage | null>;
 };
 
 export type DynamicPage = {
