@@ -1,5 +1,6 @@
 import z from "zod";
 import type { Api } from "@/shared/apis/types.js";
+import { dynamicPageSchema } from "@/shared/apis/service-source-debug-page/v1/dynamic-page.js";
 
 // TODO: When we lock this API behind admin authentication, that'll be a breaking change (new version).
 
