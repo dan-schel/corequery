@@ -6,7 +6,7 @@ import type {
 import { ZipperDeparturesIterator } from "@/server/data/service/zipper-departures-iterator.js";
 
 export class ServiceRepository {
-  constructor(private readonly _sources: readonly ServiceSource[]) {}
+  constructor(readonly sources: readonly ServiceSource[]) {}
 
   static build(config: ServiceSourcesConfig) {
     return new ServiceRepository(config);
@@ -32,14 +32,20 @@ export class ServiceRepository {
     instant: Temporal.Instant,
     direction: DeparturesIterationDirection,
   ) {
-    const iterators = this._sources.map((s) =>
+    const iterators = this.sources.map((s) =>
       s.getDeparturesIterator(stopId, instant, direction),
     );
     return new ZipperDeparturesIterator(iterators, direction);
   }
 
+  async getDebugPage(sourceId: string, systemPath: string) {
+    const source = this._getSource(sourceId);
+    if (source == null) return null;
+    return await source.getDebugPageSystem().getPage(systemPath);
+  }
+
   private _getSource(sourceId: string): ServiceSource | null {
-    return this._sources.find((s) => s.sourceId === sourceId) ?? null;
+    return this.sources.find((s) => s.sourceId === sourceId) ?? null;
   }
 
   private _requireSource(sourceId: string): ServiceSource {

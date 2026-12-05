@@ -8,11 +8,25 @@ import { useVersionAssurance } from "@/web/hooks/use-version-assurance";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 
 type NotFoundPageProps = {
-  afterConfirming: "frontend-version" | "foundational-data-version";
+  afterConfirming: "frontend-version" | "foundational-data-version" | "nothing";
 };
 
-export function NotFoundPage({ afterConfirming }: NotFoundPageProps) {
-  const loading = useVersionAssurance(afterConfirming);
+export function NotFoundPage(props: NotFoundPageProps) {
+  if (props.afterConfirming === "nothing") {
+    return <NotFoundPageContent />;
+  } else {
+    return <NotFoundPageWithVersionAssurance mode={props.afterConfirming} />;
+  }
+}
+
+type NotFoundPageWithVersionAssuranceProps = {
+  mode: "frontend-version" | "foundational-data-version";
+};
+
+function NotFoundPageWithVersionAssurance(
+  props: NotFoundPageWithVersionAssuranceProps,
+) {
+  const loading = useVersionAssurance(props.mode);
 
   if (loading) {
     return (
@@ -24,6 +38,10 @@ export function NotFoundPage({ afterConfirming }: NotFoundPageProps) {
     );
   }
 
+  return <NotFoundPageContent />;
+}
+
+function NotFoundPageContent() {
   return (
     <Page mobileHeader={null} desktopHeader={null}>
       <Column class="px-4 py-8 gap-8" xAlign="center" yAlign="center">

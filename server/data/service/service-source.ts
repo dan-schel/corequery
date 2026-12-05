@@ -2,6 +2,7 @@ import type { Service } from "@/server/data/service/service.js";
 import type { Departure } from "@/server/data/service/departure.js";
 import type { Tags } from "@/server/data/tags.js";
 import type { ServiceServicingMovement } from "@/server/data/service/service-movement.js";
+import type { DynamicPageSystem } from "@/server/data/dynamic-page/dynamic-page-system.js";
 
 export type DeparturesIterationDirection = "forwards" | "backwards";
 
@@ -21,6 +22,7 @@ export type DeparturesIterator = {
 
 export type ServiceSource = {
   readonly sourceId: string;
+  readonly name: string;
 
   getService: (intrasourceId: string) => Promise<Service | null>;
 
@@ -29,4 +31,6 @@ export type ServiceSource = {
     instant: Temporal.Instant,
     direction: DeparturesIterationDirection,
   ) => DeparturesIterator;
+
+  getDebugPageSystem: () => DynamicPageSystem;
 };

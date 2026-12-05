@@ -136,6 +136,7 @@ function ServicePageContent(props: ServicePageContentProps) {
 }
 
 function ServiceLoadingPage() {
+  // TODO: Use something prettier!
   return (
     <Page
       {...useSimpleHeaders({
@@ -146,7 +147,9 @@ function ServiceLoadingPage() {
         },
       })}
     >
-      <LoadingSpinner />
+      <Column xAlign="center" yAlign="center">
+        <LoadingSpinner />
+      </Column>
     </Page>
   );
 }
@@ -164,7 +167,9 @@ function ServiceErrorPage() {
         },
       })}
     >
-      <TextBlock>Failed to load service.</TextBlock>
+      <Column class="px-4 py-8">
+        <TextBlock>An error occurred while retrieving this service.</TextBlock>
+      </Column>
     </Page>
   );
 }
