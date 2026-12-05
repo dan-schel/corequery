@@ -4,7 +4,6 @@ export type DynamicPageSystem = {
 
 export type DynamicPage = {
   readonly title: string;
-  readonly backSystemPath: string | null;
   readonly content: readonly DynamicPageElement[];
 };
 

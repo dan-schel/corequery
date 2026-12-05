@@ -109,6 +109,5 @@ export function isUnderstoodDynamicPageContentType(
 
 export const dynamicPageSchema = z.object({
   title: z.string(),
-  backSystemPath: z.string().nullable(),
   content: anyDynamicPageElementSchema.array().readonly(),
 });
