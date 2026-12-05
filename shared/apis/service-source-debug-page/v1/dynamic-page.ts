@@ -43,7 +43,7 @@ const fieldSchema = z.object({
 const paragraphSchema = z.object({
   type: z.literal("paragraph"),
   text: z.string(),
-  isMarkdown: z.boolean().nullable().optional(),
+  isMarkdown: z.boolean().optional(),
 });
 
 const sectionSchema = z.object({
