@@ -1,0 +1,42 @@
+import type { SERVICE_SOURCE_DEBUG_PAGE_V1 } from "@/shared/apis";
+import type { ClientFodaSyncedResultOf } from "@/web/hooks/api/types";
+
+type ApiResponse = ClientFodaSyncedResultOf<
+  typeof SERVICE_SOURCE_DEBUG_PAGE_V1
+>;
+
+export type DynamicPageData = NonNullable<ApiResponse["dynamicPage"]>;
+
+export type DynamicPageElementData = NonNullable<
+  DynamicPageData["content"]
+>[number];
+
+export type DynamicPageParagraphData = Extract<
+  DynamicPageElementData,
+  { type: "paragraph" }
+>;
+
+export type DynamicPageButtonData = Extract<
+  DynamicPageElementData,
+  { type: "button" }
+>;
+
+export type DynamicPageServiceButtonData = Extract<
+  DynamicPageElementData,
+  { type: "service-button" }
+>;
+
+export type DynamicPageFieldData = Extract<
+  DynamicPageElementData,
+  { type: "field" }
+>;
+
+export type DynamicPageSectionData = Extract<
+  DynamicPageElementData,
+  { type: "section" }
+>;
+
+export type DynamicPageAccordionData = Extract<
+  DynamicPageElementData,
+  { type: "accordion" }
+>;

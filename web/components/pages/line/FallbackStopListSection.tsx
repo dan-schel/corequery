@@ -44,7 +44,7 @@ export function FallbackStopListSection(props: FallbackStopListSectionProps) {
           <TextBlock>
             A neat little diagram is also available for this line, but it's of a
             new type, and so requires a newer version of {appName} to be able to
-            view.{" "}
+            view.
           </TextBlock>
           <TextBlock style="strong">
             <LinkText href={CorequeryUrls.debug}>Help me update</LinkText>
