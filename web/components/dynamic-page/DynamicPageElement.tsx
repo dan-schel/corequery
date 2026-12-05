@@ -13,6 +13,7 @@ import { Column } from "@/web/components/core/Column";
 import { useStaticData } from "@/web/hooks/use-static-data";
 import { LinkText } from "@/web/components/core/LinkText";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
+import { assertNever } from "@dan-schel/js-utils";
 
 type DynamicPageElementProps = {
   class?: string;
@@ -35,6 +36,8 @@ export function DynamicPageElement(props: DynamicPageElementProps) {
       return <DynamicPageSection class={props.class} data={props.data} />;
     } else if (props.data.type === "service-button") {
       return <DynamicPageServiceButton class={props.class} data={props.data} />;
+    } else {
+      assertNever(props.data.type);
     }
   }
 
