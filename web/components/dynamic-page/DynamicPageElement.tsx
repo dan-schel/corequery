@@ -5,6 +5,7 @@ import type {
 import { isUnderstoodDynamicPageElement } from "@/shared/apis/service-source-debug-page/v1/dynamic-page";
 import { DynamicPageAccordion } from "@/web/components/dynamic-page/DynamicPageAccordion";
 import { DynamicPageButton } from "@/web/components/dynamic-page/DynamicPageButton";
+import { DynamicPageCodeBlock } from "@/web/components/dynamic-page/DynamicPageCodeBlock";
 import { DynamicPageFieldTable } from "@/web/components/dynamic-page/DynamicPageFieldTable";
 import { DynamicPageParagraph } from "@/web/components/dynamic-page/DynamicPageParagraph";
 import { DynamicPageSection } from "@/web/components/dynamic-page/DynamicPageSection";
@@ -30,6 +31,14 @@ export function DynamicPageElement(props: DynamicPageElementProps) {
     } else if (props.data.type === "button") {
       return (
         <DynamicPageButton
+          class={props.class}
+          data={props.data}
+          previousElementType={props.previousElementType}
+        />
+      );
+    } else if (props.data.type === "code-block") {
+      return (
+        <DynamicPageCodeBlock
           class={props.class}
           data={props.data}
           previousElementType={props.previousElementType}

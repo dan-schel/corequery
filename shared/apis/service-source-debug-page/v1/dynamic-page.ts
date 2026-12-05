@@ -33,6 +33,11 @@ const buttonSchema = z.object({
   link: anyDynamicPageLinkSchema,
 });
 
+const codeBlockSchema = z.object({
+  type: z.literal("code-block"),
+  text: z.string(),
+});
+
 const fieldTableSchema = z.object({
   type: z.literal("field-table"),
   fields: z
@@ -64,6 +69,7 @@ const sectionSchema = z.object({
 export const dynamicPageElementSchema = z.union([
   accordionSectionSchema,
   buttonSchema,
+  codeBlockSchema,
   fieldTableSchema,
   paragraphSchema,
   sectionSchema,
@@ -93,6 +99,7 @@ const understoodDynamicPageContentTypeMap: Record<
 > = {
   "accordion": true,
   "button": true,
+  "code-block": true,
   "field-table": true,
   "paragraph": true,
   "section": true,

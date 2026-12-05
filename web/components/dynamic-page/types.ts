@@ -22,6 +22,11 @@ export type DynamicPageButtonData = Extract<
   { type: "button" }
 >;
 
+export type DynamicPageCodeBlockData = Extract<
+  DynamicPageElementData,
+  { type: "code-block" }
+>;
+
 export type DynamicPageFieldTableData = Extract<
   DynamicPageElementData,
   { type: "field-table" }
