@@ -83,6 +83,10 @@ export class MultiversionalFoda {
         stopPosition: app.terminologyConfig.stopPosition,
       },
       formatTimezone: app.formatTimezone,
+      serviceSources: app.services.sources.map((s) => ({
+        sourceId: s.sourceId,
+        name: s.name,
+      })),
     };
   }
 
@@ -120,6 +124,10 @@ export class MultiversionalFoda {
         stopPosition: this.obj.terminology.stopPosition,
       },
       formatTimezone: this.obj.formatTimezone,
+      serviceSources: this.obj.serviceSources.map((s) => ({
+        sourceId: s.sourceId,
+        name: s.name,
+      })),
     };
   }
 

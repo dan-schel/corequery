@@ -190,6 +190,11 @@ const footerFodaSchema = z.object({
   primaryMarkdown: z.string(),
 });
 
+const serviceSourceSchema = z.object({
+  sourceId: z.string(),
+  name: z.string(),
+});
+
 export const fodaSchema = z.object({
   metadata: z.object({
     hash: z.string(),
@@ -203,4 +208,5 @@ export const fodaSchema = z.object({
   formatTimezone: z.string(),
   landingPage: landingPageFodaSchema,
   footer: footerFodaSchema,
+  serviceSources: serviceSourceSchema.array().readonly(),
 });

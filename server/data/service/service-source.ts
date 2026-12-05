@@ -22,6 +22,7 @@ export type DeparturesIterator = {
 
 export type ServiceSource = {
   readonly sourceId: string;
+  readonly name: string;
 
   getService: (intrasourceId: string) => Promise<Service | null>;
 
@@ -31,5 +32,5 @@ export type ServiceSource = {
     direction: DeparturesIterationDirection,
   ) => DeparturesIterator;
 
-  getDebugPageSystem?: () => DynamicPageSystem;
+  getDebugPageSystem: () => DynamicPageSystem;
 };

@@ -7,7 +7,7 @@ import { dynamicPageSchema } from "@/shared/apis/service-source-debug-page/v1/dy
 
 const argsSchema = z.object({
   sourceId: z.string(),
-  systemPath: z.string().nullable(),
+  systemPath: z.string(),
 });
 
 const resultSchema = createFodaSyncedResultSchema(

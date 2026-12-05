@@ -41,4 +41,8 @@ export class FoundationalData {
   get landingPage() {
     return this._obj.landingPage;
   }
+
+  get serviceSources() {
+    return this._obj.serviceSources;
+  }
 }
