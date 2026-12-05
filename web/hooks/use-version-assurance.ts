@@ -9,7 +9,7 @@ import { useEffect, useState } from "preact/hooks";
 type VersionsQueryResult = UseQueryResult<typeof VERSIONS_V1>;
 
 export function useVersionAssurance(
-  mode: "frontend-version" | "foundational-data-version",
+  mode: "frontend-version" | "foundational-data-version" | "nothing",
 ): boolean {
   const versionsQuery = useQuery(VERSIONS_V1, {});
 

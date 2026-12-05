@@ -8,7 +8,7 @@ import { useVersionAssurance } from "@/web/hooks/use-version-assurance";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 
 type NotFoundPageProps = {
-  afterConfirming: "frontend-version" | "foundational-data-version";
+  afterConfirming: "frontend-version" | "foundational-data-version" | "nothing";
 };
 
 export function NotFoundPage({ afterConfirming }: NotFoundPageProps) {
