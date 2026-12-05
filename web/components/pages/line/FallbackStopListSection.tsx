@@ -47,7 +47,9 @@ export function FallbackStopListSection(props: FallbackStopListSectionProps) {
             view.
           </TextBlock>
           <TextBlock style="strong">
-            <LinkText href={CorequeryUrls.debug}>Help me update</LinkText>
+            <LinkText href={CorequeryUrls.debug} style="uncolored">
+              Help me update
+            </LinkText>
           </TextBlock>
         </Column>
       </Alert>

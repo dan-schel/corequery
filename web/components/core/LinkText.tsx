@@ -7,6 +7,7 @@ import {
 
 const styles = {
   "default": "text-accent-text underline",
+  "uncolored": "underline",
   "subtle": "hover:underline",
   "strong-subtle": "font-bold text-fg-strong hover:underline",
 };

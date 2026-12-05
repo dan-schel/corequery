@@ -9,13 +9,8 @@ import { DynamicPageFieldTable } from "@/web/components/dynamic-page/DynamicPage
 import { DynamicPageParagraph } from "@/web/components/dynamic-page/DynamicPageParagraph";
 import { DynamicPageSection } from "@/web/components/dynamic-page/DynamicPageSection";
 import { DynamicPageServiceButton } from "@/web/components/dynamic-page/DynamicPageServiceButton";
-import { Alert } from "@/web/components/Alert";
-import { TextBlock } from "@/web/components/core/TextBlock";
-import { Column } from "@/web/components/core/Column";
-import { useStaticData } from "@/web/hooks/use-static-data";
-import { LinkText } from "@/web/components/core/LinkText";
-import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import { assertNever } from "@dan-schel/js-utils";
+import { DynamicPageUnknownElementAlert } from "@/web/components/dynamic-page/DynamicPageUnknownElementAlert";
 
 type DynamicPageElementProps = {
   class?: string;
@@ -24,8 +19,6 @@ type DynamicPageElementProps = {
 };
 
 export function DynamicPageElement(props: DynamicPageElementProps) {
-  const { appName } = useStaticData();
-
   if (isUnderstoodDynamicPageElement(props.data)) {
     if (props.data.type === "accordion") {
       return (
@@ -81,16 +74,9 @@ export function DynamicPageElement(props: DynamicPageElementProps) {
   }
 
   return (
-    <Alert type="warning">
-      <Column class="gap-6">
-        <TextBlock>
-          The content which is attempting to display here requires a newer
-          version of {appName} to be able to view.
-        </TextBlock>
-        <TextBlock style="strong">
-          <LinkText href={CorequeryUrls.debug}>Help me update</LinkText>
-        </TextBlock>
-      </Column>
-    </Alert>
+    <DynamicPageUnknownElementAlert
+      class={props.class}
+      previousElementType={props.previousElementType}
+    />
   );
 }
