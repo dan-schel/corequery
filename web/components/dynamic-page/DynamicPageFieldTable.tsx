@@ -5,7 +5,7 @@ import type {
 } from "@/web/components/dynamic-page/types";
 import { Grid } from "@/web/components/core/Grid";
 import { TextBlock } from "@/web/components/core/TextBlock";
-import { Fragment } from "preact/jsx-runtime";
+import { useMemo } from "preact/hooks";
 import { DynamicPageFieldValue } from "@/web/components/dynamic-page/DynamicPageFieldValue";
 import { Row } from "@/web/components/core/Row";
 import { useDynamicPageSystem } from "@/web/components/dynamic-page/use-dynamic-page-system";
@@ -22,8 +22,6 @@ type DynamicPageFieldTableProps = {
 };
 
 export function DynamicPageFieldTable(props: DynamicPageFieldTableProps) {
-  const { createHref } = useDynamicPageSystem();
-
   return (
     <Grid
       class={clsx(
@@ -32,32 +30,43 @@ export function DynamicPageFieldTable(props: DynamicPageFieldTableProps) {
         { "mt-8": props.previousElementType !== "nothing" },
       )}
     >
-      {props.data.fields.map((field, i) => {
-        const href =
-          field.link == null
-            ? null
-            : getDynamicPageLinkHref(field.link, createHref);
-
-        return (
-          <Fragment key={i}>
-            <TextBlock style="weak" class="">
-              {field.key}
-            </TextBlock>
-            <Row class="gap-2 min-w-0" yAlign="center">
-              <DynamicPageFieldValue
-                value={field.value}
-                style={field.valueStyle}
-                class="shrink min-w-0"
-              />
-              {href != null && (
-                <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
-                  <Button layout="tiny" icon={MingcuteLink2Line} href={href} />
-                </VerticalBleed>
-              )}
-            </Row>
-          </Fragment>
-        );
-      })}
+      {props.data.fields.map((field, i) => (
+        <DynamicPageFieldTableRow key={i} field={field} />
+      ))}
     </Grid>
+  );
+}
+
+type DynamicPageFieldTableRowProps = {
+  field: DynamicPageFieldTableData["fields"][number];
+};
+
+function DynamicPageFieldTableRow(props: DynamicPageFieldTableRowProps) {
+  const { createHref } = useDynamicPageSystem();
+
+  const href = useMemo(() => {
+    if (props.field.link == null) return null;
+
+    return getDynamicPageLinkHref(props.field.link, createHref);
+  }, [props.field.link, createHref]);
+
+  return (
+    <>
+      <TextBlock style="weak" class="">
+        {props.field.key}
+      </TextBlock>
+      <Row class="gap-2 min-w-0" yAlign="center">
+        <DynamicPageFieldValue
+          value={props.field.value}
+          style={props.field.valueStyle}
+          class="shrink min-w-0"
+        />
+        {href != null && (
+          <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
+            <Button layout="tiny" icon={MingcuteLink2Line} href={href} />
+          </VerticalBleed>
+        )}
+      </Row>
+    </>
   );
 }
