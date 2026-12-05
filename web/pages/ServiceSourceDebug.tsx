@@ -9,6 +9,7 @@ import { LoadingSpinner } from "@/web/components/LoadingSpinner";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import type { ClientFodaSyncedResultOf } from "@/web/hooks/api/types";
 import { NotFoundPage } from "@/web/components/NotFoundPage";
+import { DynamicPage } from "@/web/components/dynamic-page/DynamicPage";
 
 export default function ServiceSourceDebug() {
   const {
@@ -47,21 +48,7 @@ type ServicePageContentProps = {
 };
 
 function ServiceSourceDebugPageContent(props: ServicePageContentProps) {
-  return (
-    <Page
-      {...useSimpleHeaders({
-        title: props.dynamicPage?.title,
-        back: {
-          href: CorequeryUrls.home,
-          text: "Home",
-        },
-      })}
-    >
-      <Column class="px-4 py-8 gap-8">
-        <TextBlock>{JSON.stringify(props.dynamicPage, null, 2)}</TextBlock>
-      </Column>
-    </Page>
-  );
+  return <DynamicPage data={props.dynamicPage} />;
 }
 
 function ServiceSourceDebugLoadingPage() {
