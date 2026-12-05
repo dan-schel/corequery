@@ -21,7 +21,11 @@ export function DynamicPage(props: DynamicPageProps) {
         },
       })}
     >
-      <DynamicPageElementList class="px-4 py-8" data={props.data.content} />
+      <DynamicPageElementList
+        class="px-4 py-8"
+        data={props.data.content}
+        previousElementType="nothing"
+      />
     </Page>
   );
 }

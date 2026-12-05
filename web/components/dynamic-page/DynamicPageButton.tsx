@@ -1,10 +1,14 @@
 import clsx from "clsx";
 import { Column } from "@/web/components/core/Column";
-import type { DynamicPageButtonData } from "@/web/components/dynamic-page/types";
+import type {
+  DynamicPageButtonData,
+  PreviousElementType,
+} from "@/web/components/dynamic-page/types";
 
 type DynamicPageButtonProps = {
   class?: string;
   data: DynamicPageButtonData;
+  previousElementType: PreviousElementType;
 };
 
 export function DynamicPageButton(props: DynamicPageButtonProps) {

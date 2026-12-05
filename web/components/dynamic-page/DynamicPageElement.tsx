@@ -1,4 +1,7 @@
-import type { DynamicPageElementData } from "@/web/components/dynamic-page/types";
+import type {
+  DynamicPageElementData,
+  PreviousElementType,
+} from "@/web/components/dynamic-page/types";
 import { isUnderstoodDynamicPageElement } from "@/shared/apis/service-source-debug-page/v1/dynamic-page";
 import { DynamicPageAccordion } from "@/web/components/dynamic-page/DynamicPageAccordion";
 import { DynamicPageButton } from "@/web/components/dynamic-page/DynamicPageButton";
@@ -17,6 +20,7 @@ import { assertNever } from "@dan-schel/js-utils";
 type DynamicPageElementProps = {
   class?: string;
   data: DynamicPageElementData;
+  previousElementType: PreviousElementType;
 };
 
 export function DynamicPageElement(props: DynamicPageElementProps) {
@@ -24,17 +28,53 @@ export function DynamicPageElement(props: DynamicPageElementProps) {
 
   if (isUnderstoodDynamicPageElement(props.data)) {
     if (props.data.type === "accordion") {
-      return <DynamicPageAccordion class={props.class} data={props.data} />;
+      return (
+        <DynamicPageAccordion
+          class={props.class}
+          data={props.data}
+          previousElementType={props.previousElementType}
+        />
+      );
     } else if (props.data.type === "button") {
-      return <DynamicPageButton class={props.class} data={props.data} />;
+      return (
+        <DynamicPageButton
+          class={props.class}
+          data={props.data}
+          previousElementType={props.previousElementType}
+        />
+      );
     } else if (props.data.type === "field") {
-      return <DynamicPageField class={props.class} data={props.data} />;
+      return (
+        <DynamicPageField
+          class={props.class}
+          data={props.data}
+          previousElementType={props.previousElementType}
+        />
+      );
     } else if (props.data.type === "paragraph") {
-      return <DynamicPageParagraph class={props.class} data={props.data} />;
+      return (
+        <DynamicPageParagraph
+          class={props.class}
+          data={props.data}
+          previousElementType={props.previousElementType}
+        />
+      );
     } else if (props.data.type === "section") {
-      return <DynamicPageSection class={props.class} data={props.data} />;
+      return (
+        <DynamicPageSection
+          class={props.class}
+          data={props.data}
+          previousElementType={props.previousElementType}
+        />
+      );
     } else if (props.data.type === "service-button") {
-      return <DynamicPageServiceButton class={props.class} data={props.data} />;
+      return (
+        <DynamicPageServiceButton
+          class={props.class}
+          data={props.data}
+          previousElementType={props.previousElementType}
+        />
+      );
     } else {
       assertNever(props.data);
     }

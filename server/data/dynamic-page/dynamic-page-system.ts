@@ -43,6 +43,7 @@ export type DynamicPageField = {
 export type DynamicPageParagraph = {
   readonly type: "paragraph";
   readonly text: string;
+  readonly isMarkdown?: boolean;
 };
 
 export type DynamicPageSection = {

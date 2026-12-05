@@ -1,4 +1,5 @@
 import type { SERVICE_SOURCE_DEBUG_PAGE_V1 } from "@/shared/apis";
+import type { UnderstoodDynamicPageContentType } from "@/shared/apis/service-source-debug-page/v1/dynamic-page";
 import type { ClientFodaSyncedResultOf } from "@/web/hooks/api/types";
 
 type ApiResponse = ClientFodaSyncedResultOf<
@@ -40,3 +41,6 @@ export type DynamicPageServiceButtonData = Extract<
   DynamicPageElementData,
   { type: "service-button" }
 >;
+
+export type PreviousElementType =
+  UnderstoodDynamicPageContentType | "unknown" | "nothing";

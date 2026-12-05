@@ -1,10 +1,14 @@
 import clsx from "clsx";
 import { Column } from "@/web/components/core/Column";
-import type { DynamicPageAccordionData } from "@/web/components/dynamic-page/types";
+import type {
+  DynamicPageAccordionData,
+  PreviousElementType,
+} from "@/web/components/dynamic-page/types";
 
 type DynamicPageAccordionProps = {
   class?: string;
   data: DynamicPageAccordionData;
+  previousElementType: PreviousElementType;
 };
 
 export function DynamicPageAccordion(props: DynamicPageAccordionProps) {

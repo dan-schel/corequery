@@ -38,6 +38,7 @@ const fieldSchema = z.object({
 const paragraphSchema = z.object({
   type: z.literal("paragraph"),
   text: z.string(),
+  isMarkdown: z.boolean().nullable().optional(),
 });
 
 const sectionSchema = z.object({
@@ -78,7 +79,7 @@ const anyDynamicPageElementSchema = z.union([
   }),
 ]);
 
-type UnderstoodDynamicPageContentType = z.output<
+export type UnderstoodDynamicPageContentType = z.output<
   typeof dynamicPageElementSchema
 >["type"];
 
