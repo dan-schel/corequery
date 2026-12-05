@@ -167,7 +167,9 @@ function ServiceErrorPage() {
         },
       })}
     >
-      <TextBlock>An error occurred while retrieving this service.</TextBlock>
+      <Column class="px-4 py-8">
+        <TextBlock>An error occurred while retrieving this service.</TextBlock>
+      </Column>
     </Page>
   );
 }

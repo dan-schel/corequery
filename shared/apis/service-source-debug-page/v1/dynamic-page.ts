@@ -53,6 +53,7 @@ const sectionSchema = z.object({
 const serviceButtonSchema = z.object({
   type: z.literal("service-button"),
   text: z.string(),
+  sourceId: z.string(),
   intrasourceId: z.string(),
 });
 

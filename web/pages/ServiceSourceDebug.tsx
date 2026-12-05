@@ -10,6 +10,7 @@ import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import type { ClientFodaSyncedResultOf } from "@/web/hooks/api/types";
 import { NotFoundPage } from "@/web/components/NotFoundPage";
 import { DynamicPage } from "@/web/components/dynamic-page/DynamicPage";
+import { useCallback } from "preact/hooks";
 
 export default function ServiceSourceDebug() {
   const {
@@ -35,6 +36,7 @@ export default function ServiceSourceDebug() {
     return (
       <ServiceSourceDebugPageContent
         key={`${sourceId}/${systemPath}`}
+        sourceId={sourceId ?? ""}
         dynamicPage={data.dynamicPage}
       />
     );
@@ -42,13 +44,20 @@ export default function ServiceSourceDebug() {
 }
 
 type ServicePageContentProps = {
+  sourceId: string;
   dynamicPage: NonNullable<
     ClientFodaSyncedResultOf<typeof SERVICE_SOURCE_DEBUG_PAGE_V1>["dynamicPage"]
   >;
 };
 
 function ServiceSourceDebugPageContent(props: ServicePageContentProps) {
-  return <DynamicPage data={props.dynamicPage} />;
+  const createHref = useCallback(
+    (systemPath: string) =>
+      CorequeryUrls.serviceSourceDebug(props.sourceId, systemPath),
+    [props.sourceId],
+  );
+
+  return <DynamicPage data={props.dynamicPage} createHref={createHref} />;
 }
 
 function ServiceSourceDebugLoadingPage() {
@@ -83,7 +92,9 @@ function ServiceSourceDebugErrorPage() {
         },
       })}
     >
-      <TextBlock>An error occurred while loading this page.</TextBlock>
+      <Column class="px-4 py-8">
+        <TextBlock>An error occurred while loading this page.</TextBlock>
+      </Column>
     </Page>
   );
 }

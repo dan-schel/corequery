@@ -12,7 +12,8 @@ export type DynamicPageElement =
   | DynamicPageButton
   | DynamicPageField
   | DynamicPageParagraph
-  | DynamicPageSection;
+  | DynamicPageSection
+  | DynamicPageServiceButton;
 
 export type DynamicPageAccordion = {
   readonly type: "accordion";

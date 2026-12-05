@@ -3,13 +3,25 @@ import { DynamicPageElementList } from "@/web/components/dynamic-page/DynamicPag
 import { Page } from "@/web/components/page/Page";
 import { useSimpleHeaders } from "@/web/components/page/header/use-simple-headers";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
+import { dynamicPageSystemContext } from "@/web/components/dynamic-page/use-dynamic-page-system";
+import { useMemo } from "preact/hooks";
 
 type DynamicPageProps = {
   class?: string;
   data: DynamicPageData;
+  createHref: (systemPath: string) => string;
 };
 
 export function DynamicPage(props: DynamicPageProps) {
+  const { Provider } = dynamicPageSystemContext;
+
+  const contextValue = useMemo(
+    () => ({
+      createHref: props.createHref,
+    }),
+    [props.createHref],
+  );
+
   return (
     <Page
       class={props.class}
@@ -21,11 +33,13 @@ export function DynamicPage(props: DynamicPageProps) {
         },
       })}
     >
-      <DynamicPageElementList
-        class="px-4 py-8"
-        data={props.data.content}
-        previousElementType="nothing"
-      />
+      <Provider value={contextValue}>
+        <DynamicPageElementList
+          class="px-4 py-8"
+          data={props.data.content}
+          previousElementType="nothing"
+        />
+      </Provider>
     </Page>
   );
 }
