@@ -27,7 +27,9 @@ export function Pill(props: PillProps) {
     <Grid
       class={clsx(props.class, bgColor, fgColors, "px-2 py-1.5 rounded-full")}
     >
-      <TextBlock style="small">{props.text}</TextBlock>
+      <TextBlock style="small" oneLine class="min-w-0">
+        {props.text}
+      </TextBlock>
     </Grid>
   );
 }

@@ -25,20 +25,22 @@ export function DynamicPageFieldTable(props: DynamicPageFieldTableProps) {
 
   return (
     <Grid
-      class={clsx(props.class, "grid-cols-[auto_1fr] gap-4 min-w-0", {
-        "mt-8": props.previousElementType !== "nothing",
-      })}
+      class={clsx(
+        props.class,
+        "grid-cols-[fit-content(50%)_minmax(0,1fr)] gap-4 min-w-0",
+        { "mt-8": props.previousElementType !== "nothing" },
+      )}
     >
       {props.data.fields.map((field, i) => (
         <Fragment key={i}>
           <TextBlock style="weak" class="">
             {field.key}
           </TextBlock>
-          <Row class="gap-2" yAlign="center">
+          <Row class="gap-2 min-w-0" yAlign="center">
             <DynamicPageFieldValue
               value={field.value}
               style={field.valueStyle}
-              class="shrink"
+              class="shrink min-w-0"
             />
             {field.systemPath != null && (
               <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>

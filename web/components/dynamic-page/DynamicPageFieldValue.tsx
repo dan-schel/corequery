@@ -26,25 +26,37 @@ export function DynamicPageFieldValue(props: DynamicPageFieldValueProps) {
     );
   } else if (style === "info-pill") {
     return (
-      <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
+      <VerticalBleed
+        class={props.class}
+        heightRem={getTextBoxHeightRem("text-md")}
+      >
         <Pill type="info" text={props.value} />
       </VerticalBleed>
     );
   } else if (style === "error-pill") {
     return (
-      <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
+      <VerticalBleed
+        class={props.class}
+        heightRem={getTextBoxHeightRem("text-md")}
+      >
         <Pill type="error" text={props.value} />
       </VerticalBleed>
     );
   } else if (style === "warning-pill") {
     return (
-      <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
+      <VerticalBleed
+        class={props.class}
+        heightRem={getTextBoxHeightRem("text-md")}
+      >
         <Pill type="warning" text={props.value} />
       </VerticalBleed>
     );
   } else if (style === "success-pill") {
     return (
-      <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
+      <VerticalBleed
+        class={props.class}
+        heightRem={getTextBoxHeightRem("text-md")}
+      >
         <Pill type="success" text={props.value} />
       </VerticalBleed>
     );
