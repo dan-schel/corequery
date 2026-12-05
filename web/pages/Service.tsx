@@ -164,7 +164,7 @@ function ServiceErrorPage() {
         },
       })}
     >
-      <TextBlock>Failed to load service.</TextBlock>
+      <TextBlock>An error occurred while retrieving this service.</TextBlock>
     </Page>
   );
 }
