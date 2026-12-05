@@ -1,6 +1,5 @@
-import clsx from "clsx";
 import type { DynamicPageElementData } from "@/web/components/dynamic-page/types";
-import { isUnderstoodDynamicPageContentType } from "@/shared/apis/service-source-debug-page/v1/dynamic-page";
+import { isUnderstoodDynamicPageElement } from "@/shared/apis/service-source-debug-page/v1/dynamic-page";
 import { DynamicPageAccordion } from "@/web/components/dynamic-page/DynamicPageAccordion";
 import { DynamicPageButton } from "@/web/components/dynamic-page/DynamicPageButton";
 import { DynamicPageField } from "@/web/components/dynamic-page/DynamicPageField";
@@ -23,7 +22,7 @@ type DynamicPageElementProps = {
 export function DynamicPageElement(props: DynamicPageElementProps) {
   const { appName } = useStaticData();
 
-  if (isUnderstoodDynamicPageContentType(props.data.type)) {
+  if (isUnderstoodDynamicPageElement(props.data)) {
     if (props.data.type === "accordion") {
       return <DynamicPageAccordion class={props.class} data={props.data} />;
     } else if (props.data.type === "button") {
@@ -37,7 +36,7 @@ export function DynamicPageElement(props: DynamicPageElementProps) {
     } else if (props.data.type === "service-button") {
       return <DynamicPageServiceButton class={props.class} data={props.data} />;
     } else {
-      assertNever(props.data.type);
+      assertNever(props.data);
     }
   }
 

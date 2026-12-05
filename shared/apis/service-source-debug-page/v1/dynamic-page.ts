@@ -94,6 +94,12 @@ const understoodDynamicPageContentTypeMap: Record<
   "accordion": true,
 };
 
+export function isUnderstoodDynamicPageElement(
+  data: z.output<typeof anyDynamicPageElementSchema>,
+): data is z.output<typeof dynamicPageElementSchema> {
+  return isUnderstoodDynamicPageContentType(data.type);
+}
+
 export function isUnderstoodDynamicPageContentType(
   type: string,
 ): type is UnderstoodDynamicPageContentType {
