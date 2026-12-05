@@ -136,6 +136,7 @@ function ServicePageContent(props: ServicePageContentProps) {
 }
 
 function ServiceLoadingPage() {
+  // TODO: Use something prettier!
   return (
     <Page
       {...useSimpleHeaders({
