@@ -33,8 +33,6 @@ export function DynamicPageFieldTable(props: DynamicPageFieldTableProps) {
         <Fragment key={i}>
           <TextBlock style="weak" class="">
             {field.key}
-            {field.key}
-            {field.key}
           </TextBlock>
           <Row class="gap-2" yAlign="center">
             <DynamicPageFieldValue
