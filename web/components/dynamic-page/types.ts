@@ -11,9 +11,9 @@ export type DynamicPageElementData = NonNullable<
   DynamicPageData["content"]
 >[number];
 
-export type DynamicPageParagraphData = Extract<
+export type DynamicPageAccordionData = Extract<
   DynamicPageElementData,
-  { type: "paragraph" }
+  { type: "accordion" }
 >;
 
 export type DynamicPageButtonData = Extract<
@@ -21,14 +21,14 @@ export type DynamicPageButtonData = Extract<
   { type: "button" }
 >;
 
-export type DynamicPageServiceButtonData = Extract<
-  DynamicPageElementData,
-  { type: "service-button" }
->;
-
 export type DynamicPageFieldData = Extract<
   DynamicPageElementData,
   { type: "field" }
+>;
+
+export type DynamicPageParagraphData = Extract<
+  DynamicPageElementData,
+  { type: "paragraph" }
 >;
 
 export type DynamicPageSectionData = Extract<
@@ -36,7 +36,7 @@ export type DynamicPageSectionData = Extract<
   { type: "section" }
 >;
 
-export type DynamicPageAccordionData = Extract<
+export type DynamicPageServiceButtonData = Extract<
   DynamicPageElementData,
-  { type: "accordion" }
+  { type: "service-button" }
 >;

@@ -9,27 +9,27 @@ export type DynamicPage = {
 };
 
 export type DynamicPageElement =
-  | DynamicPageParagraph
+  | DynamicPageAccordion
   | DynamicPageButton
   | DynamicPageField
-  | DynamicPageSection
-  | DynamicPageAccordion;
+  | DynamicPageParagraph
+  | DynamicPageSection;
 
-export type DynamicPageParagraph = {
-  readonly type: "paragraph";
-  readonly text: string;
+export type DynamicPageAccordion = {
+  readonly type: "accordion";
+  readonly sections: readonly {
+    readonly title: string;
+    readonly content: DynamicPageElement[];
+
+    readonly value?: string | null;
+    readonly valueStyle?: ValueStyle;
+  }[];
 };
 
 export type DynamicPageButton = {
   readonly type: "button";
   readonly text: string;
   readonly systemPath: string;
-};
-
-export type DynamicPageServiceButton = {
-  readonly type: "service-button";
-  readonly text: string;
-  readonly intrasourceId: string;
 };
 
 export type DynamicPageField = {
@@ -41,21 +41,21 @@ export type DynamicPageField = {
   readonly systemPath?: string | null;
 };
 
+export type DynamicPageParagraph = {
+  readonly type: "paragraph";
+  readonly text: string;
+};
+
 export type DynamicPageSection = {
   readonly type: "section";
   readonly title: string;
   readonly content: DynamicPageElement[];
 };
 
-export type DynamicPageAccordion = {
-  readonly type: "accordion";
-  readonly sections: readonly {
-    readonly title: string;
-    readonly content: DynamicPageElement[];
-
-    readonly value?: string | null;
-    readonly valueStyle?: ValueStyle;
-  }[];
+export type DynamicPageServiceButton = {
+  readonly type: "service-button";
+  readonly text: string;
+  readonly intrasourceId: string;
 };
 
 export type ValueStyle =

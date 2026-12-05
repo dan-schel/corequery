@@ -9,40 +9,6 @@ export const valueStyleSchema = z.enum([
   "success-pill",
 ]);
 
-export const paragraphSchema = z.object({
-  type: z.literal("paragraph"),
-  text: z.string(),
-});
-
-export const buttonSchema = z.object({
-  type: z.literal("button"),
-  text: z.string(),
-  systemPath: z.string(),
-});
-
-export const serviceButtonSchema = z.object({
-  type: z.literal("service-button"),
-  text: z.string(),
-  intrasourceId: z.string(),
-});
-
-export const fieldSchema = z.object({
-  type: z.literal("field"),
-  key: z.string(),
-  value: z.string(),
-  valueStyle: valueStyleSchema.optional(),
-  systemPath: z.string().nullable().optional(),
-});
-
-export const sectionSchema = z.object({
-  type: z.literal("section"),
-  title: z.string(),
-
-  get content() {
-    return anyDynamicPageElementSchema.array().readonly();
-  },
-});
-
 export const accordionSectionSchema = z.object({
   type: z.literal("accordion"),
   title: z.string(),
@@ -55,13 +21,47 @@ export const accordionSectionSchema = z.object({
   valueStyle: valueStyleSchema.optional(),
 });
 
+export const buttonSchema = z.object({
+  type: z.literal("button"),
+  text: z.string(),
+  systemPath: z.string(),
+});
+
+export const fieldSchema = z.object({
+  type: z.literal("field"),
+  key: z.string(),
+  value: z.string(),
+  valueStyle: valueStyleSchema.optional(),
+  systemPath: z.string().nullable().optional(),
+});
+
+export const paragraphSchema = z.object({
+  type: z.literal("paragraph"),
+  text: z.string(),
+});
+
+export const sectionSchema = z.object({
+  type: z.literal("section"),
+  title: z.string(),
+
+  get content() {
+    return anyDynamicPageElementSchema.array().readonly();
+  },
+});
+
+export const serviceButtonSchema = z.object({
+  type: z.literal("service-button"),
+  text: z.string(),
+  intrasourceId: z.string(),
+});
+
 export const dynamicPageElementSchema = z.union([
-  paragraphSchema,
-  buttonSchema,
-  serviceButtonSchema,
-  fieldSchema,
-  sectionSchema,
   accordionSectionSchema,
+  buttonSchema,
+  fieldSchema,
+  paragraphSchema,
+  sectionSchema,
+  serviceButtonSchema,
 ]);
 
 const anyDynamicPageElementSchema = z.union([
@@ -86,12 +86,12 @@ const understoodDynamicPageContentTypeMap: Record<
   UnderstoodDynamicPageContentType,
   true
 > = {
-  "paragraph": true,
-  "button": true,
-  "service-button": true,
-  "field": true,
-  "section": true,
   "accordion": true,
+  "button": true,
+  "field": true,
+  "paragraph": true,
+  "section": true,
+  "service-button": true,
 };
 
 export function isUnderstoodDynamicPageElement(
