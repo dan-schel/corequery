@@ -56,6 +56,7 @@ export type DynamicPageSection = {
 export type DynamicPageServiceButton = {
   readonly type: "service-button";
   readonly text: string;
+  readonly sourceId: string;
   readonly intrasourceId: string;
 };
 

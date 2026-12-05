@@ -11,14 +11,19 @@ const valueStyleSchema = z.enum([
 
 const accordionSectionSchema = z.object({
   type: z.literal("accordion"),
-  title: z.string(),
+  sections: z
+    .object({
+      title: z.string(),
 
-  get content() {
-    return anyDynamicPageElementSchema.array().readonly();
-  },
+      get content() {
+        return anyDynamicPageElementSchema.array().readonly();
+      },
 
-  value: z.string().nullable().optional(),
-  valueStyle: valueStyleSchema.optional(),
+      value: z.string().nullable().optional(),
+      valueStyle: valueStyleSchema.optional(),
+    })
+    .array()
+    .readonly(),
 });
 
 const buttonSchema = z.object({
