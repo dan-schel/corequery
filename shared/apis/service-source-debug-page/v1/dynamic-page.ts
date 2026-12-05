@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const valueStyleSchema = z.enum([
+const valueStyleSchema = z.enum([
   "text",
   "code",
   "info-pill",
@@ -9,7 +9,7 @@ export const valueStyleSchema = z.enum([
   "success-pill",
 ]);
 
-export const accordionSectionSchema = z.object({
+const accordionSectionSchema = z.object({
   type: z.literal("accordion"),
   title: z.string(),
 
@@ -21,13 +21,13 @@ export const accordionSectionSchema = z.object({
   valueStyle: valueStyleSchema.optional(),
 });
 
-export const buttonSchema = z.object({
+const buttonSchema = z.object({
   type: z.literal("button"),
   text: z.string(),
   systemPath: z.string(),
 });
 
-export const fieldSchema = z.object({
+const fieldSchema = z.object({
   type: z.literal("field"),
   key: z.string(),
   value: z.string(),
@@ -35,12 +35,12 @@ export const fieldSchema = z.object({
   systemPath: z.string().nullable().optional(),
 });
 
-export const paragraphSchema = z.object({
+const paragraphSchema = z.object({
   type: z.literal("paragraph"),
   text: z.string(),
 });
 
-export const sectionSchema = z.object({
+const sectionSchema = z.object({
   type: z.literal("section"),
   title: z.string(),
 
@@ -49,7 +49,7 @@ export const sectionSchema = z.object({
   },
 });
 
-export const serviceButtonSchema = z.object({
+const serviceButtonSchema = z.object({
   type: z.literal("service-button"),
   text: z.string(),
   intrasourceId: z.string(),
@@ -100,7 +100,7 @@ export function isUnderstoodDynamicPageElement(
   return isUnderstoodDynamicPageContentType(data.type);
 }
 
-export function isUnderstoodDynamicPageContentType(
+function isUnderstoodDynamicPageContentType(
   type: string,
 ): type is UnderstoodDynamicPageContentType {
   // Unlike `in`, `Object.hasOwn` doesn't match inherited keys like `toString`.
