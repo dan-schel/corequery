@@ -32,12 +32,17 @@ const buttonSchema = z.object({
   systemPath: z.string(),
 });
 
-const fieldSchema = z.object({
-  type: z.literal("field"),
-  key: z.string(),
-  value: z.string(),
-  valueStyle: valueStyleSchema.optional(),
-  systemPath: z.string().nullable().optional(),
+const fieldTableSchema = z.object({
+  type: z.literal("field-table"),
+  fields: z
+    .object({
+      key: z.string(),
+      value: z.string(),
+      valueStyle: valueStyleSchema.optional(),
+      systemPath: z.string().nullable().optional(),
+    })
+    .array()
+    .readonly(),
 });
 
 const paragraphSchema = z.object({
@@ -65,7 +70,7 @@ const serviceButtonSchema = z.object({
 export const dynamicPageElementSchema = z.union([
   accordionSectionSchema,
   buttonSchema,
-  fieldSchema,
+  fieldTableSchema,
   paragraphSchema,
   sectionSchema,
   serviceButtonSchema,
@@ -95,7 +100,7 @@ const understoodDynamicPageContentTypeMap: Record<
 > = {
   "accordion": true,
   "button": true,
-  "field": true,
+  "field-table": true,
   "paragraph": true,
   "section": true,
   "service-button": true,

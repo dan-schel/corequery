@@ -10,7 +10,7 @@ export type DynamicPage = {
 export type DynamicPageElement =
   | DynamicPageAccordion
   | DynamicPageButton
-  | DynamicPageField
+  | DynamicPageFieldTable
   | DynamicPageParagraph
   | DynamicPageSection
   | DynamicPageServiceButton;
@@ -32,13 +32,14 @@ export type DynamicPageButton = {
   readonly systemPath: string;
 };
 
-export type DynamicPageField = {
-  readonly type: "field";
-  readonly key: string;
-  readonly value: string;
-
-  readonly valueStyle?: ValueStyle;
-  readonly systemPath?: string | null;
+export type DynamicPageFieldTable = {
+  readonly type: "field-table";
+  readonly fields: readonly {
+    readonly key: string;
+    readonly value: string;
+    readonly valueStyle?: ValueStyle;
+    readonly systemPath?: string | null;
+  }[];
 };
 
 export type DynamicPageParagraph = {

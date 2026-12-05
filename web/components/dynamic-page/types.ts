@@ -22,9 +22,9 @@ export type DynamicPageButtonData = Extract<
   { type: "button" }
 >;
 
-export type DynamicPageFieldData = Extract<
+export type DynamicPageFieldTableData = Extract<
   DynamicPageElementData,
-  { type: "field" }
+  { type: "field-table" }
 >;
 
 export type DynamicPageParagraphData = Extract<
@@ -43,7 +43,7 @@ export type DynamicPageServiceButtonData = Extract<
 >;
 
 export type DynamicPageFieldValueStyle = NonNullable<
-  DynamicPageFieldData["valueStyle"]
+  DynamicPageFieldTableData["fields"][number]["valueStyle"]
 >;
 
 export type PreviousElementType =

@@ -5,7 +5,7 @@ import type {
 import { isUnderstoodDynamicPageElement } from "@/shared/apis/service-source-debug-page/v1/dynamic-page";
 import { DynamicPageAccordion } from "@/web/components/dynamic-page/DynamicPageAccordion";
 import { DynamicPageButton } from "@/web/components/dynamic-page/DynamicPageButton";
-import { DynamicPageField } from "@/web/components/dynamic-page/DynamicPageField";
+import { DynamicPageFieldTable } from "@/web/components/dynamic-page/DynamicPageFieldTable";
 import { DynamicPageParagraph } from "@/web/components/dynamic-page/DynamicPageParagraph";
 import { DynamicPageSection } from "@/web/components/dynamic-page/DynamicPageSection";
 import { DynamicPageServiceButton } from "@/web/components/dynamic-page/DynamicPageServiceButton";
@@ -43,9 +43,9 @@ export function DynamicPageElement(props: DynamicPageElementProps) {
           previousElementType={props.previousElementType}
         />
       );
-    } else if (props.data.type === "field") {
+    } else if (props.data.type === "field-table") {
       return (
-        <DynamicPageField
+        <DynamicPageFieldTable
           class={props.class}
           data={props.data}
           previousElementType={props.previousElementType}
