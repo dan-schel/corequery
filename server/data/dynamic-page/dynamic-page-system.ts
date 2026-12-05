@@ -12,8 +12,7 @@ export type DynamicPageElement =
   | DynamicPageButton
   | DynamicPageFieldTable
   | DynamicPageParagraph
-  | DynamicPageSection
-  | DynamicPageServiceButton;
+  | DynamicPageSection;
 
 export type DynamicPageAccordion = {
   readonly type: "accordion";
@@ -29,7 +28,7 @@ export type DynamicPageAccordion = {
 export type DynamicPageButton = {
   readonly type: "button";
   readonly text: string;
-  readonly systemPath: string;
+  readonly link: DynamicPageLink;
 };
 
 export type DynamicPageFieldTable = {
@@ -38,7 +37,7 @@ export type DynamicPageFieldTable = {
     readonly key: string;
     readonly value: string;
     readonly valueStyle?: ValueStyle;
-    readonly systemPath?: string | null;
+    readonly link?: DynamicPageLink | null;
   }[];
 };
 
@@ -54,12 +53,13 @@ export type DynamicPageSection = {
   readonly content: DynamicPageElement[];
 };
 
-export type DynamicPageServiceButton = {
-  readonly type: "service-button";
-  readonly text: string;
-  readonly sourceId: string;
-  readonly intrasourceId: string;
-};
+export type DynamicPageLink =
+  | { readonly type: "system-path"; readonly systemPath: string }
+  | {
+      readonly type: "service";
+      readonly sourceId: string;
+      readonly intrasourceId: string;
+    };
 
 export type ValueStyle =
   | "text"

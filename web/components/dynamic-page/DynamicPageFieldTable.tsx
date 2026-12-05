@@ -13,6 +13,7 @@ import { Button } from "@/web/components/button/Button";
 import { VerticalBleed } from "@/web/components/core/VerticalBleed";
 import { getTextBoxHeightRem } from "@/web/components/core/TextBoxTrim";
 import { MingcuteLink2Line } from "@/web/components/icons/MingcuteLink2Line";
+import { getDynamicPageLinkHref } from "@/web/components/dynamic-page/get-dynamic-page-link-href";
 
 type DynamicPageFieldTableProps = {
   class?: string;
@@ -31,29 +32,32 @@ export function DynamicPageFieldTable(props: DynamicPageFieldTableProps) {
         { "mt-8": props.previousElementType !== "nothing" },
       )}
     >
-      {props.data.fields.map((field, i) => (
-        <Fragment key={i}>
-          <TextBlock style="weak" class="">
-            {field.key}
-          </TextBlock>
-          <Row class="gap-2 min-w-0" yAlign="center">
-            <DynamicPageFieldValue
-              value={field.value}
-              style={field.valueStyle}
-              class="shrink min-w-0"
-            />
-            {field.systemPath != null && (
-              <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
-                <Button
-                  layout="tiny"
-                  icon={MingcuteLink2Line}
-                  href={createHref(field.systemPath)}
-                />
-              </VerticalBleed>
-            )}
-          </Row>
-        </Fragment>
-      ))}
+      {props.data.fields.map((field, i) => {
+        const href =
+          field.link == null
+            ? null
+            : getDynamicPageLinkHref(field.link, createHref);
+
+        return (
+          <Fragment key={i}>
+            <TextBlock style="weak" class="">
+              {field.key}
+            </TextBlock>
+            <Row class="gap-2 min-w-0" yAlign="center">
+              <DynamicPageFieldValue
+                value={field.value}
+                style={field.valueStyle}
+                class="shrink min-w-0"
+              />
+              {href != null && (
+                <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
+                  <Button layout="tiny" icon={MingcuteLink2Line} href={href} />
+                </VerticalBleed>
+              )}
+            </Row>
+          </Fragment>
+        );
+      })}
     </Grid>
   );
 }

@@ -1,4 +1,5 @@
 import z from "zod";
+import { anyDynamicPageLinkSchema } from "@/shared/apis/service-source-debug-page/v1/dynamic-page-link.js";
 
 const valueStyleSchema = z.enum([
   "text",
@@ -29,7 +30,7 @@ const accordionSectionSchema = z.object({
 const buttonSchema = z.object({
   type: z.literal("button"),
   text: z.string(),
-  systemPath: z.string(),
+  link: anyDynamicPageLinkSchema,
 });
 
 const fieldTableSchema = z.object({
@@ -39,7 +40,7 @@ const fieldTableSchema = z.object({
       key: z.string(),
       value: z.string(),
       valueStyle: valueStyleSchema.optional(),
-      systemPath: z.string().nullable().optional(),
+      link: anyDynamicPageLinkSchema.nullable().optional(),
     })
     .array()
     .readonly(),
@@ -60,20 +61,12 @@ const sectionSchema = z.object({
   },
 });
 
-const serviceButtonSchema = z.object({
-  type: z.literal("service-button"),
-  text: z.string(),
-  sourceId: z.string(),
-  intrasourceId: z.string(),
-});
-
 export const dynamicPageElementSchema = z.union([
   accordionSectionSchema,
   buttonSchema,
   fieldTableSchema,
   paragraphSchema,
   sectionSchema,
-  serviceButtonSchema,
 ]);
 
 const anyDynamicPageElementSchema = z.union([
@@ -103,7 +96,6 @@ const understoodDynamicPageContentTypeMap: Record<
   "field-table": true,
   "paragraph": true,
   "section": true,
-  "service-button": true,
 };
 
 export function isUnderstoodDynamicPageElement(

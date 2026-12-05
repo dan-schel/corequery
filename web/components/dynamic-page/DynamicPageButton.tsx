@@ -5,6 +5,8 @@ import type {
 } from "@/web/components/dynamic-page/types";
 import { Button } from "@/web/components/button/Button";
 import { useDynamicPageSystem } from "@/web/components/dynamic-page/use-dynamic-page-system";
+import { getDynamicPageLinkHref } from "@/web/components/dynamic-page/get-dynamic-page-link-href";
+import { DynamicPageUnknownElementAlert } from "@/web/components/dynamic-page/DynamicPageUnknownElementAlert";
 
 type DynamicPageButtonProps = {
   class?: string;
@@ -14,6 +16,16 @@ type DynamicPageButtonProps = {
 
 export function DynamicPageButton(props: DynamicPageButtonProps) {
   const { createHref } = useDynamicPageSystem();
+  const href = getDynamicPageLinkHref(props.data.link, createHref);
+
+  if (href == null) {
+    return (
+      <DynamicPageUnknownElementAlert
+        class={props.class}
+        previousElementType={props.previousElementType}
+      />
+    );
+  }
 
   return (
     <Button
@@ -22,7 +34,7 @@ export function DynamicPageButton(props: DynamicPageButtonProps) {
         "self-start",
         getMarginTop(props.previousElementType),
       )}
-      href={createHref(props.data.systemPath)}
+      href={href}
       text={props.data.text}
     />
   );
@@ -31,6 +43,5 @@ export function DynamicPageButton(props: DynamicPageButtonProps) {
 function getMarginTop(previousElementType: PreviousElementType) {
   if (previousElementType === "nothing") return "";
   if (previousElementType === "button") return "mt-4";
-  if (previousElementType === "service-button") return "mt-4";
   return "mt-8";
 }

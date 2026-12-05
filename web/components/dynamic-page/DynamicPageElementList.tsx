@@ -3,6 +3,7 @@ import type {
   PreviousElementType,
 } from "@/web/components/dynamic-page/types";
 import { isUnderstoodDynamicPageElement } from "@/shared/apis/service-source-debug-page/v1/dynamic-page";
+import { isUnderstoodDynamicPageLink } from "@/shared/apis/service-source-debug-page/v1/dynamic-page-link";
 import { itsOk } from "@dan-schel/js-utils";
 import { DynamicPageElement } from "@/web/components/dynamic-page/DynamicPageElement";
 import { Column } from "@/web/components/core/Column";
@@ -26,7 +27,7 @@ export function DynamicPageElementList(props: DynamicPageElementListProps) {
         // skip rendering this one. There's no point showing the "please update
         // your app to see this" banner twice in a row.
         if (
-          !isUnderstoodDynamicPageElement(element) &&
+          getElementType(element) === "unknown" &&
           previousElementType === "unknown"
         ) {
           return null;
@@ -53,7 +54,17 @@ function getPreviousElementType(
   if (index === 0) return null;
 
   const prev = itsOk(data[index - 1]);
-  if (!isUnderstoodDynamicPageElement(prev)) return "unknown";
+  return getElementType(prev);
+}
 
-  return prev.type;
+function getElementType(element: DynamicPageElementData): PreviousElementType {
+  if (!isUnderstoodDynamicPageElement(element)) return "unknown";
+
+  // Buttons defer to the unknown element alert if their link isn't understood,
+  // just like an unrecognized element type would.
+  if (element.type === "button" && !isUnderstoodDynamicPageLink(element.link)) {
+    return "unknown";
+  }
+
+  return element.type;
 }

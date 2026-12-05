@@ -8,7 +8,6 @@ import { DynamicPageButton } from "@/web/components/dynamic-page/DynamicPageButt
 import { DynamicPageFieldTable } from "@/web/components/dynamic-page/DynamicPageFieldTable";
 import { DynamicPageParagraph } from "@/web/components/dynamic-page/DynamicPageParagraph";
 import { DynamicPageSection } from "@/web/components/dynamic-page/DynamicPageSection";
-import { DynamicPageServiceButton } from "@/web/components/dynamic-page/DynamicPageServiceButton";
 import { assertNever } from "@dan-schel/js-utils";
 import { DynamicPageUnknownElementAlert } from "@/web/components/dynamic-page/DynamicPageUnknownElementAlert";
 
@@ -55,14 +54,6 @@ export function DynamicPageElement(props: DynamicPageElementProps) {
     } else if (props.data.type === "section") {
       return (
         <DynamicPageSection
-          class={props.class}
-          data={props.data}
-          previousElementType={props.previousElementType}
-        />
-      );
-    } else if (props.data.type === "service-button") {
-      return (
-        <DynamicPageServiceButton
           class={props.class}
           data={props.data}
           previousElementType={props.previousElementType}

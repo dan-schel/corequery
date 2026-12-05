@@ -37,10 +37,7 @@ export type DynamicPageSectionData = Extract<
   { type: "section" }
 >;
 
-export type DynamicPageServiceButtonData = Extract<
-  DynamicPageElementData,
-  { type: "service-button" }
->;
+export type DynamicPageLinkData = DynamicPageButtonData["link"];
 
 export type DynamicPageFieldValueStyle = NonNullable<
   DynamicPageFieldTableData["fields"][number]["valueStyle"]
