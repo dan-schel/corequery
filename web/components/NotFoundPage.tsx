@@ -15,22 +15,18 @@ export function NotFoundPage(props: NotFoundPageProps) {
   if (props.afterConfirming === "nothing") {
     return <NotFoundPageContent />;
   } else {
-    return (
-      <NotFoundPageWithVersionAssurance
-        afterConfirming={props.afterConfirming}
-      />
-    );
+    return <NotFoundPageWithVersionAssurance mode={props.afterConfirming} />;
   }
 }
 
 type NotFoundPageWithVersionAssuranceProps = {
-  afterConfirming: "frontend-version" | "foundational-data-version";
+  mode: "frontend-version" | "foundational-data-version";
 };
 
 function NotFoundPageWithVersionAssurance(
   props: NotFoundPageWithVersionAssuranceProps,
 ) {
-  const loading = useVersionAssurance(props.afterConfirming);
+  const loading = useVersionAssurance(props.mode);
 
   if (loading) {
     return (
