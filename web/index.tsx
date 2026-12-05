@@ -22,13 +22,14 @@ const About = lazy(() => import("./pages/About.js"));
 const AdminControls = lazy(() => import("./pages/AdminControls.js"));
 const Debug = lazy(() => import("./pages/Debug.js"));
 const Home = lazy(() => import("./pages/Home.js"));
+const Line = lazy(() => import("./pages/Line.js"));
 const Nearby = lazy(() => import("./pages/Nearby.js"));
 const Service = lazy(() => import("./pages/Service.js"));
+const ServiceSourceDebug = lazy(() => import("./pages/ServiceSourceDebug.js"));
 const Settings = lazy(() => import("./pages/Settings.js"));
 const Status = lazy(() => import("./pages/Status.js"));
-const ZenMode = lazy(() => import("./pages/ZenMode.js"));
 const Stop = lazy(() => import("./pages/Stop.js"));
-const Line = lazy(() => import("./pages/Line.js"));
+const ZenMode = lazy(() => import("./pages/ZenMode.js"));
 
 const NotFound = lazy(() => import("./pages/NotFound.js"));
 
@@ -44,13 +45,13 @@ function App() {
                   <PageContainer>
                     <ErrorBoundary>
                       <Router>
-                        <Route path={CorequeryUrls.home} component={Home} />
                         <Route path={CorequeryUrls.about} component={About} />
                         <Route
                           path={CorequeryUrls.admin}
                           component={AdminControls}
                         />
                         <Route path={CorequeryUrls.debug} component={Debug} />
+                        <Route path={CorequeryUrls.home} component={Home} />
                         <Route
                           path={CorequeryUrls.lineUrlTemplate}
                           component={Line}
@@ -59,6 +60,10 @@ function App() {
                         <Route
                           path={CorequeryUrls.serviceUrlTemplate}
                           component={Service}
+                        />
+                        <Route
+                          path={CorequeryUrls.serviceSourceDebugUrlTemplate}
+                          component={ServiceSourceDebug}
                         />
                         <Route
                           path={CorequeryUrls.settings}

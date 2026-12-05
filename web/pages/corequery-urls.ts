@@ -11,6 +11,8 @@ export class CorequeryUrls {
   static readonly lineUrlTemplate = "/line/:id";
   static readonly stopUrlTemplate = "/stop/:id";
   static readonly serviceUrlTemplate = "/service/:sourceId/:intrasourceId";
+  static readonly serviceSourceDebugUrlTemplate =
+    "/admin/service-source/:sourceId/:systemPath";
 
   static stop(stopUrlPath: string) {
     return `/stop/${stopUrlPath}`;
@@ -22,5 +24,9 @@ export class CorequeryUrls {
 
   static service(sourceId: string, intrasourceId: string, from: number) {
     return `/service/${encodeURIComponent(sourceId)}/${encodeURIComponent(intrasourceId)}?from=${encodeURIComponent(from.toString())}`;
+  }
+
+  static serviceSourceDebug(sourceId: string, systemPath: string) {
+    return `/admin/service-source/${encodeURIComponent(sourceId)}/${encodeURIComponent(systemPath)}`;
   }
 }
