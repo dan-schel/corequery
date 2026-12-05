@@ -20,6 +20,12 @@ export const buttonSchema = z.object({
   systemPath: z.string(),
 });
 
+export const serviceButtonSchema = z.object({
+  type: z.literal("service-button"),
+  text: z.string(),
+  intrasourceId: z.string(),
+});
+
 export const fieldSchema = z.object({
   type: z.literal("field"),
   key: z.string(),
@@ -52,6 +58,7 @@ export const accordionSectionSchema = z.object({
 export const dynamicPageElementSchema = z.union([
   paragraphSchema,
   buttonSchema,
+  serviceButtonSchema,
   fieldSchema,
   sectionSchema,
   accordionSectionSchema,
@@ -79,11 +86,12 @@ const understoodDynamicPageContentTypeMap: Record<
   UnderstoodDynamicPageContentType,
   true
 > = {
-  section: true,
-  accordion: true,
-  paragraph: true,
-  button: true,
-  field: true,
+  "paragraph": true,
+  "button": true,
+  "service-button": true,
+  "field": true,
+  "section": true,
+  "accordion": true,
 };
 
 export function isUnderstoodDynamicPageContentType(

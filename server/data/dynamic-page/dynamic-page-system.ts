@@ -24,8 +24,12 @@ export type DynamicPageButton = {
   readonly type: "button";
   readonly text: string;
   readonly systemPath: string;
+};
 
-  // TODO: Need some way to create a button linking out to a service.
+export type DynamicPageServiceButton = {
+  readonly type: "service-button";
+  readonly text: string;
+  readonly intrasourceId: string;
 };
 
 export type DynamicPageField = {
