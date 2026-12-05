@@ -5,55 +5,59 @@ export type DynamicPageSystem = {
 export type DynamicPage = {
   readonly title: string;
   readonly backSystemPath: string | null;
-  readonly content: readonly DynamicPageSection[];
+  readonly content: readonly DynamicPageElement[];
 };
 
-export type DynamicPageSection =
-  | {
-      readonly type: "section";
-      readonly title: string;
-      readonly content: DynamicPageStructure[];
-    }
-  | DynamicPageStructure;
-
-export type DynamicPageStructure =
-  | {
-      readonly type: "accordion";
-      readonly sections: readonly {
-        readonly title: string;
-        readonly value?: string | null;
-        readonly valueStyle?:
-          | "text"
-          | "code"
-          | "info-pill"
-          | "error-pill"
-          | "warning-pill"
-          | "success-pill";
-        readonly content: DynamicPageElement[];
-      }[];
-    }
-  | DynamicPageElement;
-
 export type DynamicPageElement =
-  | {
-      readonly type: "paragraph";
-      readonly text: string;
-    }
-  | {
-      readonly type: "link";
-      readonly text: string;
-      readonly systemPath: string;
-    }
-  | {
-      readonly type: "field";
-      readonly key: string;
-      readonly value: string;
-      readonly valueStyle?:
-        | "text"
-        | "code"
-        | "info-pill"
-        | "error-pill"
-        | "warning-pill"
-        | "success-pill";
-      readonly systemPath?: string | null;
-    };
+  | DynamicPageParagraph
+  | DynamicPageButton
+  | DynamicPageField
+  | DynamicPageSection
+  | DynamicPageAccordion;
+
+export type DynamicPageParagraph = {
+  readonly type: "paragraph";
+  readonly text: string;
+};
+
+export type DynamicPageButton = {
+  readonly type: "button";
+  readonly text: string;
+  readonly systemPath: string;
+
+  // TODO: Need some way to create a button linking out to a service.
+};
+
+export type DynamicPageField = {
+  readonly type: "field";
+  readonly key: string;
+  readonly value: string;
+
+  readonly valueStyle?: ValueStyle;
+  readonly systemPath?: string | null;
+};
+
+export type DynamicPageSection = {
+  readonly type: "section";
+  readonly title: string;
+  readonly content: DynamicPageElement[];
+};
+
+export type DynamicPageAccordion = {
+  readonly type: "accordion";
+  readonly sections: readonly {
+    readonly title: string;
+    readonly content: DynamicPageElement[];
+
+    readonly value?: string | null;
+    readonly valueStyle?: ValueStyle;
+  }[];
+};
+
+export type ValueStyle =
+  | "text"
+  | "code"
+  | "info-pill"
+  | "error-pill"
+  | "warning-pill"
+  | "success-pill";

@@ -9,77 +9,70 @@ export const valueStyleSchema = z.enum([
   "success-pill",
 ]);
 
-const unknownDynamicPageContentSchema = z.object({
-  type: z
-    .string()
-    .refine((x): boolean => !isUnderstoodDynamicPageContentType(x)),
+export const paragraphSchema = z.object({
+  type: z.literal("paragraph"),
+  text: z.string(),
 });
 
-export const understoodDynamicPageElementSchema = z.union([
+export const buttonSchema = z.object({
+  type: z.literal("button"),
+  text: z.string(),
+  systemPath: z.string(),
+});
+
+export const fieldSchema = z.object({
+  type: z.literal("field"),
+  key: z.string(),
+  value: z.string(),
+  valueStyle: valueStyleSchema.optional(),
+  systemPath: z.string().nullable().optional(),
+});
+
+export const sectionSchema = z.object({
+  type: z.literal("section"),
+  title: z.string(),
+
+  get content() {
+    return anyDynamicPageElementSchema.array().readonly();
+  },
+});
+
+export const accordionSectionSchema = z.object({
+  type: z.literal("accordion"),
+  title: z.string(),
+
+  get content() {
+    return anyDynamicPageElementSchema.array().readonly();
+  },
+
+  value: z.string().nullable().optional(),
+  valueStyle: valueStyleSchema.optional(),
+});
+
+export const dynamicPageElementSchema = z.union([
+  paragraphSchema,
+  buttonSchema,
+  fieldSchema,
+  sectionSchema,
+  accordionSectionSchema,
+]);
+
+const anyDynamicPageElementSchema = z.union([
+  dynamicPageElementSchema,
+
+  // Allows for future element types, without a breaking change. When this case
+  // is hit, the frontend, which doesn't understand this new element type, will
+  // display as many elements as it can, and show an alert in place of the
+  // unknown element to encourage the user to update their frontend version.
   z.object({
-    type: z.literal("paragraph"),
-    text: z.string(),
+    type: z
+      .string()
+      .refine((x): boolean => !isUnderstoodDynamicPageContentType(x)),
   }),
-  z.object({
-    type: z.literal("link"),
-    text: z.string(),
-    systemPath: z.string(),
-  }),
-  z.object({
-    type: z.literal("field"),
-    key: z.string(),
-    value: z.string(),
-    valueStyle: valueStyleSchema.optional(),
-    systemPath: z.string().nullable().optional(),
-  }),
-]);
-
-const dynamicPageElementSchema = z.union([
-  understoodDynamicPageElementSchema,
-  unknownDynamicPageContentSchema,
-]);
-
-const understoodDynamicPageStructureSchema = z.union([
-  z.union([
-    z.object({
-      type: z.literal("accordion"),
-      sections: z
-        .object({
-          title: z.string(),
-          value: z.string().nullable().optional(),
-          valueStyle: valueStyleSchema.optional(),
-          content: dynamicPageElementSchema.array().readonly(),
-        })
-        .array()
-        .readonly(),
-    }),
-  ]),
-  understoodDynamicPageElementSchema,
-]);
-
-const dynamicPageStructureSchema = z.union([
-  understoodDynamicPageStructureSchema,
-  unknownDynamicPageContentSchema,
-]);
-
-const understoodDynamicPageSectionSchema = z.union([
-  z.union([
-    z.object({
-      type: z.literal("section"),
-      title: z.string(),
-      content: dynamicPageStructureSchema.array().readonly(),
-    }),
-  ]),
-  understoodDynamicPageStructureSchema,
-]);
-
-const dynamicPageSectionSchema = z.union([
-  understoodDynamicPageSectionSchema,
-  unknownDynamicPageContentSchema,
 ]);
 
 type UnderstoodDynamicPageContentType = z.output<
-  typeof understoodDynamicPageSectionSchema
+  typeof dynamicPageElementSchema
 >["type"];
 
 const understoodDynamicPageContentTypeMap: Record<
@@ -89,7 +82,7 @@ const understoodDynamicPageContentTypeMap: Record<
   section: true,
   accordion: true,
   paragraph: true,
-  link: true,
+  button: true,
   field: true,
 };
 
