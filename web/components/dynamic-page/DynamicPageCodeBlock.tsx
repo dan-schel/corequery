@@ -17,13 +17,18 @@ export function DynamicPageCodeBlock(props: DynamicPageCodeBlockProps) {
     <Grid
       class={clsx(
         props.class,
-        "min-w-0 p-4 rounded-sm bg-bg-raised border border-soft-border overflow-x-auto",
+        "grid-cols-[minmax(0,1fr)] rounded-sm bg-bg-raised border border-soft-border overflow-x-auto",
         {
           "mt-8": props.previousElementType !== "nothing",
         },
       )}
     >
-      <TextBlock as="pre" style="code" class="min-w-0">
+      {
+        // Using px-4 py-5 because it looks better. I suspect the negative
+        // margin I apply to simulate text-box-trim is calculated great for Mona
+        // Sans, but not for the monospace font.
+      }
+      <TextBlock as="pre" style="code" class="w-max px-4 py-5">
         {props.data.text}
       </TextBlock>
     </Grid>
