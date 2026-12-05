@@ -146,7 +146,9 @@ function ServiceLoadingPage() {
         },
       })}
     >
-      <LoadingSpinner />
+      <Column xAlign="center" yAlign="center">
+        <LoadingSpinner />
+      </Column>
     </Page>
   );
 }
