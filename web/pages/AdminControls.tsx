@@ -10,7 +10,7 @@ export default function AdminControls() {
 
   return (
     <Page {...useSimpleHeaders({ title: "Admin controls" })}>
-      <Column class="px-4 py-8 gap-8">
+      <Column class="px-4 py-8 gap-4">
         {foda.serviceSources.map((s) => (
           <Button
             key={s.sourceId}

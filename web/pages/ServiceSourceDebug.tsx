@@ -57,7 +57,7 @@ function ServiceSourceDebugPageContent(props: ServicePageContentProps) {
         },
       })}
     >
-      <Column class="gap-8 desktop:py-6 pb-8">
+      <Column class="px-4 py-8 gap-8">
         <TextBlock>{JSON.stringify(props.dynamicPage, null, 2)}</TextBlock>
       </Column>
     </Page>
