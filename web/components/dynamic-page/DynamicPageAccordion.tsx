@@ -11,6 +11,7 @@ import { DynamicPageElementList } from "@/web/components/dynamic-page/DynamicPag
 import { MingcuteDownLine } from "@/web/components/icons/MingcuteDownLine";
 import { Row } from "@/web/components/core/Row";
 import { MingcuteUpLine } from "@/web/components/icons/MingcuteUpLine";
+import { DynamicPageFieldValue } from "@/web/components/dynamic-page/DynamicPageFieldValue";
 
 type DynamicPageAccordionProps = {
   class?: string;
@@ -55,11 +56,17 @@ function AccordionSection({
         class="-mx-4 px-4"
         onClick={() => setOpen((x) => !x)}
       >
-        <Row class="py-4" yAlign="center">
-          <TextBlock style="strong" class="grow">
+        <Row class="py-4 gap-2 min-w-0" yAlign="center">
+          <TextBlock style="strong" class="grow shrink-999999 min-w-0" oneLine>
             {section.title}
           </TextBlock>
-          {section.value != null && <TextBlock>{section.value}</TextBlock>}
+          {section.value != null && (
+            <DynamicPageFieldValue
+              class="shrink"
+              value={section.value}
+              style={section.valueStyle}
+            />
+          )}
           {open ? (
             <MingcuteUpLine class="text-fg text-icon-md" />
           ) : (

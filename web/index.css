@@ -7,6 +7,8 @@
   --*: initial;
   --default-font-family: "Mona Sans", system-ui, sans-serif;
 
+  --font-mono: monospace;
+
   --spacing: 0.25rem;
 
   /* If changing, update `textSizes` in web/components/core/TextBoxTrim.tsx. */

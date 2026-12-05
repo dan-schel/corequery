@@ -42,5 +42,9 @@ export type DynamicPageServiceButtonData = Extract<
   { type: "service-button" }
 >;
 
+export type DynamicPageFieldValueStyle = NonNullable<
+  DynamicPageFieldData["valueStyle"]
+>;
+
 export type PreviousElementType =
   UnderstoodDynamicPageContentType | "unknown" | "nothing";
