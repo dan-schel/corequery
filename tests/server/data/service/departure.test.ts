@@ -354,6 +354,8 @@ function createRepository(services: Service[]) {
   const serviceSource = {
     sourceId: "test",
     name: "Test",
+    debugPageSystemPath: null,
+
     getService,
     getDeparturesIterator: () => {
       throw new Error("Unexpected departures lookup.");

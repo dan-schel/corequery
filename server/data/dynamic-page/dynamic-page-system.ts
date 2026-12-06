@@ -10,6 +10,7 @@ export type DynamicPage = {
 export type DynamicPageElement =
   | DynamicPageAccordion
   | DynamicPageButton
+  | DynamicPageCodeBlock
   | DynamicPageFieldTable
   | DynamicPageParagraph
   | DynamicPageSection;
@@ -29,6 +30,11 @@ export type DynamicPageButton = {
   readonly type: "button";
   readonly text: string;
   readonly link: DynamicPageLink;
+};
+
+export type DynamicPageCodeBlock = {
+  readonly type: "code-block";
+  readonly text: string;
 };
 
 export type DynamicPageFieldTable = {

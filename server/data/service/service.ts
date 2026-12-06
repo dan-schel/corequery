@@ -25,6 +25,8 @@ type ServiceFields = {
   readonly isCancelled: boolean;
 
   readonly connections: readonly ServiceConnection[];
+
+  readonly debugPageSystemPath: string | null;
 };
 
 export class Service {
@@ -44,6 +46,8 @@ export class Service {
   readonly connections: readonly ServiceConnection[];
   readonly previousServiceOfEntireVehicle: EntireVehicleFormsServiceConnection | null;
   readonly nextServiceOfEntireVehicle: EntireVehicleFormsServiceConnection | null;
+
+  readonly debugPageSystemPath: string | null;
 
   constructor(fields: ServiceFields) {
     this.sourceId = fields.sourceId;
@@ -87,6 +91,8 @@ export class Service {
           c.type === "entire-vehicle-forms-service" &&
           c.direction === "to-other",
       ) ?? null;
+
+    this.debugPageSystemPath = fields.debugPageSystemPath;
   }
 
   with(fields: Partial<ServiceFields>): Service {
@@ -213,6 +219,8 @@ export class Service {
       isCancelled: false,
 
       connections: connections,
+
+      debugPageSystemPath: null,
     });
   }
 }

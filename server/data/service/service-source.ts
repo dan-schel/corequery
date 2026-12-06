@@ -23,6 +23,7 @@ export type DeparturesIterator = {
 export type ServiceSource = {
   readonly sourceId: string;
   readonly name: string;
+  readonly debugPageSystemPath: string | null;
 
   getService: (intrasourceId: string) => Promise<Service | null>;
 

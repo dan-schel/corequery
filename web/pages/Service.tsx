@@ -129,6 +129,18 @@ function ServicePageContent(props: ServicePageContentProps) {
             (Real-time data has not been provided for all stops. Times marked
             with * are estimates, extrapolated from the available data.)
           </TextBlock>
+
+          {/* TODO: Only show if the user is an admin (as per settings). */}
+          {props.service.debugPageSystemPath != null && (
+            <Button
+              class="self-start"
+              text="Debug information"
+              href={CorequeryUrls.serviceSourceDebug(
+                props.service.sourceId,
+                props.service.debugPageSystemPath,
+              )}
+            />
+          )}
         </Column>
       </Column>
     </Page>

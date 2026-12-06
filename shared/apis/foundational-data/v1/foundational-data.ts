@@ -193,6 +193,7 @@ const footerFodaSchema = z.object({
 const serviceSourceSchema = z.object({
   sourceId: z.string(),
   name: z.string(),
+  debugPageSystemPath: z.string().nullable(),
 });
 
 export const fodaSchema = z.object({

@@ -14,6 +14,7 @@ const styles = {
   "weak": "text-md text-fg-weak",
   "strong": "text-md font-bold text-fg-strong",
   "struckout": "text-md text-fg-weak-on-bg line-through",
+  "code": "text-sm text-fg font-mono",
 
   "subtitle": "text-lg font-bold text-fg-strong",
   "title": "text-xl font-bold text-fg-strong",
