@@ -86,6 +86,7 @@ export class MultiversionalFoda {
       serviceSources: app.services.sources.map((s) => ({
         sourceId: s.sourceId,
         name: s.name,
+        debugPageSystemPath: s.debugPageSystemPath,
       })),
     };
   }
@@ -127,6 +128,7 @@ export class MultiversionalFoda {
       serviceSources: this.obj.serviceSources.map((s) => ({
         sourceId: s.sourceId,
         name: s.name,
+        debugPageSystemPath: s.debugPageSystemPath,
       })),
     };
   }

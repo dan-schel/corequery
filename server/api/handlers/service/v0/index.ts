@@ -39,6 +39,8 @@ export async function handle<CustomContextType>(
         isCancelled: service.isCancelled,
 
         movements: service.movements.map((x) => toApiMovement(x)),
+
+        debugPageSystemPath: service.debugPageSystemPath,
       },
     };
   });

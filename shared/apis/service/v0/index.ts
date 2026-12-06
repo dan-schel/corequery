@@ -49,6 +49,8 @@ const resultSchema = createFodaSyncedResultSchema(
           })
           .array()
           .readonly(),
+
+        debugPageSystemPath: z.string().nullable(),
       })
       .nullable(),
   }),

@@ -18,6 +18,8 @@ type FrontendServiceFields = {
   readonly isCancelled: boolean;
 
   readonly movements: readonly FrontendServiceMovement[];
+
+  readonly debugPageSystemPath: string | null;
 };
 
 export class FrontendService {
@@ -32,6 +34,8 @@ export class FrontendService {
 
   readonly movements: readonly FrontendServiceMovement[];
 
+  readonly debugPageSystemPath: string | null;
+
   constructor(fields: FrontendServiceFields) {
     this.sourceId = fields.sourceId;
     this.intrasourceId = fields.intrasourceId;
@@ -43,6 +47,8 @@ export class FrontendService {
     this.isCancelled = fields.isCancelled;
 
     this.movements = fields.movements;
+
+    this.debugPageSystemPath = fields.debugPageSystemPath;
   }
 
   static wrap(service: ServiceFromApi) {
@@ -57,6 +63,8 @@ export class FrontendService {
       isCancelled: service.isCancelled,
 
       movements: FrontendServiceMovement.wrapAll(service.movements),
+
+      debugPageSystemPath: service.debugPageSystemPath,
     });
   }
 }
