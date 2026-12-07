@@ -3,7 +3,7 @@ import { Page } from "@/web/components/page/Page";
 import { useRoute } from "preact-iso";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { NotFoundPage } from "@/web/components/NotFoundPage";
-import { useMemo } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
 import { LinesList } from "@/web/components/LinesList";
 import { useCollapsingHeaders } from "@/web/components/page/header/use-collapsing-mobile-header";
 import { DepartureFeeds } from "@/web/components/departure/DepartureFeeds";
@@ -37,6 +37,10 @@ type StopPageContentProps = {
 
 function StopPageContent(props: StopPageContentProps) {
   const { currentMinute } = useNow();
+  const { foda } = useFoundationalData();
+  const [time, setTime] = useState<Temporal.PlainDateTime | null>(null);
+  const instant =
+    time?.toZonedDateTime(foda.formatTimezone).toInstant() ?? currentMinute;
 
   const feeds = props.stop.defaultDepartureFeeds.map((x) => ({
     title: x.name,
@@ -59,8 +63,8 @@ function StopPageContent(props: StopPageContentProps) {
       })}
     >
       <Column>
-        <DepartureControls />
-        <DepartureFeeds feeds={feeds} instant={currentMinute} />
+        <DepartureControls time={time} onTimeChange={setTime} />
+        <DepartureFeeds feeds={feeds} instant={instant} />
       </Column>
     </Page>
   );
