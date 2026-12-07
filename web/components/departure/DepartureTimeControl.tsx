@@ -47,6 +47,7 @@ export function DepartureTimeControl(props: DepartureTimeControlProps) {
       icon={MingcuteTimeLine}
       label={props.time == null ? "Now" : formatRelativeTime(props.time, now)}
       active={props.time != null}
+      align="left"
       onOpen={handleOpen}
     >
       {(close) => (

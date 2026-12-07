@@ -12,17 +12,20 @@ type DepartureControlsProps = {
 export function DepartureControls(props: DepartureControlsProps) {
   return (
     <Grid class="desktop:pt-6 desktop:px-4">
-      <Grid
-        class={clsx(
-          props.class,
-          "grid-cols-[1fr_1fr] desktop:max-w-150 bg-bg-raised divide-x divide-soft-border desktop:border not-desktop:border-b border-soft-border desktop:rounded-lg overflow-hidden",
-        )}
-      >
-        <DepartureTimeControl
-          time={props.time}
-          onTimeChange={props.onTimeChange}
-        />
-        <DepartureFilterControl />
+      {/*
+        The dropdowns position themselves relative to this element. It needs a
+        z-index so they (and their covers) stack above the departure feeds,
+        whose rows use `HoverSquareButtonHousing` (which has a z-1 layer
+        internally).
+      */}
+      <Grid class={clsx(props.class, "relative z-2 desktop:max-w-150")}>
+        <Grid class="grid-cols-[1fr_1fr] bg-bg-raised divide-x divide-soft-border desktop:border not-desktop:border-b border-soft-border desktop:rounded-lg overflow-hidden">
+          <DepartureTimeControl
+            time={props.time}
+            onTimeChange={props.onTimeChange}
+          />
+          <DepartureFilterControl />
+        </Grid>
       </Grid>
     </Grid>
   );

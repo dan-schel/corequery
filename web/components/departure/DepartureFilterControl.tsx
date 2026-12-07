@@ -61,7 +61,12 @@ export function DepartureFilterControl() {
   }
 
   return (
-    <ControlPopover icon={MingcuteFilterLine} label={label} active={active}>
+    <ControlPopover
+      icon={MingcuteFilterLine}
+      label={label}
+      active={active}
+      align="right"
+    >
       {(close) => (
         <Column class="gap-4">
           <TextBlock style="subtitle">Filter services</TextBlock>
