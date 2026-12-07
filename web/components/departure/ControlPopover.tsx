@@ -14,6 +14,9 @@ const viewportMarginPx = 8;
 const minWidthPx = 288;
 const gapPx = 4;
 
+// Keep in sync with `duration-200` below.
+const transitionDurationMs = 200;
+
 const popoverClassList = [
   "fixed",
   "inset-auto",
@@ -29,17 +32,8 @@ const popoverClassList = [
   "bg-bg-dialog/95",
   "shadow-[0_0.25rem_1rem_var(--color-shadow-weak)]",
 
-  // Fade and slide in/out. The `display` and `overlay` transitions are what
-  // allow the popover to animate out, rather than disappearing instantly.
-  "transition-[opacity,translate,display,overlay]",
-  "transition-discrete",
+  "transition-[opacity,translate]",
   "duration-200",
-  "opacity-0",
-  "-translate-y-4",
-  "open:opacity-100",
-  "open:translate-y-0",
-  "starting:open:opacity-0",
-  "starting:open:-translate-y-4",
 ];
 const popoverClasses = clsx(popoverClassList);
 
@@ -53,22 +47,33 @@ type ControlPopoverProps = {
 
 export function ControlPopover(props: ControlPopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const hideTimeoutRef = useRef<number | null>(null);
+
+  // `shown` tracks whether the popover element is displayed at all, whereas
+  // `visible` drives the fade/slide, and lags behind `shown` in both
+  // directions so the transitions have a chance to run.
+  const [shown, setShown] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const popover = popoverRef.current;
     if (popover == null) return;
 
     function handleToggle(event: ToggleEvent) {
-      setOpen(event.newState === "open");
+      setShown(event.newState === "open");
     }
 
     popover.addEventListener("toggle", handleToggle);
-    return () => popover.removeEventListener("toggle", handleToggle);
+    return () => {
+      popover.removeEventListener("toggle", handleToggle);
+      if (hideTimeoutRef.current != null) {
+        clearTimeout(hideTimeoutRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!shown) return;
 
     const popover = popoverRef.current;
     if (popover == null) return;
@@ -81,11 +86,11 @@ export function ControlPopover(props: ControlPopoverProps) {
       const anchor = popover.parentElement;
       const isInside =
         event.target instanceof Node && anchor?.contains(event.target) === true;
-      if (!isInside) popover.hidePopover();
+      if (!isInside) close();
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") popover.hidePopover();
+      if (event.key === "Escape") close();
     };
 
     positionPopover(popover);
@@ -99,7 +104,7 @@ export function ControlPopover(props: ControlPopoverProps) {
       window.removeEventListener("resize", handleReposition);
       window.removeEventListener("scroll", handleReposition, true);
     };
-  }, [open]);
+  }, [shown]);
 
   function handleReposition() {
     const popover = popoverRef.current;
@@ -110,16 +115,43 @@ export function ControlPopover(props: ControlPopoverProps) {
     const popover = popoverRef.current;
     if (popover == null) return;
 
-    if (popover.matches(":popover-open")) {
-      popover.hidePopover();
+    const isClosing = hideTimeoutRef.current != null;
+    if (popover.matches(":popover-open") && !isClosing) {
+      close();
     } else {
-      props.onOpen?.();
-      popover.showPopover();
+      open();
     }
   }
 
+  function open() {
+    const popover = popoverRef.current;
+    if (popover == null) return;
+
+    if (hideTimeoutRef.current != null) {
+      clearTimeout(hideTimeoutRef.current);
+      hideTimeoutRef.current = null;
+    }
+
+    props.onOpen?.();
+    if (!popover.matches(":popover-open")) popover.showPopover();
+
+    // Measuring the popover here forces a style/layout flush while it's still
+    // in its faded-out state, so the browser has a starting point to
+    // transition from when `visible` flips to true.
+    positionPopover(popover);
+    setVisible(true);
+  }
+
   function close() {
-    popoverRef.current?.hidePopover();
+    const popover = popoverRef.current;
+    if (popover == null || hideTimeoutRef.current != null) return;
+    if (!popover.matches(":popover-open")) return;
+
+    setVisible(false);
+    hideTimeoutRef.current = window.setTimeout(() => {
+      hideTimeoutRef.current = null;
+      popover.hidePopover();
+    }, transitionDurationMs);
   }
 
   return (
@@ -143,7 +175,14 @@ export function ControlPopover(props: ControlPopoverProps) {
           </VerticalBleed>
         </Row>
       </HoverSquareButtonHousing>
-      <div ref={popoverRef} popover="manual" class={popoverClasses}>
+      <div
+        ref={popoverRef}
+        popover="manual"
+        class={clsx(popoverClasses, {
+          "opacity-100 translate-y-0": visible,
+          "opacity-0 -translate-y-4": !visible,
+        })}
+      >
         {props.children(close)}
       </div>
     </Grid>
