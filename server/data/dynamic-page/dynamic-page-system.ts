@@ -22,7 +22,7 @@ export type DynamicPageAccordion = {
     readonly content: DynamicPageElement[];
 
     readonly value?: string | null;
-    readonly valueStyle?: ValueStyle;
+    readonly valueStyle?: DynamicPageValueStyle;
   }[];
 };
 
@@ -42,7 +42,7 @@ export type DynamicPageFieldTable = {
   readonly fields: readonly {
     readonly key: string;
     readonly value: string;
-    readonly valueStyle?: ValueStyle;
+    readonly valueStyle?: DynamicPageValueStyle;
     readonly link?: DynamicPageLink | null;
   }[];
 };
@@ -67,7 +67,7 @@ export type DynamicPageLink =
       readonly intrasourceId: string;
     };
 
-export type ValueStyle =
+export type DynamicPageValueStyle =
   | "text"
   | "code"
   | "info-pill"
