@@ -78,6 +78,8 @@ export function TimeInput(props: TimeInputProps) {
       />
       <Picker
         class="self-center"
+        theme="subtle"
+        vertical
         value={hour12.half}
         options={halfOptions}
         onChange={handleHalfChange}

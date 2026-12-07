@@ -10,7 +10,7 @@ import { MingcuteDownLine } from "@/web/components/icons/MingcuteDownLine";
 import type { Icon } from "@/web/components/icons/type";
 
 const viewportMarginPx = 8;
-const minWidthPx = 320;
+const minWidthPx = 288;
 const gapPx = 4;
 
 type ControlPopoverProps = {
