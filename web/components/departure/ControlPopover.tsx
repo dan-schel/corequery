@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Grid } from "@/web/components/core/Grid";
@@ -12,6 +13,35 @@ import type { Icon } from "@/web/components/icons/type";
 const viewportMarginPx = 8;
 const minWidthPx = 288;
 const gapPx = 4;
+
+const popoverClassList = [
+  "fixed",
+  "inset-auto",
+  "m-0",
+  "max-h-[calc(100dvh-1rem)]",
+  "max-w-[calc(100vw-1rem)]",
+  "overflow-y-auto",
+  "p-4",
+
+  "rounded-lg",
+  "border",
+  "border-soft-border",
+  "bg-bg-dialog/95",
+  "shadow-[0_0.25rem_1rem_var(--color-shadow-weak)]",
+
+  // Fade and slide in/out. The `display` and `overlay` transitions are what
+  // allow the popover to animate out, rather than disappearing instantly.
+  "transition-[opacity,translate,display,overlay]",
+  "transition-discrete",
+  "duration-200",
+  "opacity-0",
+  "-translate-y-4",
+  "open:opacity-100",
+  "open:translate-y-0",
+  "starting:open:opacity-0",
+  "starting:open:-translate-y-4",
+];
+const popoverClasses = clsx(popoverClassList);
 
 type ControlPopoverProps = {
   icon: Icon;
@@ -113,11 +143,7 @@ export function ControlPopover(props: ControlPopoverProps) {
           </VerticalBleed>
         </Row>
       </HoverSquareButtonHousing>
-      <div
-        ref={popoverRef}
-        popover="manual"
-        class="fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border border-soft-border bg-bg-dialog p-4 shadow-[0_0.25rem_1rem_var(--color-shadow-weak)]"
-      >
+      <div ref={popoverRef} popover="manual" class={popoverClasses}>
         {props.children(close)}
       </div>
     </Grid>

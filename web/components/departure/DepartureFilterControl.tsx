@@ -65,9 +65,6 @@ export function DepartureFilterControl() {
       {(close) => (
         <Column class="gap-4">
           <TextBlock style="subtitle">Filter services</TextBlock>
-          <TextBlock style="small-weak">
-            These example filters do not affect departures yet.
-          </TextBlock>
           <Divider />
           <Column class="max-h-80 overflow-y-auto gap-4">
             {exampleFilterGroups.map((group) => (
