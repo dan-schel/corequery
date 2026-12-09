@@ -1,10 +1,7 @@
 import clsx from "clsx";
 import { Clickable } from "@/web/components/core/Clickable";
 import { Column } from "@/web/components/core/Column";
-import {
-  TextBlock,
-  type TextBlockProps,
-} from "@/web/components/core/TextBlock";
+import { TextBlock } from "@/web/components/core/TextBlock";
 import type { PickerOption } from "@/web/components/Picker";
 
 type DepartureTimeControlAmPmPicker<T extends string> = {
@@ -12,7 +9,6 @@ type DepartureTimeControlAmPmPicker<T extends string> = {
   value: T;
   options: readonly PickerOption<T>[];
   onChange: (value: T) => void;
-  textStyle?: TextBlockProps["style"];
 };
 
 export function DepartureTimeControlAmPmPicker<T extends string>(
@@ -27,7 +23,6 @@ export function DepartureTimeControlAmPmPicker<T extends string>(
           label={option.label}
           active={option.value === props.value}
           onClick={() => props.onChange(option.value)}
-          textStyle={props.textStyle}
         />
       ))}
     </Column>
@@ -39,22 +34,19 @@ type PickerButtonProps = {
   label: string;
   active: boolean;
   onClick: () => void;
-  textStyle?: TextBlockProps["style"];
 };
 
 function PickerButton(props: PickerButtonProps) {
-  const textStyle = props.textStyle ?? "strong";
-
   return (
     <Clickable
-      class={clsx(props.class, "px-4 py-2 min-w-0", {
+      class={clsx(props.class, "px-4 py-3 min-w-0", {
         "[--color-fg-strong:var(--color-accent-text)]": props.active,
         "[--color-fg-strong:var(--color-fg-weak)] hover:[--color-fg-strong:var(--color-accent-hover)] active:[--color-fg-strong:var(--color-accent-active)]":
           !props.active,
       })}
       onClick={props.onClick}
     >
-      <TextBlock class="shrink min-w-min" style={textStyle} align="center">
+      <TextBlock class="shrink min-w-min" style="subtitle" align="center">
         {props.label}
       </TextBlock>
     </Clickable>
