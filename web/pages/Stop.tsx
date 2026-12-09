@@ -36,8 +36,9 @@ type StopPageContentProps = {
 };
 
 function StopPageContent(props: StopPageContentProps) {
-  const { currentMinute } = useNow();
   const { foda } = useFoundationalData();
+  const { currentMinute } = useNow();
+
   const [time, setTime] = useState<Temporal.PlainDateTime | null>(null);
   const instant =
     time?.toZonedDateTime(foda.formatTimezone).toInstant() ?? currentMinute;
