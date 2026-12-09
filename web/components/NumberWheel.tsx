@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Button } from "@/web/components/button/Button";
 import {
   TextBlock,
   type TextBlockProps,
@@ -9,6 +8,9 @@ import { MingcuteUpLine } from "@/web/components/icons/MingcuteUpLine";
 import { MingcuteDownLine } from "@/web/components/icons/MingcuteDownLine";
 import { MingcuteLeftLine } from "@/web/components/icons/MingcuteLeftLine";
 import { MingcuteRightLine } from "@/web/components/icons/MingcuteRightLine";
+import { HoverButtonHousing } from "@/web/components/button/housings/HoverButtonHousing";
+import { Column } from "@/web/components/core/Column";
+import type { Icon } from "@/web/components/icons/type";
 
 const clickThresholdPx = 5;
 const countsAsHome = 0.01;
@@ -57,14 +59,19 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
 
     stopExistingAnimationIfRunning();
 
-    // Dragging can start from the buttons too, but releasing on them without
-    // moving should be a button click, not a click on the value.
-    const hitButton =
-      e.target instanceof Element && e.target.closest("button") != null;
-
     dragRef.current = {
       lastPosition: getPointerPosition(e, horizontal),
-      length: hitButton ? null : 0,
+
+      // We track the drag length in case it ends up being smaller than
+      // `clickThresholdPx`, and if so, we consider it a click instead, and call
+      // `onValueClick`.
+      //
+      // HOWEVER, if the drag started on a button, then a tiny drag shouldn't
+      // trigger `onValueClick`. It should do nothing, and just let the button's
+      // `onClick` handler run. Therefore, we don't need to track the
+      // drag length, and `handlePointerUp` will never call `onValueClick` if
+      // it's null.
+      length: isAButtonOrInsideAButton(e.target) ? null : 0,
     };
 
     const handlePointerUp = () => {
@@ -72,11 +79,11 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
       window.removeEventListener("pointerup", handlePointerUp);
 
       const drag = dragRef.current;
-      dragRef.current = null;
-
       if (drag?.length != null && drag.length < clickThresholdPx) {
         latestPropsRef.current.onValueClick?.();
       }
+
+      dragRef.current = null;
       animateHome();
     };
 
@@ -91,18 +98,17 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
     const { next, prev, value, onChange } = latestPropsRef.current;
 
     const horizontal = latestPropsRef.current.horizontal ?? false;
+    const sensitivityValue = getSensitivityValue(horizontal, e.pointerType);
 
-    const orientation = horizontal ? "horizontal" : "vertical";
-    const pointer = e.pointerType === "mouse" ? "mouse" : "touch";
-    const sensitivityValue = sensitivity[orientation][pointer];
-
-    // e.movementY is undefined on iPad Safari (otherwise remembering the
+    // `e.movementY` is undefined on iPad Safari (otherwise remembering the
     // `drag.lastPosition` wouldn't be necessary!)
     const position = getPointerPosition(e, horizontal);
     const delta = position - drag.lastPosition;
     drag.lastPosition = position;
 
-    if (drag.length != null) drag.length += Math.abs(delta);
+    if (drag.length != null) {
+      drag.length += Math.abs(delta);
+    }
 
     let newOffset = offsetRef.current + delta * sensitivityValue;
     let newValue = value;
@@ -116,6 +122,7 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
       newValue = nextValue;
       newOffset--;
     }
+
     while (newOffset < -0.5) {
       const prevValue = prev(newValue);
       if (prevValue == null) {
@@ -126,7 +133,10 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
       newOffset++;
     }
 
-    if (newValue !== value) onChange(newValue);
+    if (newValue !== value) {
+      onChange(newValue);
+    }
+
     updateOffset(newOffset);
   }
 
@@ -184,7 +194,7 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
     return () => stopExistingAnimationIfRunning();
   }, []);
 
-  const alternate =
+  const alternateValue =
     offset >= 0 ? props.next(props.value) : props.prev(props.value);
 
   const alternateOffset = offset + (offset > 0 ? -1 : 1);
@@ -199,6 +209,7 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
           ? "grid-cols-[2rem_1fr_2rem] min-w-40 min-h-8"
           : "grid-rows-[2rem_1fr_2rem] min-w-12 min-h-24",
       )}
+
       style={{
         "--current-transform": buildTransform(
           offset * scrollMultiplier,
@@ -210,10 +221,10 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
         ),
         "--alternate-opacity": Math.abs(offset),
       }}
+
       onPointerDown={handlePointerDown}
     >
-      <Button
-        theme="hover"
+      <NumberWheelButton
         icon={horizontal ? MingcuteLeftLine : MingcuteUpLine}
         onClick={handlePrevButton}
       />
@@ -235,16 +246,33 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
         )}
         style={props.textStyle}
       >
-        {alternate == null ? "" : props.stringify(alternate)}
+        {alternateValue == null ? "" : props.stringify(alternateValue)}
       </TextBlock>
 
-      <Button
-        theme="hover"
-        class={horizontal ? "col-start-3" : "row-start-3"}
+      <NumberWheelButton
+        class={horizontal ? "col-3" : "row-3"}
         icon={horizontal ? MingcuteRightLine : MingcuteDownLine}
         onClick={handleNextButton}
       />
     </div>
+  );
+}
+
+type NumberWheelButtonProps = {
+  class?: string;
+  icon: Icon;
+  onClick: () => void;
+};
+
+function NumberWheelButton(props: NumberWheelButtonProps) {
+  const Icon = props.icon;
+
+  return (
+    <HoverButtonHousing class={props.class} onClick={props.onClick}>
+      <Column xAlign="center" yAlign="center">
+        <Icon class="text-icon-md text-fg" />
+      </Column>
+    </HoverButtonHousing>
   );
 }
 
@@ -255,4 +283,15 @@ function getPointerPosition(e: PointerEvent, horizontal: boolean) {
 function buildTransform(percentage: number, horizontal: boolean) {
   const shift = `calc(-50% - ${(percentage * 100).toFixed(3)}%)`;
   return horizontal ? `translate(${shift}, -50%)` : `translate(-50%, ${shift})`;
+}
+
+function isAButtonOrInsideAButton(target: EventTarget | null) {
+  return target instanceof Element && target.closest("button") != null;
+}
+
+function getSensitivityValue(horizontal: boolean, pointerType: string) {
+  const orientation = horizontal ? "horizontal" : "vertical";
+  const pointer = pointerType === "mouse" ? "mouse" : "touch";
+
+  return sensitivity[orientation][pointer];
 }
