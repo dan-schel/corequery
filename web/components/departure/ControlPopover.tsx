@@ -30,7 +30,7 @@ const dropdownClassList = [
   "shadow-[0_0.25rem_1rem_var(--color-shadow-weak)]",
 
   "transition-[opacity,visibility,translate]",
-  "duration-200",
+  "duration-100",
 ];
 const dropdownClasses = clsx(dropdownClassList);
 
