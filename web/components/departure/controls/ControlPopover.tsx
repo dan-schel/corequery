@@ -21,7 +21,6 @@ const dropdownClassList = [
   "not-desktop:left-0",
   "not-desktop:right-0",
   "desktop:w-1/2",
-  "p-4",
 
   "rounded-lg",
   "border",

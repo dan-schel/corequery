@@ -61,7 +61,7 @@ export function TimeInput(props: TimeInputProps) {
         next={(c) => posMod(c, 12) + 1}
         prev={(c) => posMod(c - 2, 12) + 1}
         stringify={(c) => c.toFixed()}
-        textStyle="megatitle"
+        textStyle="number-wheel-time"
         onValueClick={() => setTypeable(true)}
         scrollMultiplier={1.5}
       />
@@ -75,7 +75,7 @@ export function TimeInput(props: TimeInputProps) {
         next={(c) => posMod(c + 1, 60)}
         prev={(c) => posMod(c - 1, 60)}
         stringify={(c) => c.toFixed().padStart(2, "0")}
-        textStyle="megatitle"
+        textStyle="number-wheel-time"
         onValueClick={() => setTypeable(true)}
         scrollMultiplier={1.5}
       />

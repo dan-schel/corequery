@@ -67,8 +67,11 @@ export function DepartureFilterControl() {
       align="right"
     >
       {(close) => (
-        <Column class="gap-4">
-          <TextBlock style="subtitle">Filter services</TextBlock>
+        <Column class="gap-4 p-4">
+          {/* my-1 just looks visually better for some reason :/ */}
+          <TextBlock style="subtitle" class="my-1">
+            Filter services
+          </TextBlock>
           <Divider />
           <Column class="max-h-80 overflow-y-auto gap-4">
             {exampleFilterGroups.map((group) => (

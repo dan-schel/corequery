@@ -51,8 +51,11 @@ export function DepartureTimeControl(props: DepartureTimeControlProps) {
       onOpen={handleOpen}
     >
       {(close) => (
-        <Column class="gap-4">
-          <TextBlock style="subtitle">Set departure time</TextBlock>
+        <Column class="gap-4 p-4">
+          {/* my-1 just looks visually better for some reason :/ */}
+          <TextBlock style="subtitle" class="my-1">
+            Set departure time
+          </TextBlock>
           <Button
             class="self-start"
             icon={MingcuteTimeLine}
@@ -62,35 +65,39 @@ export function DepartureTimeControl(props: DepartureTimeControlProps) {
               close();
             }}
           />
-          <Divider />
-          <TimeInput
-            key={openCount}
-            class="h-32"
-            value={draftTime.toPlainTime()}
-            onChange={handleTimeChange}
-          />
-          <Divider />
-          <NumberWheel
-            class="h-12"
-            horizontal
-            value={draftTime.toPlainDate()}
-            onChange={handleDateChange}
-            next={(d) => d.add({ days: 1 })}
-            prev={(d) => d.subtract({ days: 1 })}
-            stringify={(d) => formatDate(d)}
-            textStyle="title"
-            scrollMultiplier={1.2}
-          />
-          <Button
-            class="self-end"
-            theme="accent"
-            icon={MingcuteCheckLine}
-            text="Set"
-            onClick={() => {
-              props.onTimeChange(draftTime);
-              close();
-            }}
-          />
+          <Column class="gap-2">
+            <Column>
+              <Divider />
+              <TimeInput
+                key={openCount}
+                class="h-32"
+                value={draftTime.toPlainTime()}
+                onChange={handleTimeChange}
+              />
+              <Divider />
+            </Column>
+            <NumberWheel
+              class="h-12"
+              horizontal
+              value={draftTime.toPlainDate()}
+              onChange={handleDateChange}
+              next={(d) => d.add({ days: 1 })}
+              prev={(d) => d.subtract({ days: 1 })}
+              stringify={(d) => formatDate(d)}
+              textStyle="number-wheel-date"
+              scrollMultiplier={1.2}
+            />
+            <Button
+              class="self-end"
+              theme="accent"
+              icon={MingcuteCheckLine}
+              text="Set"
+              onClick={() => {
+                props.onTimeChange(draftTime);
+                close();
+              }}
+            />
+          </Column>
         </Column>
       )}
     </ControlPopover>
