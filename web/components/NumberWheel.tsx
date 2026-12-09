@@ -13,7 +13,6 @@ import { MingcuteRightLine } from "@/web/components/icons/MingcuteRightLine";
 const clickThresholdPx = 5;
 const countsAsHome = 0.01;
 
-// How far (as a fraction of a step) the wheel moves per pixel dragged.
 const sensitivity = {
   vertical: { touch: 0.03, mouse: 0.06 },
   horizontal: { touch: 0.01, mouse: 0.02 },
@@ -45,24 +44,18 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
   const dragRef = useRef<DragState | null>(null);
   const animationRef = useRef<number | null>(null);
 
-  // The drag handlers are attached to `window` for the duration of a drag, and
-  // outlive re-renders, so they read the latest props through this ref.
+  // By the time `handlePointerMove` and `handlePointerUp` run, there's no
+  // guarantee the props are the same as when the drag started, so in order to
+  // make sure we're using the up-to-date props in those situations, they need
+  // to accessed via this ref.
   const latestPropsRef = useRef(props);
   latestPropsRef.current = props;
-
-  useEffect(() => {
-    return () => {
-      if (animationRef.current != null) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, []);
 
   function handlePointerDown(e: PointerEvent) {
     e.preventDefault();
     if (dragRef.current != null) return;
 
-    stopAnimation();
+    stopExistingAnimationIfRunning();
 
     // Dragging can start from the buttons too, but releasing on them without
     // moving should be a button click, not a click on the value.
@@ -80,6 +73,7 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
 
       const drag = dragRef.current;
       dragRef.current = null;
+
       if (drag?.length != null && drag.length < clickThresholdPx) {
         latestPropsRef.current.onValueClick?.();
       }
@@ -95,17 +89,22 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
     if (drag == null) return;
 
     const { next, prev, value, onChange } = latestPropsRef.current;
+
     const horizontal = latestPropsRef.current.horizontal ?? false;
+
     const orientation = horizontal ? "horizontal" : "vertical";
+    const pointer = e.pointerType === "mouse" ? "mouse" : "touch";
+    const sensitivityValue = sensitivity[orientation][pointer];
+
+    // e.movementY is undefined on iPad Safari (otherwise remembering the
+    // `drag.lastPosition` wouldn't be necessary!)
     const position = getPointerPosition(e, horizontal);
     const delta = position - drag.lastPosition;
-    const pointer = e.pointerType === "mouse" ? "mouse" : "touch";
-
     drag.lastPosition = position;
+
     if (drag.length != null) drag.length += Math.abs(delta);
 
-    let newOffset =
-      offsetRef.current + delta * sensitivity[orientation][pointer];
+    let newOffset = offsetRef.current + delta * sensitivityValue;
     let newValue = value;
 
     while (newOffset > 0.5) {
@@ -150,7 +149,7 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
   }
 
   function animateHome() {
-    stopAnimation();
+    stopExistingAnimationIfRunning();
 
     const step = () => {
       if (Math.abs(offsetRef.current) < countsAsHome) {
@@ -166,19 +165,28 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
     animationRef.current = requestAnimationFrame(step);
   }
 
-  function stopAnimation() {
+  function stopExistingAnimationIfRunning() {
     if (animationRef.current == null) return;
+
     cancelAnimationFrame(animationRef.current);
     animationRef.current = null;
   }
 
   function updateOffset(value: number) {
+    // The ref is the source of truth, but we need to update the state too so
+    // that the component gets re-rendered.
     offsetRef.current = value;
     setOffset(value);
   }
 
+  useEffect(() => {
+    // Stop animations (if necessary) on unmount.
+    return () => stopExistingAnimationIfRunning();
+  }, []);
+
   const alternate =
     offset >= 0 ? props.next(props.value) : props.prev(props.value);
+
   const alternateOffset = offset + (offset > 0 ? -1 : 1);
   const scrollMultiplier = props.scrollMultiplier ?? 1;
 
