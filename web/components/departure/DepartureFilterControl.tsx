@@ -18,8 +18,7 @@ type FilterGroup = {
   }[];
 };
 
-// TODO: Replace with the stop's `departureFilters.customGroups` from the
-// foundational data, and actually apply the selection to the departure feeds.
+// TODO: Use real filters!
 const exampleFilterGroups: readonly FilterGroup[] = [
   {
     label: "Example filters",
