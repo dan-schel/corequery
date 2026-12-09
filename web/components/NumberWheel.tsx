@@ -215,7 +215,7 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
         onClick={handlePrevButton}
       />
       <TextBlock
-        class={clsx(valueClasses, "[transform:var(--current-transform)]")}
+        class={clsx(valueClasses, "transform-(--current-transform)")}
         style={props.textStyle}
       >
         {props.stringify(props.value)}
@@ -223,7 +223,7 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
       <TextBlock
         class={clsx(
           valueClasses,
-          "[transform:var(--alternate-transform)] opacity-[var(--alternate-opacity)]",
+          "transform-(--alternate-transform) opacity-(--alternate-opacity)",
         )}
         style={props.textStyle}
       >
