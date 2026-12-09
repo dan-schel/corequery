@@ -15,13 +15,13 @@ const trackClassList = [
   "w-8",
   "rounded-full",
   "border-2",
-  "border-field-border",
 
-  "peer-checked:border-accent",
+  "not-peer-checked:border-field-border",
+  "not-peer-checked:peer-active:bg-soft-active",
+
+  "peer-checked:border-transparent",
   "peer-checked:bg-accent",
-  "peer-focus-visible:outline-2",
-  "peer-focus-visible:outline-offset-2",
-  "peer-focus-visible:outline-accent",
+  "peer-checked:peer-active:bg-accent-active",
 ];
 const trackClasses = clsx(trackClassList);
 
@@ -35,19 +35,24 @@ export function Switch(props: SwitchProps) {
       <input
         type="checkbox"
         role="switch"
+
+        // `sr-only` = screen reader only, i.e. hide it.
         class="peer sr-only"
+
         checked={props.checked}
         onChange={(e) => props.onChange(e.currentTarget.checked)}
       />
       <div class={trackClasses}>
         <div
           class={clsx(
-            "absolute top-0.5 left-0.5 h-3 w-3 rounded-full bg-field-border transition-transform",
-            { "translate-x-3 bg-on-accent": props.checked },
+            "absolute top-0.5 left-0.5 h-2.5 w-2.5 peer-hover:scale-[1.2] rounded-full bg-field-border transition-transform duration-200",
+            {
+              "translate-x-3 bg-on-accent": props.checked,
+            },
           )}
         />
       </div>
-      <TextBlock>{props.label}</TextBlock>
+      <TextBlock class="select-none">{props.label}</TextBlock>
     </Row>
   );
 }
