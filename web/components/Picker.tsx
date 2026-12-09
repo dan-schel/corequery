@@ -15,25 +15,6 @@ type PickerProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-const inactiveBackgroundClassList = [
-  "bg-transparent",
-  "group-hover:bg-soft-hover",
-  "group-active:bg-soft-active",
-];
-const activeBackgroundClassList = [
-  "bg-accent",
-  "group-hover:bg-accent-hover",
-  "group-active:bg-accent-active",
-];
-const activeForegroundClassList = [
-  "[--color-fg:var(--color-on-accent)]",
-  "[--color-fg-strong:var(--color-on-accent)]",
-  "[--color-fg-weak:var(--color-on-accent)]",
-];
-const inactiveBackgroundClasses = clsx(inactiveBackgroundClassList);
-const activeBackgroundClasses = clsx(activeBackgroundClassList);
-const activeForegroundClasses = clsx(activeForegroundClassList);
-
 export function Picker<T extends string>(props: PickerProps<T>) {
   return (
     <Row
@@ -68,15 +49,18 @@ function SegmentedPickerButton(props: SegmentedPickerButtonProps) {
   return (
     <Clickable
       class={clsx(props.class, "relative group min-h-8", {
-        [activeForegroundClasses]: props.active,
+        "[--color-fg:var(--color-on-accent)] [--color-fg-strong:var(--color-on-accent)] [--color-fg-weak:var(--color-on-accent)]":
+          props.active,
         "border-r border-accent": !props.last,
       })}
       onClick={props.onClick}
     >
       <div
         class={clsx("absolute z-0 top-0 bottom-0 left-0 right-0", {
-          [inactiveBackgroundClasses]: !props.active,
-          [activeBackgroundClasses]: props.active,
+          "bg-transparent group-hover:bg-soft-hovergroup-active:bg-soft-active":
+            !props.active,
+          "bg-accent group-hover:bg-accent-hover group-active:bg-accent-active":
+            props.active,
         })}
       />
       <Row
