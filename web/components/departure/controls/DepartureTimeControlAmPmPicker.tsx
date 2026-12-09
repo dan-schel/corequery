@@ -7,7 +7,7 @@ import {
 } from "@/web/components/core/TextBlock";
 import type { PickerOption } from "@/web/components/Picker";
 
-type SubtlePickerProps<T extends string> = {
+type DepartureTimeControlAmPmPicker<T extends string> = {
   class?: string;
   value: T;
   options: readonly PickerOption<T>[];
@@ -15,11 +15,13 @@ type SubtlePickerProps<T extends string> = {
   textStyle?: TextBlockProps["style"];
 };
 
-export function SubtlePicker<T extends string>(props: SubtlePickerProps<T>) {
+export function DepartureTimeControlAmPmPicker<T extends string>(
+  props: DepartureTimeControlAmPmPicker<T>,
+) {
   return (
     <Column class={clsx(props.class, "max-w-full")}>
       {props.options.map((option) => (
-        <SubtlePickerButton
+        <PickerButton
           key={option.value}
           class="shrink"
           label={option.label}
@@ -32,7 +34,7 @@ export function SubtlePicker<T extends string>(props: SubtlePickerProps<T>) {
   );
 }
 
-type SubtlePickerButtonProps = {
+type PickerButtonProps = {
   class?: string;
   label: string;
   active: boolean;
@@ -40,7 +42,7 @@ type SubtlePickerButtonProps = {
   textStyle?: TextBlockProps["style"];
 };
 
-function SubtlePickerButton(props: SubtlePickerButtonProps) {
+function PickerButton(props: PickerButtonProps) {
   const textStyle = props.textStyle ?? "strong";
 
   return (

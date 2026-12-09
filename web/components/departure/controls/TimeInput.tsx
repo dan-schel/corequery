@@ -6,7 +6,7 @@ import { TextBlock } from "@/web/components/core/TextBlock";
 import { NumberWheel } from "@/web/components/NumberWheel";
 import type { PickerOption } from "@/web/components/Picker";
 import { TypeableTimeInput } from "@/web/components/departure/controls/TypeableTimeInput";
-import { SubtlePicker } from "@/web/components/departure/controls/SubtlePicker";
+import { DepartureTimeControlAmPmPicker } from "@/web/components/departure/controls/DepartureTimeControlAmPmPicker";
 
 type Half = "am" | "pm";
 
@@ -77,7 +77,7 @@ export function TimeInput(props: TimeInputProps) {
         textStyle="megatitle"
         onValueClick={() => setTypeable(true)}
       />
-      <SubtlePicker
+      <DepartureTimeControlAmPmPicker
         class="self-center"
         value={hour12.half}
         options={halfOptions}
