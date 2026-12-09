@@ -4,7 +4,8 @@ import { hour12To24, hour24To12, posMod } from "@dan-schel/js-utils";
 import { Grid } from "@/web/components/core/Grid";
 import { TextBlock } from "@/web/components/core/TextBlock";
 import { NumberWheel } from "@/web/components/NumberWheel";
-import { Picker, type PickerOption } from "@/web/components/Picker";
+import type { PickerOption } from "@/web/components/Picker";
+import { SubtlePicker } from "@/web/components/SubtlePicker";
 import { TypeableTimeInput } from "@/web/components/departure/TypeableTimeInput";
 
 type Half = "am" | "pm";
@@ -76,10 +77,8 @@ export function TimeInput(props: TimeInputProps) {
         textStyle="megatitle"
         onValueClick={() => setTypeable(true)}
       />
-      <Picker
+      <SubtlePicker
         class="self-center"
-        theme="subtle"
-        vertical
         value={hour12.half}
         options={halfOptions}
         onChange={handleHalfChange}
