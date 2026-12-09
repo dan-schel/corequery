@@ -63,6 +63,7 @@ export function TimeInput(props: TimeInputProps) {
         stringify={(c) => c.toFixed()}
         textStyle="megatitle"
         onValueClick={() => setTypeable(true)}
+        scrollMultiplier={1.5}
       />
       <TextBlock class="self-center" style="megatitle">
         :
@@ -76,6 +77,7 @@ export function TimeInput(props: TimeInputProps) {
         stringify={(c) => c.toFixed().padStart(2, "0")}
         textStyle="megatitle"
         onValueClick={() => setTypeable(true)}
+        scrollMultiplier={1.5}
       />
       <DepartureTimeControlAmPmPicker
         class="self-center"

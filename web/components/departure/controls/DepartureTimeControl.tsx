@@ -79,6 +79,7 @@ export function DepartureTimeControl(props: DepartureTimeControlProps) {
             prev={(d) => d.subtract({ days: 1 })}
             stringify={(d) => formatDate(d)}
             textStyle="title"
+            scrollMultiplier={1.2}
           />
           <Button
             class="self-end"

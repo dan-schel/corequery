@@ -10,10 +10,7 @@ import { MingcuteDownLine } from "@/web/components/icons/MingcuteDownLine";
 import { MingcuteLeftLine } from "@/web/components/icons/MingcuteLeftLine";
 import { MingcuteRightLine } from "@/web/components/icons/MingcuteRightLine";
 
-// Drags shorter than this (in px) count as a click on the value.
 const clickThresholdPx = 5;
-
-// Offsets smaller than this snap straight back to zero.
 const countsAsHome = 0.01;
 
 // How far (as a fraction of a step) the wheel moves per pixel dragged.
@@ -21,9 +18,6 @@ const sensitivity = {
   vertical: { touch: 0.03, mouse: 0.06 },
   horizontal: { touch: 0.01, mouse: 0.02 },
 };
-
-// How far (as a percentage of the text's own size) the text travels per step.
-const scrollDistance = { vertical: 100, horizontal: 120 };
 
 type DragState = {
   lastPosition: number;
@@ -40,11 +34,11 @@ type NumberWheelProps<T> = {
   horizontal?: boolean;
   textStyle?: TextBlockProps["style"];
   onValueClick?: () => void;
+  scrollMultiplier?: number;
 };
 
 export function NumberWheel<T>(props: NumberWheelProps<T>) {
   const horizontal = props.horizontal ?? false;
-  const orientation = horizontal ? "horizontal" : "vertical";
 
   const [offset, setOffset] = useState(0);
   const offsetRef = useRef(0);
@@ -186,10 +180,8 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
   const alternate =
     offset >= 0 ? props.next(props.value) : props.prev(props.value);
   const alternateOffset = offset + (offset > 0 ? -1 : 1);
-  const distance = scrollDistance[orientation];
+  const scrollMultiplier = props.scrollMultiplier ?? 1;
 
-  // The wheel itself is a raw element since it needs to capture pointer events
-  // and provide CSS variables for the text transforms.
   return (
     <div
       class={clsx(
@@ -200,9 +192,12 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
           : "grid-rows-[2rem_1fr_2rem] min-w-12 min-h-24",
       )}
       style={{
-        "--current-transform": buildTransform(offset * distance, horizontal),
+        "--current-transform": buildTransform(
+          offset * scrollMultiplier,
+          horizontal,
+        ),
         "--alternate-transform": buildTransform(
-          alternateOffset * distance,
+          alternateOffset * scrollMultiplier,
           horizontal,
         ),
         "--alternate-opacity": Math.abs(offset),
@@ -214,21 +209,27 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
         icon={horizontal ? MingcuteLeftLine : MingcuteUpLine}
         onClick={handlePrevButton}
       />
+
       <TextBlock
-        class={clsx(valueClasses, "transform-(--current-transform)")}
+        class={clsx(
+          "absolute top-1/2 left-1/2 w-max pointer-events-none",
+          "transform-(--current-transform)",
+        )}
         style={props.textStyle}
       >
         {props.stringify(props.value)}
       </TextBlock>
+
       <TextBlock
         class={clsx(
-          valueClasses,
+          "absolute top-1/2 left-1/2 w-max pointer-events-none",
           "transform-(--alternate-transform) opacity-(--alternate-opacity)",
         )}
         style={props.textStyle}
       >
         {alternate == null ? "" : props.stringify(alternate)}
       </TextBlock>
+
       <Button
         theme="hover"
         class={horizontal ? "col-start-3" : "row-start-3"}
@@ -239,13 +240,11 @@ export function NumberWheel<T>(props: NumberWheelProps<T>) {
   );
 }
 
-const valueClasses = "absolute top-1/2 left-1/2 w-max pointer-events-none";
-
 function getPointerPosition(e: PointerEvent, horizontal: boolean) {
   return horizontal ? -e.pageX : -e.pageY;
 }
 
 function buildTransform(percentage: number, horizontal: boolean) {
-  const shift = `calc(-50% - ${percentage.toFixed(3)}%)`;
+  const shift = `calc(-50% - ${(percentage * 100).toFixed(3)}%)`;
   return horizontal ? `translate(${shift}, -50%)` : `translate(-50%, ${shift})`;
 }
