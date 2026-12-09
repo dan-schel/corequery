@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import type { ComponentChildren } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useState } from "preact/hooks";
 import { Grid } from "@/web/components/core/Grid";
 import { Row } from "@/web/components/core/Row";
 import { TextBlock } from "@/web/components/core/TextBlock";
@@ -9,6 +9,7 @@ import { getTextBoxHeightRem } from "@/web/components/core/TextBoxTrim";
 import { HoverSquareButtonHousing } from "@/web/components/button/housings/HoverSquareButtonHousing";
 import { MingcuteDownLine } from "@/web/components/icons/MingcuteDownLine";
 import type { Icon } from "@/web/components/icons/type";
+import { useOnEscapeKey } from "@/web/hooks/use-on-escape-key";
 
 const dropdownClassList = [
   // Positioned relative to the controls as a whole (see `DepartureControls`),
@@ -49,17 +50,9 @@ type ControlPopoverProps = {
 
 export function ControlPopover(props: ControlPopoverProps) {
   const [open, setOpen] = useState(false);
+  const handleEscapeKey = useCallback(() => setOpen(false), []);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
+  useOnEscapeKey(handleEscapeKey);
 
   function handleTriggerClick() {
     props.onOpen?.();
