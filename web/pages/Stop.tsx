@@ -39,9 +39,12 @@ function StopPageContent(props: StopPageContentProps) {
   const { foda } = useFoundationalData();
   const { currentMinute } = useNow();
 
-  const [time, setTime] = useState<Temporal.PlainDateTime | null>(null);
+  const [selectedTime, setSelectedTime] =
+    useState<Temporal.PlainDateTime | null>(null);
+
   const instant =
-    time?.toZonedDateTime(foda.formatTimezone).toInstant() ?? currentMinute;
+    selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??
+    currentMinute;
 
   const feeds = props.stop.defaultDepartureFeeds.map((x) => ({
     title: x.name,
@@ -64,7 +67,10 @@ function StopPageContent(props: StopPageContentProps) {
       })}
     >
       <Column>
-        <DepartureControls time={time} onTimeChange={setTime} />
+        <DepartureControls
+          selectedTime={selectedTime}
+          onSelectedTimeChange={setSelectedTime}
+        />
         <DepartureFeeds feeds={feeds} instant={instant} />
       </Column>
     </Page>

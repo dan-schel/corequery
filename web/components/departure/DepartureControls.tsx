@@ -5,8 +5,8 @@ import { DepartureFilterControl } from "@/web/components/departure/DepartureFilt
 
 type DepartureControlsProps = {
   class?: string;
-  time: Temporal.PlainDateTime | null;
-  onTimeChange: (time: Temporal.PlainDateTime | null) => void;
+  selectedTime: Temporal.PlainDateTime | null;
+  onSelectedTimeChange: (time: Temporal.PlainDateTime | null) => void;
 };
 
 export function DepartureControls(props: DepartureControlsProps) {
@@ -21,8 +21,8 @@ export function DepartureControls(props: DepartureControlsProps) {
       <Grid class={clsx(props.class, "relative z-2 desktop:max-w-150")}>
         <Grid class="grid-cols-[1fr_1fr] bg-bg-raised divide-x divide-soft-border desktop:border not-desktop:border-b border-soft-border desktop:rounded-lg overflow-hidden">
           <DepartureTimeControl
-            time={props.time}
-            onTimeChange={props.onTimeChange}
+            time={props.selectedTime}
+            onTimeChange={props.onSelectedTimeChange}
           />
           <DepartureFilterControl />
         </Grid>
