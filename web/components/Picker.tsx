@@ -57,7 +57,7 @@ function SegmentedPickerButton(props: SegmentedPickerButtonProps) {
     >
       <div
         class={clsx("absolute z-0 top-0 bottom-0 left-0 right-0", {
-          "bg-transparent group-hover:bg-soft-hovergroup-active:bg-soft-active":
+          "bg-transparent group-hover:bg-soft-hover group-active:bg-soft-active":
             !props.active,
           "bg-accent group-hover:bg-accent-hover group-active:bg-accent-active":
             props.active,
