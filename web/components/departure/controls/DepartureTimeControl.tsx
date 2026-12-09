@@ -4,13 +4,13 @@ import { Divider } from "@/web/components/core/Divider";
 import { TextBlock } from "@/web/components/core/TextBlock";
 import { Button } from "@/web/components/button/Button";
 import { NumberWheel } from "@/web/components/NumberWheel";
-import { ControlPopover } from "@/web/components/departure/ControlPopover";
-import { TimeInput } from "@/web/components/departure/TimeInput";
 import { MingcuteTimeLine } from "@/web/components/icons/MingcuteTimeLine";
 import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useNow } from "@/web/hooks/use-now";
 import { formatDate, formatRelativeTime } from "@/web/data/time-formatting";
+import { ControlPopover } from "@/web/components/departure/controls/ControlPopover";
+import { TimeInput } from "@/web/components/departure/controls/TimeInput";
 
 type DepartureTimeControlProps = {
   time: Temporal.PlainDateTime | null;

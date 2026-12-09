@@ -5,8 +5,8 @@ import { Grid } from "@/web/components/core/Grid";
 import { TextBlock } from "@/web/components/core/TextBlock";
 import { NumberWheel } from "@/web/components/NumberWheel";
 import type { PickerOption } from "@/web/components/Picker";
-import { SubtlePicker } from "@/web/components/SubtlePicker";
-import { TypeableTimeInput } from "@/web/components/departure/TypeableTimeInput";
+import { TypeableTimeInput } from "@/web/components/departure/controls/TypeableTimeInput";
+import { SubtlePicker } from "@/web/components/departure/controls/SubtlePicker";
 
 type Half = "am" | "pm";
 

@@ -5,9 +5,9 @@ import { Row } from "@/web/components/core/Row";
 import { TextBlock } from "@/web/components/core/TextBlock";
 import { Button } from "@/web/components/button/Button";
 import { Switch } from "@/web/components/Switch";
-import { ControlPopover } from "@/web/components/departure/ControlPopover";
 import { MingcuteFilterLine } from "@/web/components/icons/MingcuteFilterLine";
 import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
+import { ControlPopover } from "@/web/components/departure/controls/ControlPopover";
 
 type FilterGroup = {
   readonly label: string;

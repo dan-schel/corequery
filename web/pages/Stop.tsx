@@ -7,10 +7,10 @@ import { useMemo, useState } from "preact/hooks";
 import { LinesList } from "@/web/components/LinesList";
 import { useCollapsingHeaders } from "@/web/components/page/header/use-collapsing-mobile-header";
 import { DepartureFeeds } from "@/web/components/departure/DepartureFeeds";
-import { DepartureControls } from "@/web/components/departure/DepartureControls";
 import { useNow } from "@/web/hooks/use-now";
 import type { FodaStop } from "@/web/data/foundational-data/foda-stop";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
+import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
 
 export default function Stop() {
   const {
