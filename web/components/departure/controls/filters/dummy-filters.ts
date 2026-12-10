@@ -1,3 +1,4 @@
+// TODO: Move this to the data folder somewhere.
 export type FilterGroup = {
   readonly label: string;
   readonly items: readonly {

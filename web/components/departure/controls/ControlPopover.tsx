@@ -67,7 +67,7 @@ export function ControlPopover(props: ControlPopoverProps) {
   return (
     <Grid>
       <HoverSquareButtonHousing onClick={handleTriggerClick}>
-        <Row xAlign="space-between" yAlign="center" class="p-4 gap-2">
+        <Row xAlign="space-between" yAlign="center" class="p-4 gap-2 min-w-0">
           <Row yAlign="center" class="gap-2 shrink min-w-0">
             <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
               <props.icon class="text-icon-lg text-fg" />
