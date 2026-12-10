@@ -7,6 +7,7 @@ import { ControlPopover } from "@/web/components/departure/controls/ControlPopov
 import { TimeControls } from "@/web/components/departure/controls/time/TimeControls";
 
 type DepartureTimeControlsProps = {
+  class?: string;
   time: Temporal.PlainDateTime | null;
   onTimeChange: (time: Temporal.PlainDateTime | null) => void;
 };
@@ -29,6 +30,7 @@ export function DepartureTimeControls(props: DepartureTimeControlsProps) {
 
   return (
     <ControlPopover
+      class={props.class}
       icon={MingcuteTimeLine}
       label={props.time == null ? "Now" : formatRelativeTime(props.time, now)}
       active={props.time != null}

@@ -41,11 +41,13 @@ const alignments = {
 };
 
 type ControlPopoverProps = {
+  class?: string;
   icon: Icon;
   label: string;
   active: boolean;
   align: keyof typeof alignments;
   onOpen?: () => void;
+  onClose?: () => void;
   children: (close: () => void) => ComponentChildren;
 };
 
@@ -60,12 +62,12 @@ export function ControlPopover(props: ControlPopoverProps) {
     setOpen(true);
   }
 
-  function close() {
+  function handleClose() {
     setOpen(false);
   }
 
   return (
-    <Grid>
+    <Grid class={props.class}>
       <HoverSquareButtonHousing onClick={handleTriggerClick}>
         <Row xAlign="space-between" yAlign="center" class="p-4 gap-2 min-w-0">
           <Row yAlign="center" class="gap-2 shrink min-w-0">
@@ -91,14 +93,14 @@ export function ControlPopover(props: ControlPopoverProps) {
         housing uses z-0/z-1 internally) but below the dropdown, so clicks
         elsewhere only ever dismiss the dropdown.
       */}
-      {open && <div class="fixed inset-0 z-2" onClick={close} />}
+      {open && <div class="fixed inset-0 z-2" onClick={handleClose} />}
 
       <Grid
         class={clsx(dropdownClasses, alignments[props.align], {
           "invisible opacity-0 -translate-y-4": !open,
         })}
       >
-        {props.children(close)}
+        {props.children(handleClose)}
       </Grid>
     </Grid>
   );

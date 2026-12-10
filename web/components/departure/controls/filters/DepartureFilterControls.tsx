@@ -11,7 +11,11 @@ import {
 import { FilterControls } from "@/web/components/departure/controls/filters/FilterControls";
 import { useTerminology } from "@/web/hooks/use-terminology";
 
-export function DepartureFilterControls() {
+export type DepartureFilterControlsProps = {
+  class?: string;
+};
+
+export function DepartureFilterControls(props: DepartureFilterControlsProps) {
   const filterGroups = dummyFilterGroups;
 
   const { pluralServicesTerm } = useTerminology();
@@ -32,12 +36,16 @@ export function DepartureFilterControls() {
     return { label, active };
   }, [filterGroups, pluralServicesTerm, selectedFilters]);
 
+  function handleClose() {}
+
   return (
     <ControlPopover
+      class={props.class}
       icon={MingcuteFilterLine}
       label={label}
       active={active}
       align="right"
+      onClose={handleClose}
     >
       {(close) => (
         <FilterControls
