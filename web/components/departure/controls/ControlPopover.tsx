@@ -54,7 +54,7 @@ type ControlPopoverProps = {
 export function ControlPopover(props: ControlPopoverProps) {
   const [open, setOpen] = useState(false);
 
-  // Helps handleClose deal with unstable props.onClose functions without
+  // Helps `handleClose` deal with unstable `props.onClose` functions without
   // re-creating the callback every render.
   const propsRef = useRef(props);
   propsRef.current = props;
