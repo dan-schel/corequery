@@ -83,7 +83,7 @@ export function FilterControls(props: FilterControlsProps) {
 
   return (
     <Column class={clsx(props.class, "gap-4 p-4")}>
-      {/* my-1 just looks visually better for some reason :/ */}
+      {/* mt-1 just looks visually better for some reason :/ */}
       <TextBlock style="subtitle" class="mt-1">
         Filter services
       </TextBlock>

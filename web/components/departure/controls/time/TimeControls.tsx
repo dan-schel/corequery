@@ -41,8 +41,8 @@ export function TimeControls(props: TimeControlsProps) {
 
   return (
     <Column class={clsx(props.class, "gap-4 p-4")}>
-      {/* my-1 just looks visually better for some reason :/ */}
-      <TextBlock style="subtitle" class="my-1">
+      {/* mt-1 just looks visually better for some reason :/ */}
+      <TextBlock style="subtitle" class="mt-1">
         Set departure time
       </TextBlock>
 
