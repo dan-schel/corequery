@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import type { ComponentChildren } from "preact";
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 import { Grid } from "@/web/components/core/Grid";
 import { Row } from "@/web/components/core/Row";
 import { TextBlock } from "@/web/components/core/TextBlock";
@@ -53,18 +53,24 @@ type ControlPopoverProps = {
 
 export function ControlPopover(props: ControlPopoverProps) {
   const [open, setOpen] = useState(false);
-  const handleEscapeKey = useCallback(() => setOpen(false), []);
 
-  useOnEscapeKey(handleEscapeKey);
+  // Helps handleClose deal with unstable props.onClose functions without
+  // re-creating the callback every render.
+  const propsRef = useRef(props);
+  propsRef.current = props;
 
   function handleTriggerClick() {
     props.onOpen?.();
     setOpen(true);
   }
 
-  function handleClose() {
+  const handleClose = useCallback(() => {
+    propsRef.current.onClose?.();
     setOpen(false);
-  }
+  }, []);
+
+  const handleEscapeKey = useCallback(() => handleClose(), [handleClose]);
+  useOnEscapeKey(handleEscapeKey);
 
   return (
     <Grid class={props.class}>

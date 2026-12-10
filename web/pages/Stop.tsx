@@ -11,6 +11,7 @@ import { useNow } from "@/web/hooks/use-now";
 import type { FodaStop } from "@/web/data/foundational-data/foda-stop";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
+import { defaultFilters } from "@/web/components/departure/controls/filters/dummy-filters";
 
 export default function Stop() {
   const {
@@ -42,6 +43,9 @@ function StopPageContent(props: StopPageContentProps) {
   const [selectedTime, setSelectedTime] =
     useState<Temporal.PlainDateTime | null>(null);
 
+  const [selectedFilters, setSelectedFilters] =
+    useState<readonly string[]>(defaultFilters);
+
   const instant =
     selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??
     currentMinute;
@@ -70,6 +74,8 @@ function StopPageContent(props: StopPageContentProps) {
         <DepartureControls
           selectedTime={selectedTime}
           onSelectedTimeChange={setSelectedTime}
+          selectedFilters={selectedFilters}
+          setSelectedFilters={setSelectedFilters}
         />
         <DepartureFeeds feeds={feeds} instant={instant} />
       </Column>

@@ -9,6 +9,8 @@ type DepartureControlsProps = {
   class?: string;
   selectedTime: Temporal.PlainDateTime | null;
   onSelectedTimeChange: (time: Temporal.PlainDateTime | null) => void;
+  selectedFilters: readonly string[];
+  setSelectedFilters: (filters: readonly string[]) => void;
 };
 
 export function DepartureControls(props: DepartureControlsProps) {
@@ -26,7 +28,10 @@ export function DepartureControls(props: DepartureControlsProps) {
             time={props.selectedTime}
             onTimeChange={props.onSelectedTimeChange}
           />
-          <DepartureFilterControls />
+          <DepartureFilterControls
+            selectedFilters={props.selectedFilters}
+            setSelectedFilters={props.setSelectedFilters}
+          />
         </Grid>
       </Grid>
     </Grid>

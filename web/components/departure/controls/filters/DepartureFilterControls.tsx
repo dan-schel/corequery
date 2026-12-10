@@ -13,6 +13,8 @@ import { useTerminology } from "@/web/hooks/use-terminology";
 
 export type DepartureFilterControlsProps = {
   class?: string;
+  selectedFilters: readonly string[];
+  setSelectedFilters: (filters: readonly string[]) => void;
 };
 
 export function DepartureFilterControls(props: DepartureFilterControlsProps) {
@@ -20,23 +22,25 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
 
   const { pluralServicesTerm } = useTerminology();
 
-  // TODO: We only want the new filters to kick in when the popover is closed.
-  const [selectedFilters, setSelectedFilters] =
-    useState<readonly string[]>(defaultFilters);
+  const [draftSelectedFilters, setDraftSelectedFilters] = useState<
+    readonly string[]
+  >(props.selectedFilters);
 
   const { label, active } = useMemo(() => {
     const label = formatFilterString(
-      selectedFilters,
+      props.selectedFilters,
       filterGroups,
       pluralServicesTerm,
     );
 
-    const active = areFiltersUnusual(selectedFilters);
+    const active = areFiltersUnusual(props.selectedFilters);
 
     return { label, active };
-  }, [filterGroups, pluralServicesTerm, selectedFilters]);
+  }, [filterGroups, pluralServicesTerm, props.selectedFilters]);
 
-  function handleClose() {}
+  function handleClose() {
+    props.setSelectedFilters(draftSelectedFilters);
+  }
 
   return (
     <ControlPopover
@@ -50,8 +54,8 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
       {(close) => (
         <FilterControls
           availableFilterGroups={filterGroups}
-          selectedFilters={selectedFilters}
-          setSelectedFilters={setSelectedFilters}
+          selectedFilters={draftSelectedFilters}
+          setSelectedFilters={setDraftSelectedFilters}
           onClose={close}
         />
       )}
