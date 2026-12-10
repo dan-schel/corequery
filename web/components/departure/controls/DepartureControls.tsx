@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Grid } from "@/web/components/core/Grid";
-import { DepartureTimeControls } from "@/web/components/departure/controls/time/DepartureTimeControls";
-import { DepartureFilterControls } from "@/web/components/departure/controls/filters/DepartureFilterControls";
+import { DepartureTimeControls } from "@/web/components/departure/controls/DepartureTimeControls";
+import { DepartureFilterControls } from "@/web/components/departure/controls/DepartureFilterControls";
 
 type DepartureControlsProps = {
   class?: string;
