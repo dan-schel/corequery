@@ -85,7 +85,7 @@ export function FilterControls(props: FilterControlsProps) {
     <Column class={clsx(props.class, "gap-4 p-4")}>
       {/* mt-1 just looks visually better for some reason :/ */}
       <TextBlock style="subtitle" class="mt-1">
-        Filter services
+        Filter {pluralServicesTerm}
       </TextBlock>
 
       <Divider />
