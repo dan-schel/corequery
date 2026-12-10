@@ -9,6 +9,8 @@ import { MingcuteFilterLine } from "@/web/components/icons/MingcuteFilterLine";
 import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
 import { ControlPopover } from "@/web/components/departure/controls/ControlPopover";
 
+// TODO: Review this file.
+
 type FilterGroup = {
   readonly label: string;
   readonly items: readonly {

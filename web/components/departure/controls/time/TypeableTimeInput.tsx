@@ -9,6 +9,8 @@ import { MingcuteCloseLine } from "@/web/components/icons/MingcuteCloseLine";
 import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
 import { TypeableTime } from "@/web/data/typeable-time";
 
+// TODO: Review this file.
+
 type TypeableTimeInputProps = {
   class?: string;
   onSubmit: (time: Temporal.PlainTime) => void;

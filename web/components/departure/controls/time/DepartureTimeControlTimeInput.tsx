@@ -5,8 +5,8 @@ import { Grid } from "@/web/components/core/Grid";
 import { TextBlock } from "@/web/components/core/TextBlock";
 import { NumberWheel } from "@/web/components/NumberWheel";
 import type { PickerOption } from "@/web/components/Picker";
-import { TypeableTimeInput } from "@/web/components/departure/controls/TypeableTimeInput";
-import { DepartureTimeControlAmPmPicker } from "@/web/components/departure/controls/DepartureTimeControlAmPmPicker";
+import { TypeableTimeInput } from "@/web/components/departure/controls/time/TypeableTimeInput";
+import { DepartureTimeControlAmPmPicker } from "@/web/components/departure/controls/time/DepartureTimeControlAmPmPicker";
 
 type Half = "am" | "pm";
 
@@ -15,14 +15,16 @@ const halfOptions: readonly PickerOption<Half>[] = [
   { value: "pm", label: "PM" },
 ];
 
-type TimeInputProps = {
+type DepartureTimeControlTimeInputProps = {
   class?: string;
   value: Temporal.PlainTime;
   onChange: (value: Temporal.PlainTime) => void;
 };
 
-export function TimeInput(props: TimeInputProps) {
-  const [typeable, setTypeable] = useState(false);
+export function DepartureTimeControlTimeInput(
+  props: DepartureTimeControlTimeInputProps,
+) {
+  const [isTyping, setIsTyping] = useState(false);
   const hour12 = hour24To12(props.value.hour);
 
   function handleHourChange(hour: number) {
@@ -39,21 +41,21 @@ export function TimeInput(props: TimeInputProps) {
     props.onChange(props.value.with({ hour: hour24 }));
   }
 
-  if (typeable) {
+  if (isTyping) {
     return (
       <TypeableTimeInput
         class={props.class}
         onSubmit={(time) => {
           props.onChange(time);
-          setTypeable(false);
+          setIsTyping(false);
         }}
-        onCancel={() => setTypeable(false)}
+        onCancel={() => setIsTyping(false)}
       />
     );
   }
 
   return (
-    <Grid class={clsx(props.class, "grid-cols-[1fr_auto_1fr_auto] gap-x-2")}>
+    <Grid class={clsx(props.class, "grid-cols-[1fr_auto_1fr_auto] gap-2")}>
       <NumberWheel
         class="cursor-text"
         value={hour12.hour}
@@ -62,10 +64,10 @@ export function TimeInput(props: TimeInputProps) {
         prev={(c) => posMod(c - 2, 12) + 1}
         stringify={(c) => c.toFixed()}
         textStyle="number-wheel-time"
-        onValueClick={() => setTypeable(true)}
+        onValueClick={() => setIsTyping(true)}
         scrollMultiplier={1.5}
       />
-      <TextBlock class="self-center" style="megatitle">
+      <TextBlock class="self-center" style="number-wheel-time">
         :
       </TextBlock>
       <NumberWheel
@@ -76,7 +78,7 @@ export function TimeInput(props: TimeInputProps) {
         prev={(c) => posMod(c - 1, 60)}
         stringify={(c) => c.toFixed().padStart(2, "0")}
         textStyle="number-wheel-time"
-        onValueClick={() => setTypeable(true)}
+        onValueClick={() => setIsTyping(true)}
         scrollMultiplier={1.5}
       />
       <DepartureTimeControlAmPmPicker
