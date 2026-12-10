@@ -17,7 +17,6 @@ const dropdownClassList = [
   // Positioned relative to the controls as a whole (see `DepartureControls`),
   // not the individual button, so it can be full width on mobile.
   "absolute",
-  "z-3",
   "top-full",
   "mt-2",
   "not-desktop:left-2",
@@ -74,7 +73,7 @@ export function ControlPopover(props: ControlPopoverProps) {
 
   return (
     <Grid class={props.class}>
-      <HoverSquareButtonHousing onClick={handleTriggerClick}>
+      <HoverSquareButtonHousing class="z-0" onClick={handleTriggerClick}>
         <Row xAlign="space-between" yAlign="center" class="p-4 gap-2 min-w-0">
           <Row yAlign="center" class="gap-2 shrink min-w-0">
             <VerticalBleed heightRem={getTextBoxHeightRem("text-md")}>
@@ -99,10 +98,10 @@ export function ControlPopover(props: ControlPopoverProps) {
         housing uses z-0/z-1 internally) but below the dropdown, so clicks
         elsewhere only ever dismiss the dropdown.
       */}
-      {open && <div class="fixed inset-0 z-2" onClick={handleClose} />}
+      {open && <div class="fixed inset-0 z-1" onClick={handleClose} />}
 
       <Grid
-        class={clsx(dropdownClasses, alignments[props.align], {
+        class={clsx(dropdownClasses, "z-2", alignments[props.align], {
           "invisible opacity-0 -translate-y-4": !open,
         })}
       >
