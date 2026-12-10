@@ -9,21 +9,28 @@ import {
   type FilterGroup,
 } from "@/web/components/departure/controls/filters/dummy-filters";
 import { FilterControls } from "@/web/components/departure/controls/filters/FilterControls";
-
-// TODO: Review this file.
+import { useTerminology } from "@/web/hooks/use-terminology";
 
 export function DepartureFilterControls() {
   const filterGroups = dummyFilterGroups;
 
+  const { pluralServicesTerm } = useTerminology();
+
+  // TODO: We only want the new filters to kick in when the popover is closed.
   const [selectedFilters, setSelectedFilters] =
     useState<readonly string[]>(defaultFilters);
 
   const { label, active } = useMemo(() => {
-    const label = formatFilterString(selectedFilters, filterGroups);
+    const label = formatFilterString(
+      selectedFilters,
+      filterGroups,
+      pluralServicesTerm,
+    );
+
     const active = areFiltersUnusual(selectedFilters);
 
     return { label, active };
-  }, [filterGroups, selectedFilters]);
+  }, [filterGroups, pluralServicesTerm, selectedFilters]);
 
   return (
     <ControlPopover
@@ -55,6 +62,7 @@ function areFiltersUnusual(selectedFilters: readonly string[]) {
 function formatFilterString(
   selectedFilters: readonly string[],
   availableFilterGroups: readonly FilterGroup[],
+  pluralServicesTerm: string,
 ) {
   const unusualFilters = selectedFilters.filter(
     (f) => !defaultFilters.includes(f),
@@ -67,13 +75,13 @@ function formatFilterString(
     );
 
     if (showArrivals && showSetDownOnly) {
-      return "All services (including arrivals and set down only)";
+      return `All ${pluralServicesTerm} (including arrivals and set down only)`;
     } else if (showArrivals) {
-      return "All services (including arrivals)";
+      return `All ${pluralServicesTerm} (including arrivals)`;
     } else if (showSetDownOnly) {
-      return "All services (including set down only)";
+      return `All ${pluralServicesTerm} (including set down only)`;
     } else {
-      return "All services";
+      return `All ${pluralServicesTerm}`;
     }
   }
 
