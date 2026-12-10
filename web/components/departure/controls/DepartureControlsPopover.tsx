@@ -11,8 +11,6 @@ import { MingcuteDownLine } from "@/web/components/icons/MingcuteDownLine";
 import type { Icon } from "@/web/components/icons/type";
 import { useOnEscapeKey } from "@/web/hooks/use-on-escape-key";
 
-// TODO: Review this file.
-
 const dropdownClassList = [
   // Positioned relative to the controls as a whole (see `DepartureControls`),
   // not the individual button, so it can be full width on mobile.
@@ -39,7 +37,7 @@ const alignments = {
   right: "desktop:right-0",
 };
 
-type ControlPopoverProps = {
+type DepartureControlsPopoverProps = {
   class?: string;
   icon: Icon;
   label: string;
@@ -50,7 +48,7 @@ type ControlPopoverProps = {
   children: (close: () => void) => ComponentChildren;
 };
 
-export function ControlPopover(props: ControlPopoverProps) {
+export function DepartureControlsPopover(props: DepartureControlsPopoverProps) {
   const [open, setOpen] = useState(false);
 
   // Helps `handleClose` deal with unstable `props.onClose` functions without
@@ -93,11 +91,6 @@ export function ControlPopover(props: ControlPopoverProps) {
         </Row>
       </HoverSquareButtonHousing>
 
-      {/*
-        Sits above everything (including the other control's button, whose
-        housing uses z-0/z-1 internally) but below the dropdown, so clicks
-        elsewhere only ever dismiss the dropdown.
-      */}
       {open && <div class="fixed inset-0 z-1" onClick={handleClose} />}
 
       <Grid

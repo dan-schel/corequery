@@ -1,6 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { MingcuteFilterLine } from "@/web/components/icons/MingcuteFilterLine";
-import { ControlPopover } from "@/web/components/departure/controls/ControlPopover";
+import { DepartureControlsPopover } from "@/web/components/departure/controls/DepartureControlsPopover";
 import {
   defaultFilters,
   dummyFilterGroups,
@@ -43,7 +43,7 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
   }
 
   return (
-    <ControlPopover
+    <DepartureControlsPopover
       class={props.class}
       icon={MingcuteFilterLine}
       label={label}
@@ -59,7 +59,7 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
           onClose={close}
         />
       )}
-    </ControlPopover>
+    </DepartureControlsPopover>
   );
 }
 

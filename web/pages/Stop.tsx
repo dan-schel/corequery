@@ -40,9 +40,9 @@ function StopPageContent(props: StopPageContentProps) {
   const { foda } = useFoundationalData();
   const { currentMinute } = useNow();
 
+  // TODO: Are we gonna write these to the URL?
   const [selectedTime, setSelectedTime] =
     useState<Temporal.PlainDateTime | null>(null);
-
   const [selectedFilters, setSelectedFilters] =
     useState<readonly string[]>(defaultFilters);
 

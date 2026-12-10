@@ -3,7 +3,7 @@ import { MingcuteTimeLine } from "@/web/components/icons/MingcuteTimeLine";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useNow } from "@/web/hooks/use-now";
 import { formatRelativeTime } from "@/web/data/time-formatting";
-import { ControlPopover } from "@/web/components/departure/controls/ControlPopover";
+import { DepartureControlsPopover } from "@/web/components/departure/controls/DepartureControlsPopover";
 import { TimeControls } from "@/web/components/departure/controls/time/TimeControls";
 
 type DepartureTimeControlsProps = {
@@ -29,7 +29,7 @@ export function DepartureTimeControls(props: DepartureTimeControlsProps) {
   }
 
   return (
-    <ControlPopover
+    <DepartureControlsPopover
       class={props.class}
       icon={MingcuteTimeLine}
       label={props.time == null ? "Now" : formatRelativeTime(props.time, now)}
@@ -46,6 +46,6 @@ export function DepartureTimeControls(props: DepartureTimeControlsProps) {
           onClose={close}
         />
       )}
-    </ControlPopover>
+    </DepartureControlsPopover>
   );
 }

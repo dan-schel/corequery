@@ -92,7 +92,7 @@ type HintTextProps = {
   children?: ComponentChildren;
 };
 
-export function HintText(props: HintTextProps) {
+function HintText(props: HintTextProps) {
   return (
     <span class={clsx(props.class, "text-soft-border")}>{props.children}</span>
   );
