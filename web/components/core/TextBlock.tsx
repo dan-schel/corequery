@@ -28,6 +28,8 @@ const styles = {
   "wordmark": "text-mdlg font-bold text-fg-strong",
   "disclaimer": "text-sm text-fg font-stretch-semi-condensed",
   "skipped-stop": "text-sm text-fg-weak italic",
+  "number-wheel-date": "text-xl font-bold text-fg",
+  "number-wheel-time": "text-3xl font-bold text-fg",
 
   "departure-headline": "text-mdlg text-fg",
   "departure-headline-strong": "text-mdlg font-bold text-fg-strong",

@@ -11,6 +11,7 @@ type DefaultButtonHousingProps = {
   onHrefClick?: () => void;
   disabled?: boolean;
   loading?: boolean;
+  rounding?: keyof typeof roundingStyles;
 };
 
 const parentStylesArr = [
@@ -31,8 +32,6 @@ const backgroundStylesArr = [
   "left-0",
   "right-0",
 
-  "rounded-sm",
-
   "group-not-disabled:bg-soft",
   "group-not-disabled:group-hover:bg-soft-hover",
   "group-not-disabled:group-active:bg-soft-active",
@@ -43,7 +42,15 @@ const backgroundStylesArr = [
 ];
 const backgroundStyles = clsx(backgroundStylesArr);
 
+const roundingStyles = {
+  sm: "rounded-sm",
+  full: "rounded-full",
+  none: "",
+};
+
 export function DefaultButtonHousing(props: DefaultButtonHousingProps) {
+  const roundingStyle = roundingStyles[props.rounding ?? "sm"];
+
   return (
     <Clickable
       class={clsx(props.class, parentStyles)}
@@ -52,7 +59,7 @@ export function DefaultButtonHousing(props: DefaultButtonHousingProps) {
       onHrefClick={props.onHrefClick}
       disabled={(props.disabled ?? false) || (props.loading ?? false)}
     >
-      <div class={backgroundStyles} />
+      <div class={clsx(backgroundStyles, roundingStyle)} />
       <ContentOrSpinner class="z-1" loading={props.loading ?? false}>
         {props.children}
       </ContentOrSpinner>

@@ -43,7 +43,7 @@ export function formatDuration(
   return components.join(", ") + (addAgo ? " ago" : "");
 }
 
-function formatDate(
+export function formatDate(
   date: Temporal.PlainDate,
   { includeYear = false }: { includeYear?: boolean } = {},
 ) {

@@ -2,10 +2,11 @@ import clsx from "clsx";
 import { useLocation } from "preact-iso";
 import { MoreDrawer } from "@/web/components/page/nav/MoreDrawer";
 import { SearchDrawer } from "@/web/components/page/nav/SearchDrawer";
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import { useNavExemptions } from "@/web/components/page/use-nav-exemptions";
 import { MobileNavBar } from "@/web/components/page/nav/MobileNavBar";
 import { DesktopNavBar } from "@/web/components/page/nav/DesktopNavBar";
+import { useOnEscapeKey } from "@/web/hooks/use-on-escape-key";
 
 type NavProps = {
   class?: string;
@@ -18,20 +19,22 @@ export function Nav(props: NavProps) {
   const [moreDrawerOpen, setMoreDrawerOpen] = useState(false);
   const [searchDrawerOpen, setSearchDrawerOpen] = useState(false);
 
-  function handleOpenMoreDrawerRequest() {
+  const handleOpenMoreDrawerRequest = useCallback(() => {
     setSearchDrawerOpen(false);
     setMoreDrawerOpen((open) => !open);
-  }
+  }, []);
 
-  function handleOpenSearchDrawerRequest() {
+  const handleOpenSearchDrawerRequest = useCallback(() => {
     setMoreDrawerOpen(false);
     setSearchDrawerOpen((open) => !open);
-  }
+  }, []);
 
-  function handleCloseDrawersRequest() {
+  const handleCloseDrawersRequest = useCallback(() => {
     setMoreDrawerOpen(false);
     setSearchDrawerOpen(false);
-  }
+  }, []);
+
+  useOnEscapeKey(handleCloseDrawersRequest);
 
   // Close both panels if the URL changes.
   useEffect(() => {

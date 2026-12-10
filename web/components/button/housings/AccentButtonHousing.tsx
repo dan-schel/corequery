@@ -11,7 +11,7 @@ type AccentButtonHousingProps = {
   onHrefClick?: () => void;
   disabled?: boolean;
   loading?: boolean;
-  rounded?: boolean;
+  rounding?: keyof typeof roundingStyles;
 };
 
 const parentStylesArr = [
@@ -45,18 +45,24 @@ const backgroundStylesArr = [
 ];
 const backgroundStyles = clsx(backgroundStylesArr);
 
+const roundingStyles = {
+  sm: "rounded-sm",
+  full: "rounded-full",
+  none: "",
+};
+
 export function AccentButtonHousing(props: AccentButtonHousingProps) {
-  const rounded = props.rounded ?? true;
+  const roundingStyle = roundingStyles[props.rounding ?? "sm"];
 
   return (
     <Clickable
-      class={clsx(props.class, parentStyles)}
+      class={clsx(props.class, parentStyles, roundingStyle)}
       onClick={props.onClick}
       href={props.href}
       onHrefClick={props.onHrefClick}
       disabled={(props.disabled ?? false) || (props.loading ?? false)}
     >
-      <div class={clsx(backgroundStyles, { "rounded-sm": rounded })} />
+      <div class={clsx(backgroundStyles, roundingStyle)} />
       <ContentOrSpinner class="z-1" loading={props.loading ?? false}>
         {props.children}
       </ContentOrSpinner>
