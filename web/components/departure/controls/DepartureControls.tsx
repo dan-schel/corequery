@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Grid } from "@/web/components/core/Grid";
-import { DepartureTimeControl } from "@/web/components/departure/controls/time/DepartureTimeControl";
+import { DepartureTimeControls } from "@/web/components/departure/controls/time/DepartureTimeControls";
 import { DepartureFilterControl } from "@/web/components/departure/controls/filters/DepartureFilterControl";
 
 // TODO: Review this file.
@@ -22,7 +22,7 @@ export function DepartureControls(props: DepartureControlsProps) {
       */}
       <Grid class={clsx(props.class, "relative z-2 desktop:max-w-150")}>
         <Grid class="grid-cols-[1fr_1fr] bg-bg-raised divide-x divide-soft-border desktop:border not-desktop:border-b border-soft-border desktop:rounded-lg overflow-hidden">
-          <DepartureTimeControl
+          <DepartureTimeControls
             time={props.selectedTime}
             onTimeChange={props.onSelectedTimeChange}
           />

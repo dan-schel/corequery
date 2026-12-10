@@ -6,12 +6,12 @@ import { formatRelativeTime } from "@/web/data/time-formatting";
 import { ControlPopover } from "@/web/components/departure/controls/ControlPopover";
 import { TimeControls } from "@/web/components/departure/controls/time/TimeControls";
 
-type DepartureTimeControlProps = {
+type DepartureTimeControlsProps = {
   time: Temporal.PlainDateTime | null;
   onTimeChange: (time: Temporal.PlainDateTime | null) => void;
 };
 
-export function DepartureTimeControl(props: DepartureTimeControlProps) {
+export function DepartureTimeControls(props: DepartureTimeControlsProps) {
   const { foda } = useFoundationalData();
   const { currentMinute } = useNow();
 
