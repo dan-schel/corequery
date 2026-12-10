@@ -24,7 +24,7 @@ export function NavMenuPwaUpdateButton(props: NavMenuPwaUpdateButtonProps) {
   if (!showPrompt) return null;
 
   return (
-    <AccentButtonHousing rounded={false} onClick={() => void update()}>
+    <AccentButtonHousing rounding="none" onClick={() => void update()}>
       <PageCenterer>
         <MenuItemButtonLayout
           icon={MingcuteRefresh3Line}
