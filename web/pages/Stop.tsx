@@ -72,12 +72,13 @@ function StopPageContent(props: StopPageContentProps) {
     >
       <Column>
         <DepartureControls
+          class="z-1"
           selectedTime={selectedTime}
           onSelectedTimeChange={setSelectedTime}
           selectedFilters={selectedFilters}
           setSelectedFilters={setSelectedFilters}
         />
-        <DepartureFeeds feeds={feeds} instant={instant} />
+        <DepartureFeeds class="z-0" feeds={feeds} instant={instant} />
       </Column>
     </Page>
   );
