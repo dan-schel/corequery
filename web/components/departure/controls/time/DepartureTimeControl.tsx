@@ -10,7 +10,7 @@ import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useNow } from "@/web/hooks/use-now";
 import { formatDate, formatRelativeTime } from "@/web/data/time-formatting";
 import { ControlPopover } from "@/web/components/departure/controls/ControlPopover";
-import { DepartureTimeControlTimeInput } from "@/web/components/departure/controls/time/DepartureTimeControlTimeInput";
+import { TimeInput } from "@/web/components/departure/controls/time/TimeInput";
 
 // TODO: Review this file.
 
@@ -70,7 +70,7 @@ export function DepartureTimeControl(props: DepartureTimeControlProps) {
           <Column class="gap-2">
             <Column>
               <Divider />
-              <DepartureTimeControlTimeInput
+              <TimeInput
                 key={openCount}
                 class="h-32"
                 value={draftTime.toPlainTime()}

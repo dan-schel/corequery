@@ -4,16 +4,14 @@ import { Column } from "@/web/components/core/Column";
 import { TextBlock } from "@/web/components/core/TextBlock";
 import type { PickerOption } from "@/web/components/Picker";
 
-type DepartureTimeControlAmPmPicker<T extends string> = {
+type AmPmPickerProps<T extends string> = {
   class?: string;
   value: T;
   options: readonly PickerOption<T>[];
   onChange: (value: T) => void;
 };
 
-export function DepartureTimeControlAmPmPicker<T extends string>(
-  props: DepartureTimeControlAmPmPicker<T>,
-) {
+export function AmPmPicker<T extends string>(props: AmPmPickerProps<T>) {
   return (
     <Column class={clsx(props.class, "max-w-full")}>
       {props.options.map((option) => (

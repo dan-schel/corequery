@@ -6,7 +6,7 @@ import { TextBlock } from "@/web/components/core/TextBlock";
 import { NumberWheel } from "@/web/components/NumberWheel";
 import type { PickerOption } from "@/web/components/Picker";
 import { TypeableTimeInput } from "@/web/components/departure/controls/time/TypeableTimeInput";
-import { DepartureTimeControlAmPmPicker } from "@/web/components/departure/controls/time/DepartureTimeControlAmPmPicker";
+import { AmPmPicker } from "@/web/components/departure/controls/time/AmPmPicker";
 
 type Half = "am" | "pm";
 
@@ -15,15 +15,13 @@ const halfOptions: readonly PickerOption<Half>[] = [
   { value: "pm", label: "PM" },
 ];
 
-type DepartureTimeControlTimeInputProps = {
+type TimeInputProps = {
   class?: string;
   value: Temporal.PlainTime;
   onChange: (value: Temporal.PlainTime) => void;
 };
 
-export function DepartureTimeControlTimeInput(
-  props: DepartureTimeControlTimeInputProps,
-) {
+export function TimeInput(props: TimeInputProps) {
   const [isTyping, setIsTyping] = useState(false);
   const hour12 = hour24To12(props.value.hour);
 
@@ -81,7 +79,7 @@ export function DepartureTimeControlTimeInput(
         onValueClick={() => setIsTyping(true)}
         scrollMultiplier={1.5}
       />
-      <DepartureTimeControlAmPmPicker
+      <AmPmPicker
         class="self-center"
         value={hour12.half}
         options={halfOptions}
