@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Grid } from "@/web/components/core/Grid";
 import { DepartureTimeControls } from "@/web/components/departure/controls/time/DepartureTimeControls";
-import { DepartureFilterControl } from "@/web/components/departure/controls/filters/DepartureFilterControl";
+import { DepartureFilterControls } from "@/web/components/departure/controls/filters/DepartureFilterControls";
 
 // TODO: Review this file.
 
@@ -26,7 +26,7 @@ export function DepartureControls(props: DepartureControlsProps) {
             time={props.selectedTime}
             onTimeChange={props.onSelectedTimeChange}
           />
-          <DepartureFilterControl />
+          <DepartureFilterControls />
         </Grid>
       </Grid>
     </Grid>

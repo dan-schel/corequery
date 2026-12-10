@@ -13,7 +13,7 @@ import { useTerminology } from "@/web/hooks/use-terminology";
 
 // TODO: Review this file.
 
-export function DepartureFilterControl() {
+export function DepartureFilterControls() {
   const filterGroups = dummyFilterGroups;
 
   const { pluralServicesTerm } = useTerminology();
