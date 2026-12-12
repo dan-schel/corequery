@@ -58,7 +58,7 @@ export function TypeableTimeInput(props: TypeableTimeInputProps) {
           onBeforeInput={handleBeforeInput}
         />
         <TextBlock
-          class="absolute top-1/2 left-1/2 -translate-1/2 w-max pointer-events-none"
+          class="absolute top-1/2 left-1/2 -translate-1/2 w-max pointer-events-none py-2 border-r-2 border-r-fg animate-cursor-blink"
           style="number-wheel-time"
         >
           <HintText>{hourHint}</HintText>
