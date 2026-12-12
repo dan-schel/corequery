@@ -1,6 +1,6 @@
 {
   "name": "corequery",
-  "version": "0.43.2",
+  "version": "0.43.3",
   "type": "module",
   "files": [
     "server/dist",
@@ -28,23 +28,23 @@
   "dependencies": {
     "@dan-schel/js-utils": "^4.14.2",
     "express": "^5.3.0",
-    "node-html-parser": "^9.0.17",
+    "node-html-parser": "^9.0.20",
     "sharp": "^0.35.6",
     "temporal-polyfill": "^1.0.9",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint-react/eslint-plugin": "5.30.8",
+    "@eslint-react/eslint-plugin": "5.30.9",
     "@eslint/js": "10.0.1",
     "@stylistic/eslint-plugin": "6.1.0",
     "@preact/preset-vite": "2.10.6",
     "@tailwindcss/vite": "4.3.5",
     "@types/express": "5.0.6",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "chalk": "6.0.1",
     "clsx": "2.1.1",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-prettier": "5.5.7",
     "globals": "17.15.0",
