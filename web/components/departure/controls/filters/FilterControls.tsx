@@ -90,9 +90,9 @@ export function FilterControls(props: FilterControlsProps) {
 
       <Divider />
 
-      <Column class="max-h-80 overflow-y-auto gap-4">
+      <Column class="max-h-80 overflow-y-auto gap-6">
         {props.availableFilterGroups.map((group) => (
-          <Column key={group.label} class="gap-2">
+          <Column key={group.label} class="gap-3">
             <TextBlock style="strong">{group.label}</TextBlock>
             <Row wrap class="gap-1">
               {group.items.map((item) => (
