@@ -53,27 +53,20 @@ export const stopFodaSchema = z.object({
     .readonly(),
 
   departureFilters: z.object({
+    // Shorthand filters (to avoid blowing up the size of the FODA).
     lines: z.number().array().readonly(),
     positions: z.number().array().readonly(),
 
-    // Note that custom filter are given as a list of groups. Grouped filters:
-    //
-    // - Display together under a shared heading in the filters popover.
-    //
-    // - Logically OR instead of AND, meaning if two from the same group are
-    //   selected, they'll be sent to the departures query as `a|b` instead of
-    //   `a b`. We can allow arbitrary filter expressions to be combined, as
-    //   every boolean expressions can be converted to conjunctive normal form,
-    //   which is what the server supports, e.g. `(a b)|c` = `a|c b|c`.
     customGroups: z
       .object({
-        label: z.string(), // "By platform"
+        name: z.string(), // "By platform"
+        key: z.string(), // "platform"
         sortOrder: z.number(),
         items: z
           .object({
             name: z.string(), // "Platform 1"
-            labelWithinGroup: z.string(), // "1"
-            filterExpression: z.string(), // "position:51"
+            nameWithinGroup: z.string(), // "1"
+            value: z.string(), // "51"
           })
           .array()
           .readonly(),

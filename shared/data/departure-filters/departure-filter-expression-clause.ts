@@ -13,7 +13,7 @@ export class DepartureFilterExpressionClause {
   addOrThrow(value: string): DepartureFilterExpressionClause {
     if (this.values.length === 0) throw new Error(`Clause is valueless.`);
 
-    DepartureFilterExpressionClause._throwUnlessValidValue(value);
+    DepartureFilterExpressionClause.throwUnlessValidValue(value);
 
     if (this.values.includes(value)) throw new Error(`Double value: ${value}`);
 
@@ -35,12 +35,10 @@ export class DepartureFilterExpressionClause {
   }
 
   static createOrThrow(key: string, values: readonly string[]) {
-    if (!/^[a-z-]+$/.test(key)) {
-      throw new Error(`Invalid departure filter key: ${key}`);
-    }
+    DepartureFilterExpressionClause.throwUnlessValidKey(key);
 
     for (const value of values) {
-      DepartureFilterExpressionClause._throwUnlessValidValue(value);
+      DepartureFilterExpressionClause.throwUnlessValidValue(value);
     }
 
     if (!areUnique(values)) throw new Error(`Some values are duplicated.`);
@@ -75,9 +73,31 @@ export class DepartureFilterExpressionClause {
     }
   }
 
-  private static _throwUnlessValidValue(value: string) {
+  isValueless(): boolean {
+    return this.values.length === 0;
+  }
+
+  static throwUnlessValidKey(key: string) {
+    if (!/^[a-z-]+$/.test(key)) {
+      throw new Error(`Invalid departure filter key: ${key}`);
+    }
+  }
+
+  static throwUnlessValidValue(value: string) {
     if (!/^[a-z0-9-]+$/.test(value)) {
       throw new Error(`Invalid departure filter value: ${value}`);
     }
+  }
+
+  withValuesOrThrow(
+    values: readonly string[],
+  ): DepartureFilterExpressionClause {
+    for (const value of values) {
+      DepartureFilterExpressionClause.throwUnlessValidValue(value);
+    }
+
+    if (!areUnique(values)) throw new Error(`Some values are duplicated.`);
+
+    return new DepartureFilterExpressionClause(this.key, [...values]);
   }
 }
