@@ -19,6 +19,7 @@ import {
   COLLAPSE_BUTTON_HEIGHT_PX,
   ServiceDiagramCollapseButton,
 } from "@/web/components/pages/service/ServiceDiagramCollapseButton";
+import { Fragment, type JSX } from "preact";
 
 type ServiceDiagramServicingMovementProps = {
   class?: string;
@@ -51,6 +52,14 @@ export function ServiceDiagramServicingMovement(
     return formatPosition(position.name);
   }, [foda, formatPosition, props.movement]);
 
+  const typeStr = useMemo(() => {
+    if (props.movement.type !== "regular") return null;
+    if (!props.movement.picksUp) return "Drop off only";
+    if (!props.movement.dropsOff) return "Pick up only";
+
+    return null;
+  }, [props.movement]);
+
   const formattedTimes = useMemo(
     () =>
       props.movement.getFormattedTimes(
@@ -60,6 +69,36 @@ export function ServiceDiagramServicingMovement(
       ),
     [currentMinute, foda.formatTimezone, props.movement, props.isCancelled],
   );
+
+  const infoRow = [
+    formattedTimes.delay != null && (
+      <ServiceDelayText
+        key="delay"
+        delay={formattedTimes.delay}
+        showAsterisk={formattedTimes.showAsterisk}
+      />
+    ),
+    positionStr != null && (
+      <TextBlock
+        key="position"
+        class="shrink min-w-0"
+        style="departure-info"
+        oneLine
+      >
+        {positionStr}
+      </TextBlock>
+    ),
+    typeStr != null && (
+      <TextBlock
+        key="type"
+        class="shrink min-w-0"
+        style="departure-info"
+        oneLine
+      >
+        {typeStr}
+      </TextBlock>
+    ),
+  ].filter((x): x is JSX.Element => Boolean(x));
 
   return (
     <Column class={clsx(props.class, "gap-8")}>
@@ -87,24 +126,18 @@ export function ServiceDiagramServicingMovement(
             dynamicColor={null}
           />
         </Row>
-        {(formattedTimes.delay != null || positionStr != null) && (
+        {infoRow.length > 0 && (
           <Row>
-            {formattedTimes.delay != null && (
-              <ServiceDelayText
-                delay={formattedTimes.delay}
-                showAsterisk={formattedTimes.showAsterisk}
-              />
-            )}
-            {formattedTimes.delay != null && positionStr != null && (
-              <TextBlock class="bullet-margin" style="departure-info">
-                &bull;
-              </TextBlock>
-            )}
-            {positionStr != null && (
-              <TextBlock class="shrink min-w-0" style="departure-info" oneLine>
-                {positionStr}
-              </TextBlock>
-            )}
+            {infoRow.map((x, i) => (
+              <Fragment key={i}>
+                {i !== 0 && (
+                  <TextBlock class="bullet-margin" style="departure-info">
+                    &bull;
+                  </TextBlock>
+                )}
+                {x}
+              </Fragment>
+            ))}
           </Row>
         )}
       </Column>

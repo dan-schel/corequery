@@ -4,7 +4,7 @@ import { DepartureControlsPopover } from "@/web/components/departure/controls/De
 import {
   defaultFilters,
   noArrivalsFilterExpression,
-  noSetDownOnlyFilterExpression,
+  notDropOffOnlyFilterExpression,
 } from "@/web/components/departure/controls/filters/dummy-filters";
 import { FilterControls } from "@/web/components/departure/controls/filters/FilterControls";
 import { useTerminology } from "@/web/hooks/use-terminology";
@@ -63,7 +63,7 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
 
 function areFiltersInUse(selectedFilters: readonly string[]) {
   // Note that we're not checking `selectedFilters != defaultFilters`, as just
-  // toggling on "Show arrivals" or "Show set down only trains" is not strong
+  // toggling on "Show arrivals" or "Show drop off only trains" is not strong
   // enough to be considered "unusual". You have to actually pick one of the
   // mainline filters.
   return selectedFilters.some((f) => !defaultFilters.includes(f));
@@ -80,16 +80,16 @@ function formatFilterString(
 
   if (unusualFilters.length === 0) {
     const showArrivals = !selectedFilters.includes(noArrivalsFilterExpression);
-    const showSetDownOnly = !selectedFilters.includes(
-      noSetDownOnlyFilterExpression,
+    const showDropOffOnly = !selectedFilters.includes(
+      notDropOffOnlyFilterExpression,
     );
 
-    if (showArrivals && showSetDownOnly) {
-      return `All ${pluralServicesTerm} (including arrivals and set down only)`;
+    if (showArrivals && showDropOffOnly) {
+      return `All ${pluralServicesTerm} (including arrivals and drop off only)`;
     } else if (showArrivals) {
       return `All ${pluralServicesTerm} (including arrivals)`;
-    } else if (showSetDownOnly) {
-      return `All ${pluralServicesTerm} (including set down only)`;
+    } else if (showDropOffOnly) {
+      return `All ${pluralServicesTerm} (including drop off only)`;
     } else {
       return `All ${pluralServicesTerm}`;
     }

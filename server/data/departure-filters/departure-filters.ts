@@ -10,7 +10,7 @@ import { LineTagDepartureFilterType } from "@/server/data/departure-filters/type
 import { LineDepartureFilterType } from "@/server/data/departure-filters/types/line.js";
 import { PositionDepartureFilterType } from "@/server/data/departure-filters/types/position.js";
 import { ServiceTagDepartureFilterType } from "@/server/data/departure-filters/types/service-tag.js";
-import { SetDownOnlyDepartureFilterType } from "@/server/data/departure-filters/types/set-down-only.js";
+import { DropOffOnlyDepartureFilterType } from "@/server/data/departure-filters/types/drop-off-only.js";
 import {
   DepartureFilterExpression,
   DepartureFilterToken,
@@ -56,7 +56,7 @@ export class DepartureFilters<CustomContextType> {
       new LineDepartureFilterType(app),
       new PositionDepartureFilterType(app),
       new ServiceTagDepartureFilterType(app),
-      new SetDownOnlyDepartureFilterType(app),
+      new DropOffOnlyDepartureFilterType(app),
     ];
   }
 

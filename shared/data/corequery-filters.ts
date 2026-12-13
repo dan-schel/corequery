@@ -3,25 +3,30 @@
 // tokens?
 export class CorequeryFilters {
   static readonly arr = "arr";
-  static readonly sdo = "sdo";
+  static readonly doo = "doo"; // Drop off only (formerly sdo/"set down only").
 
   static readonly notArr = CorequeryFilters.not(CorequeryFilters.arr);
-  static readonly notSdo = CorequeryFilters.not(CorequeryFilters.sdo);
+  static readonly notDoo = CorequeryFilters.not(CorequeryFilters.doo);
+
+  static readonly linePrefix = "line";
+  static readonly positionPrefix = "position";
+  static readonly serviceTagPrefix = "service-tag";
+  static readonly lineTagPrefix = "line-tag";
 
   static line(lineId: number) {
-    return `line:${lineId}`;
+    return `${this.linePrefix}:${lineId}`;
   }
 
   static position(positionId: number) {
-    return `position:${positionId}`;
+    return `${this.positionPrefix}:${positionId}`;
   }
 
   static serviceTag(serviceTag: number) {
-    return `service-tag:${serviceTag}`;
+    return `${this.serviceTagPrefix}:${serviceTag}`;
   }
 
   static lineTag(lineTag: number) {
-    return `line-tag:${lineTag}`;
+    return `${this.lineTagPrefix}:${lineTag}`;
   }
 
   static not(filterExpression: string) {

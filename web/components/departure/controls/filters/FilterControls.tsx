@@ -4,7 +4,7 @@ import { TextBlock } from "@/web/components/core/TextBlock";
 import { Divider } from "@/web/components/core/Divider";
 import {
   noArrivalsFilterExpression,
-  noSetDownOnlyFilterExpression,
+  notDropOffOnlyFilterExpression,
 } from "@/web/components/departure/controls/filters/dummy-filters";
 import { Row } from "@/web/components/core/Row";
 import { Switch } from "@/web/components/Switch";
@@ -29,8 +29,8 @@ export function FilterControls(props: FilterControlsProps) {
   const showArrivals = !props.selectedFilters.includes(
     noArrivalsFilterExpression,
   );
-  const showSetDownOnly = !props.selectedFilters.includes(
-    noSetDownOnlyFilterExpression,
+  const showDropOffOnly = !props.selectedFilters.includes(
+    notDropOffOnlyFilterExpression,
   );
 
   function toggleFilter(filterExpression: string) {
@@ -77,8 +77,8 @@ export function FilterControls(props: FilterControlsProps) {
     toggleFilter(noArrivalsFilterExpression);
   }
 
-  function toggleSetDownOnly() {
-    toggleFilter(noSetDownOnlyFilterExpression);
+  function toggleDropOffOnly() {
+    toggleFilter(notDropOffOnlyFilterExpression);
   }
 
   return (
@@ -117,9 +117,9 @@ export function FilterControls(props: FilterControlsProps) {
           onChange={toggleArrivals}
         />
         <Switch
-          label={`Show set down only ${pluralServicesTerm}`}
-          checked={showSetDownOnly}
-          onChange={toggleSetDownOnly}
+          label={`Show drop off only ${pluralServicesTerm}`}
+          checked={showDropOffOnly}
+          onChange={toggleDropOffOnly}
         />
         <Button
           class="self-end"

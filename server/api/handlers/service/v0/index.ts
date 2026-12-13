@@ -49,6 +49,7 @@ export async function handle<CustomContextType>(
 function toApiMovement(x: ServiceMovement): ApiMovement {
   if (x.type === "originating") {
     return {
+      type: x.type,
       stopId: x.stopId,
       positionId: x.currentPositionId,
       arrival: null,
@@ -57,9 +58,12 @@ function toApiMovement(x: ServiceMovement): ApiMovement {
         time: x.departureTime.toString(),
         formerTime: x.formerDepartureTime?.toString() ?? null,
       },
+      picksUp: x.picksUp,
+      dropsOff: x.dropsOff,
     };
   } else if (x.type === "regular") {
     return {
+      type: x.type,
       stopId: x.stopId,
       positionId: x.currentPositionId,
       arrival: {
@@ -72,9 +76,12 @@ function toApiMovement(x: ServiceMovement): ApiMovement {
         time: x.departureTime.toString(),
         formerTime: x.formerDepartureTime?.toString() ?? null,
       },
+      picksUp: x.picksUp,
+      dropsOff: x.dropsOff,
     };
   } else if (x.type === "terminating") {
     return {
+      type: x.type,
       stopId: x.stopId,
       positionId: x.currentPositionId,
       arrival: {
@@ -83,13 +90,18 @@ function toApiMovement(x: ServiceMovement): ApiMovement {
         formerTime: x.formerArrivalTime?.toString() ?? null,
       },
       departure: null,
+      picksUp: x.picksUp,
+      dropsOff: x.dropsOff,
     };
   } else if (x.type === "passing") {
     return {
+      type: x.type,
       stopId: x.stopId,
       positionId: null,
       arrival: null,
       departure: null,
+      picksUp: false,
+      dropsOff: false,
     };
   } else {
     assertNever(x);

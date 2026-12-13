@@ -59,7 +59,8 @@ function StopPageContent(props: StopPageContentProps) {
     title: x.name,
     stopId: props.stop.id,
     desiredCount: x.desiredCount,
-    filterExpression: `${x.filterExpression} !arr !sdo`.trim(),
+    filterExpression:
+      `${x.filterExpression} ${defaultFilters.join(" ")}`.trim(),
   }));
 
   return (
