@@ -1,0 +1,86 @@
+import {
+  type CustomStopDepartureFilterConfig,
+  type CustomStopDepartureFilterGroupConfig,
+} from "@/server/config/index.js";
+import type { DepartureFilterFunctionBuilder } from "@/server/data/departure-filters/types.js";
+import { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause.js";
+import { customFilterDefaultSortOrder } from "@/shared/data/departure-filters/departure-filter-sort-order.js";
+import { areUnique } from "@dan-schel/js-utils";
+
+type DepartureFiltersGroupFields<CustomContextType> = {
+  readonly name: string;
+  readonly key: string;
+  readonly sortOrder: number;
+  readonly items: DepartureFiltersGroupItemFields[];
+  readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
+};
+
+export class DepartureFiltersGroup<CustomContextType> {
+  readonly name: string;
+  readonly key: string;
+  readonly sortOrder: number;
+  readonly items: DepartureFiltersGroupItem[];
+  readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
+
+  constructor(fields: DepartureFiltersGroupFields<CustomContextType>) {
+    this.name = fields.name;
+    this.key = fields.key;
+    this.sortOrder = fields.sortOrder;
+    this.items = fields.items;
+    this.functionBuilder = fields.functionBuilder;
+  }
+
+  hasValue(value: string) {
+    return this.items.some((item) => item.value === value);
+  }
+
+  static build<CustomContextType>(
+    config: CustomStopDepartureFilterGroupConfig<CustomContextType>,
+  ) {
+    DepartureFilterExpressionClause.throwUnlessValidKey(config.key);
+
+    if (config.items.length === 0) {
+      throw new Error("Departure filter group must have at least one item.");
+    }
+
+    if (!areUnique(config.items.map((x) => x.value))) {
+      throw new Error("Values in departure filter group are duplicated.");
+    }
+
+    return new DepartureFiltersGroup({
+      name: config.name,
+      key: config.key,
+      sortOrder: config.sortOrder ?? customFilterDefaultSortOrder,
+      items: config.items.map((x) => DepartureFiltersGroupItem.build(x)),
+      functionBuilder: config.functionBuilder,
+    });
+  }
+}
+
+type DepartureFiltersGroupItemFields = {
+  readonly name: string;
+  readonly nameWithinGroup: string;
+  readonly value: string;
+};
+
+export class DepartureFiltersGroupItem {
+  readonly name: string;
+  readonly nameWithinGroup: string;
+  readonly value: string;
+
+  constructor(fields: DepartureFiltersGroupItemFields) {
+    this.name = fields.name;
+    this.nameWithinGroup = fields.nameWithinGroup;
+    this.value = fields.value;
+  }
+
+  static build(config: CustomStopDepartureFilterConfig) {
+    DepartureFilterExpressionClause.throwUnlessValidValue(config.value);
+
+    return new DepartureFiltersGroupItem({
+      name: config.name,
+      nameWithinGroup: config.nameWithinGroup,
+      value: config.value,
+    });
+  }
+}
