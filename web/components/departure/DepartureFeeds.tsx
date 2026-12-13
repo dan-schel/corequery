@@ -11,7 +11,6 @@ type DepartureFeedsProps = {
   instant: Temporal.Instant;
   feeds: {
     title: string;
-
     stopId: number;
     desiredCount: number;
     filterExpression: string;

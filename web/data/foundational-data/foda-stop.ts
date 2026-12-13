@@ -44,7 +44,10 @@ export class FodaStop {
       canonicalLinesServingStop: raw.canonicalLinesServingStop,
       positions: new FodaStopPositionCollection(raw.positions),
       defaultDepartureFeeds: raw.defaultDepartureFeeds,
-      departureFilters: new FodaStopDepartureFilters(raw.departureFilters),
+      departureFilters: new FodaStopDepartureFilters(
+        raw.departureFilters,
+        raw.id,
+      ),
     });
   }
 }

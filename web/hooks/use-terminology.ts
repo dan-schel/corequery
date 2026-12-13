@@ -42,7 +42,7 @@ const singularServiceTerm = {
   bus: "bus",
 };
 
-const pluralServicesTerms = {
+export const pluralServicesTerms = {
   service: "services",
   trip: "trips",
   train: "trains",

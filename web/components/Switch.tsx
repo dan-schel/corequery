@@ -67,7 +67,7 @@ export function Switch(props: SwitchProps) {
         <div class={circleStyles} />
       </div>
 
-      <TextBlock class="select-none">{props.label}</TextBlock>
+      <TextBlock class="select-none shrink py-1">{props.label}</TextBlock>
     </Row>
   );
 }

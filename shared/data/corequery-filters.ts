@@ -42,7 +42,9 @@ export class CorequeryFilters {
   }
 
   static and(...filterExpressions: string[]) {
-    return filterExpressions.join(" ");
+    // TODO: As the TODO above suggests, let's use filter tokens! The `trim()`
+    // deals with "" as a filter expression, but it shouldn't have to!
+    return filterExpressions.join(" ").trim();
   }
 
   static cnf(filterExpressions: string[][]) {
