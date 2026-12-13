@@ -10,7 +10,7 @@ export class DepartureFilterExpressionClause {
     return this.values.includes(value);
   }
 
-  add(value: string): DepartureFilterExpressionClause {
+  addOrThrow(value: string): DepartureFilterExpressionClause {
     if (this.values.length === 0) throw new Error(`Clause is valueless.`);
 
     DepartureFilterExpressionClause._throwUnlessValidValue(value);
@@ -23,7 +23,7 @@ export class DepartureFilterExpressionClause {
     ]);
   }
 
-  remove(value: string): DepartureFilterExpressionClause {
+  removeOrThrow(value: string): DepartureFilterExpressionClause {
     if (!this.values.includes(value)) throw new Error(`No value: ${value}`);
 
     if (this.values.length === 1) throw new Error(`Clause becomes valueless.`);
@@ -34,7 +34,7 @@ export class DepartureFilterExpressionClause {
     );
   }
 
-  static create(key: string, values: readonly string[]) {
+  static createOrThrow(key: string, values: readonly string[]) {
     if (!/^[a-z-]+$/.test(key)) {
       throw new Error(`Invalid departure filter key: ${key}`);
     }

@@ -6,10 +6,10 @@ export class DepartureFilterExpression {
     readonly clauses: readonly DepartureFilterExpressionClause[],
   ) {}
 
-  toggle(key: string, value: string | null): DepartureFilterExpression {
+  toggleOrThrow(key: string, value: string | null): DepartureFilterExpression {
     return this.has(key, value)
-      ? this.remove(key, value)
-      : this.add(key, value);
+      ? this.removeOrThrow(key, value)
+      : this.addOrThrow(key, value);
   }
 
   has(key: string, value: string | null): boolean {
@@ -23,14 +23,14 @@ export class DepartureFilterExpression {
     }
   }
 
-  add(key: string, value: string | null): DepartureFilterExpression {
+  addOrThrow(key: string, value: string | null): DepartureFilterExpression {
     const existing = this.clauses.find((c) => c.key === key);
 
     if (existing == null) {
       const newClause =
         value == null
-          ? DepartureFilterExpressionClause.create(key, [])
-          : DepartureFilterExpressionClause.create(key, [value]);
+          ? DepartureFilterExpressionClause.createOrThrow(key, [])
+          : DepartureFilterExpressionClause.createOrThrow(key, [value]);
 
       return new DepartureFilterExpression([...this.clauses, newClause]);
     }
@@ -38,12 +38,12 @@ export class DepartureFilterExpression {
     if (value == null) throw new Error(`Clause isn't valueless.`);
 
     const newClauses = this.clauses.map((c) => {
-      return c.key === key ? c.add(value) : c;
+      return c.key === key ? c.addOrThrow(value) : c;
     });
     return new DepartureFilterExpression(newClauses);
   }
 
-  remove(key: string, value: string | null): DepartureFilterExpression {
+  removeOrThrow(key: string, value: string | null): DepartureFilterExpression {
     const existing = this.clauses.find((c) => c.key === key);
     if (existing == null) throw new Error(`No clause for key: ${key}`);
 
@@ -60,12 +60,12 @@ export class DepartureFilterExpression {
     }
 
     const newClauses = this.clauses.map((c) => {
-      return c.key === key ? c.remove(value) : c;
+      return c.key === key ? c.removeOrThrow(value) : c;
     });
     return new DepartureFilterExpression(newClauses);
   }
 
-  static create(clauses: readonly DepartureFilterExpressionClause[]) {
+  static createOrThrow(clauses: readonly DepartureFilterExpressionClause[]) {
     if (!areUnique(clauses.map((c) => c.key))) throw new Error(`Double keys.`);
     return new DepartureFilterExpression([...clauses]);
   }
