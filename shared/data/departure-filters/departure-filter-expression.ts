@@ -1,5 +1,5 @@
 import { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause.js";
-import { nonNull } from "@dan-schel/js-utils";
+import { areUnique, nonNull, unique } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpression {
   private constructor(
@@ -75,8 +75,7 @@ export class DepartureFilterExpression {
     const successfullyParsedClauses = parsedClauses.filter(nonNull);
     if (successfullyParsedClauses.length !== parsedClauses.length) return null;
 
-    const uniqueKeys = new Set(successfullyParsedClauses.map((c) => c.key));
-    if (uniqueKeys.size !== successfullyParsedClauses.length) return null;
+    if (!areUnique(successfullyParsedClauses.map((c) => c.key))) return null;
 
     return new DepartureFilterExpression(successfullyParsedClauses);
   }

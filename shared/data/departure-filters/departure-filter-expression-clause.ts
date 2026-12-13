@@ -1,4 +1,4 @@
-import { itsOk } from "@dan-schel/js-utils";
+import { areUnique, itsOk, unique } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpressionClause {
   private constructor(
@@ -58,6 +58,8 @@ export class DepartureFilterExpressionClause {
     const pieces = input.split(":");
     const key = itsOk(pieces[0]);
     const values = itsOk(pieces[1]).split(",");
+
+    if (!areUnique(values)) return null;
 
     return new DepartureFilterExpressionClause(key, values);
   }
