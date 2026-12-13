@@ -65,9 +65,9 @@ export class DepartureFilterExpression {
     return new DepartureFilterExpression(newClauses);
   }
 
-  static create(clauses: DepartureFilterExpressionClause[]) {
+  static create(clauses: readonly DepartureFilterExpressionClause[]) {
     if (!areUnique(clauses.map((c) => c.key))) throw new Error(`Double keys.`);
-    return new DepartureFilterExpression(clauses);
+    return new DepartureFilterExpression([...clauses]);
   }
 
   static parse(input: string) {
