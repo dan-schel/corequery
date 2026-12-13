@@ -1,5 +1,5 @@
 import { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause.js";
-import { areUnique, nonNull, unique } from "@dan-schel/js-utils";
+import { areUnique, nonNull } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpression {
   private constructor(
@@ -63,6 +63,11 @@ export class DepartureFilterExpression {
       return c.key === key ? c.remove(value) : c;
     });
     return new DepartureFilterExpression(newClauses);
+  }
+
+  static create(clauses: DepartureFilterExpressionClause[]) {
+    if (!areUnique(clauses.map((c) => c.key))) throw new Error(`Double keys.`);
+    return new DepartureFilterExpression(clauses);
   }
 
   static parse(input: string) {

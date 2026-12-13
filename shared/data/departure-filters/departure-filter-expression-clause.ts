@@ -1,4 +1,4 @@
-import { areUnique, itsOk, unique } from "@dan-schel/js-utils";
+import { areUnique, itsOk } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpressionClause {
   private constructor(
@@ -42,6 +42,8 @@ export class DepartureFilterExpressionClause {
     for (const value of values) {
       DepartureFilterExpressionClause._throwUnlessValidValue(value);
     }
+
+    if (!areUnique(values)) throw new Error(`Some values are duplicated.`);
 
     return new DepartureFilterExpressionClause(key, [...values]);
   }
