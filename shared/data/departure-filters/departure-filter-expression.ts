@@ -71,6 +71,8 @@ export class DepartureFilterExpression {
   }
 
   static parse(input: string) {
+    if (input === "") return new DepartureFilterExpression([]);
+
     const clauses = input.split(" ");
     if (clauses.some((x) => x.trim().length === 0)) return null;
 
