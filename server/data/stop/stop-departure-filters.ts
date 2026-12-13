@@ -1,34 +1,97 @@
-import type {
-  CustomStopDepartureFilterConfig,
-  CustomStopDepartureFilterGroupConfig,
-  StopDepartureFiltersConfig,
-} from "@/server/config/types/get-filters-for-stop-config.js";
+import type { StopDepartureFiltersConfig } from "@/server/config/types/get-filters-for-stop-config.js";
+import { DepartureFiltersGroup } from "@/server/data/departure-filters/departure-filters-group.js";
+import {
+  LINE_FILTER_BUILDER,
+  NOT_ARRIVAL_FILTER_BUILDER,
+  NOT_DROP_OFF_ONLY_FILTER_BUILDER,
+  POSITION_FILTER_BUILDER,
+} from "@/server/data/departure-filters/index.js";
 import type { StopPosition } from "@/server/data/stop/stop-position.js";
-import { DepartureFilterSortOrder } from "@/shared/data/departure-filter-sort-order.js";
+import {
+  automaticLineFilterKey,
+  automaticPositionFilterKey,
+  notArrivalFilterKey,
+  notDropOffOnlyFilterKey,
+} from "@/shared/data/departure-filters/departure-filter-keys.js";
+import { areUnique } from "@dan-schel/js-utils";
 
-type StopDepartureFiltersFields = {
+type StopDepartureFiltersFields<CustomContextType> = {
   readonly lines: readonly number[];
   readonly positions: readonly number[];
-  readonly customGroups: readonly StopDepartureFiltersCustomGroup[];
+  readonly customGroups: readonly DepartureFiltersGroup<CustomContextType>[];
 };
 
-export class StopDepartureFilters {
+export class StopDepartureFilters<CustomContextType> {
   readonly lines: readonly number[];
   readonly positions: readonly number[];
-  readonly customGroups: readonly StopDepartureFiltersCustomGroup[];
+  readonly customGroups: readonly DepartureFiltersGroup<CustomContextType>[];
 
-  constructor(fields: StopDepartureFiltersFields) {
+  constructor(fields: StopDepartureFiltersFields<CustomContextType>) {
     this.lines = fields.lines;
     this.positions = fields.positions;
     this.customGroups = fields.customGroups;
   }
 
-  static build(
-    config: StopDepartureFiltersConfig,
+  getFilterFunctionBuilder(key: string) {
+    // Every stop gets these, no exceptions. (Since the switches are hardcoded
+    // into the filter controls UI.)
+    if (key === notArrivalFilterKey) {
+      return NOT_ARRIVAL_FILTER_BUILDER;
+    }
+    if (key === notDropOffOnlyFilterKey) {
+      return NOT_DROP_OFF_ONLY_FILTER_BUILDER;
+    }
+
+    // These keys aren't globally reserved (a custom filter group can use them
+    // if the stop disables the associated automatic filter), so we need to
+    // check if they're active.
+    if (this.lines.length > 0 && key === automaticLineFilterKey) {
+      return LINE_FILTER_BUILDER;
+    }
+    if (this.positions.length > 0 && key === automaticPositionFilterKey) {
+      return POSITION_FILTER_BUILDER;
+    }
+
+    // Otherwise, see if there's a custom group with this key.
+    const customGroup = this.customGroups.find((group) => group.key === key);
+    if (customGroup == null) return null;
+
+    return customGroup.functionBuilder;
+  }
+
+  getValidItemsList(key: string): string[] {
+    // Every stop gets these, no exceptions. (Since the switches are hardcoded
+    // into the filter controls UI.)
+    if (key === notArrivalFilterKey) return [];
+    if (key === notDropOffOnlyFilterKey) return [];
+
+    // These keys aren't globally reserved (a custom filter group can use them
+    // if the stop disables the associated automatic filter), so we need to
+    // check if they're active.
+    if (this.lines.length > 0 && key === automaticLineFilterKey) {
+      return this.lines.map((x) => x.toFixed());
+    }
+    if (this.positions.length > 0 && key === automaticPositionFilterKey) {
+      return this.positions.map((x) => x.toFixed());
+    }
+
+    // Otherwise, see if there's a custom group with this key.
+    const customGroup = this.customGroups.find((group) => group.key === key);
+    if (customGroup == null) return [];
+
+    return customGroup.items.map((x) => x.value);
+  }
+
+  static build<CustomContextType>(
+    config: StopDepartureFiltersConfig<CustomContextType>,
     canonicalLinesServingStop: readonly number[],
     stopPositions: readonly StopPosition[],
   ) {
-    return new StopDepartureFilters({
+    if (!areUnique(config.customGroups.map((x) => x.key))) {
+      throw new Error("Has duplicate custom group keys.");
+    }
+
+    return new StopDepartureFilters<CustomContextType>({
       lines: StopDepartureFilters._buildLines(
         config.lines,
         canonicalLinesServingStop,
@@ -38,13 +101,13 @@ export class StopDepartureFilters {
         stopPositions,
       ),
       customGroups: config.customGroups.map((x) =>
-        StopDepartureFiltersCustomGroup.build(x),
+        DepartureFiltersGroup.build(x),
       ),
     });
   }
 
-  private static _buildLines(
-    linesConfig: StopDepartureFiltersConfig["lines"],
+  private static _buildLines<CustomContextType>(
+    linesConfig: StopDepartureFiltersConfig<CustomContextType>["lines"],
     canonicalLinesServingStop: readonly number[],
   ) {
     if (linesConfig === "off") return [];
@@ -52,66 +115,12 @@ export class StopDepartureFilters {
     return linesConfig;
   }
 
-  private static _buildPositions(
-    positionsConfig: StopDepartureFiltersConfig["positions"],
+  private static _buildPositions<CustomContextType>(
+    positionsConfig: StopDepartureFiltersConfig<CustomContextType>["positions"],
     stopPositions: readonly StopPosition[],
   ) {
     if (positionsConfig === "off") return [];
     if (positionsConfig === "all") return stopPositions.map((p) => p.id);
     return positionsConfig;
-  }
-}
-
-type StopDepartureFiltersCustomGroupFields = {
-  readonly label: string;
-  readonly sortOrder: number;
-  readonly items: StopDepartureFiltersCustomGroupItemFields[];
-};
-
-export class StopDepartureFiltersCustomGroup {
-  readonly label: string;
-  readonly sortOrder: number;
-  readonly items: StopDepartureFiltersCustomGroupItem[];
-
-  constructor(fields: StopDepartureFiltersCustomGroupFields) {
-    this.label = fields.label;
-    this.sortOrder = fields.sortOrder;
-    this.items = fields.items;
-  }
-
-  static build(config: CustomStopDepartureFilterGroupConfig) {
-    return new StopDepartureFiltersCustomGroup({
-      label: config.label,
-      sortOrder: config.sortOrder ?? DepartureFilterSortOrder.CUSTOM_DEFAULT,
-      items: config.items.map((x) =>
-        StopDepartureFiltersCustomGroupItem.build(x),
-      ),
-    });
-  }
-}
-
-type StopDepartureFiltersCustomGroupItemFields = {
-  readonly name: string;
-  readonly labelWithinGroup: string;
-  readonly filterExpression: string;
-};
-
-export class StopDepartureFiltersCustomGroupItem {
-  readonly name: string;
-  readonly labelWithinGroup: string;
-  readonly filterExpression: string;
-
-  constructor(fields: StopDepartureFiltersCustomGroupItemFields) {
-    this.name = fields.name;
-    this.labelWithinGroup = fields.labelWithinGroup;
-    this.filterExpression = fields.filterExpression;
-  }
-
-  static build(config: CustomStopDepartureFilterConfig) {
-    return new StopDepartureFiltersCustomGroupItem({
-      name: config.name,
-      labelWithinGroup: config.labelWithinGroup,
-      filterExpression: config.filterExpression,
-    });
   }
 }

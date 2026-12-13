@@ -19,8 +19,8 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
   // to filter against, but given that this filter function builder is available
   // for custom filters to use, we can't assume its only ever used in the
   // context of the automatic positions filter.
-  const group = stop.departureFilters.requireGroup(clause.key);
-  const validValues = clause.values.filter((x) => group.hasValue(x));
+  const groupItems = stop.departureFilters.getValidItemsList(clause.key);
+  const validValues = clause.values.filter((x) => groupItems.includes(x));
 
   const positionIds = validValues.map(parseIntThrow);
   if (positionIds.length === 0) return unrecognisedFilter;

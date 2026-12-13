@@ -7,5 +7,5 @@ export const automaticPositionFilterKey = "position";
 
 // ...because "Show arrivals" and  "Show drop off only services" filters are
 // special in the UI, and get dedicated switches.
-export const notArrivalsFilterKey = "not-arrival";
+export const notArrivalFilterKey = "not-arrival";
 export const notDropOffOnlyFilterKey = "not-drop-off-only";

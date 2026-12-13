@@ -14,8 +14,8 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
   if (clause.isValueless()) return unrecognisedFilter;
 
   const stop = app.stops.require(stopId);
-  const group = stop.departureFilters.requireGroup(clause.key);
-  const validValues = clause.values.filter((x) => group.hasValue(x));
+  const groupItems = stop.departureFilters.getValidItemsList(clause.key);
+  const validValues = clause.values.filter((x) => groupItems.includes(x));
 
   const serviceTags = validValues.map(parseIntThrow);
   if (serviceTags.length === 0) return unrecognisedFilter;
