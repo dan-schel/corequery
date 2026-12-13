@@ -65,7 +65,7 @@ export function TimeInput(props: TimeInputProps) {
         onValueClick={() => setIsTyping(true)}
         scrollMultiplier={1.5}
       />
-      <TextBlock class="self-center" style="number-wheel-time">
+      <TextBlock class="self-center select-none" style="number-wheel-time">
         :
       </TextBlock>
       <NumberWheel
