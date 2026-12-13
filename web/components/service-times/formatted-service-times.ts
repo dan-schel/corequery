@@ -106,9 +106,9 @@ export class FormattedServiceTimes {
     const timeStr = formatRelativeTime(timeLocal, nowLocal, {
       suppressEarlierToday: true,
     });
-    const durationFromNow = time.since(now);
-    const primary = this._formatDurationWithNow(durationFromNow);
-    const departsSoon = durationFromNow.total({ unit: "minutes" }) <= 60;
+    const timeSinceNow = time.since(now);
+    const primary = this._formatDurationWithNow(timeSinceNow);
+    const departsSoon = Math.abs(timeSinceNow.total({ unit: "minutes" })) <= 60;
     const useDuration = departsSoon && !neverUseDurations;
 
     if (timeType === "scheduled-time" || formerTime == null) {
@@ -152,8 +152,8 @@ export class FormattedServiceTimes {
       });
     }
 
-    const formerDurationFromNow = formerTime.since(now);
-    const struckout = this._formatDurationWithNow(formerDurationFromNow);
+    const formerTimeSinceNow = formerTime.since(now);
+    const struckout = this._formatDurationWithNow(formerTimeSinceNow);
 
     return new FormattedServiceTimes({
       primary,
