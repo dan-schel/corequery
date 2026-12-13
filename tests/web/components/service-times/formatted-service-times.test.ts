@@ -84,6 +84,26 @@ describe("FormattedServiceTimes", () => {
       });
     });
 
+    it("uses the scheduled time when the departure is more than an hour ago", () => {
+      const result = FormattedServiceTimes.fromTimes({
+        time: Temporal.Instant.from("2026-11-28T08:59:00+11:00"),
+        formerTime: null,
+        timeType: "scheduled-time",
+        now: Temporal.Instant.from("2026-11-28T10:00:00+11:00"),
+        formatTimezone: "Australia/Melbourne",
+        neverUseDurations: false,
+      });
+
+      expect(result).toEqual({
+        primary: "8:59am",
+        struckout: null,
+        delay: null,
+        schedule: null,
+        showLiveIcon: false,
+        showAsterisk: false,
+      });
+    });
+
     it("ignores `formerTime` for a scheduled departure", () => {
       const result = FormattedServiceTimes.fromTimes({
         time: Temporal.Instant.from("2026-11-28T10:20:00+11:00"),

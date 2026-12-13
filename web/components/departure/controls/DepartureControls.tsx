@@ -2,11 +2,15 @@ import clsx from "clsx";
 import { Grid } from "@/web/components/core/Grid";
 import { DepartureTimeControls } from "@/web/components/departure/controls/DepartureTimeControls";
 import { DepartureFilterControls } from "@/web/components/departure/controls/DepartureFilterControls";
+import type { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 
 type DepartureControlsProps = {
   class?: string;
+
   selectedTime: Temporal.PlainDateTime | null;
   onSelectedTimeChange: (time: Temporal.PlainDateTime | null) => void;
+
+  filters: FodaStopDepartureFilters;
   selectedFilters: readonly string[];
   setSelectedFilters: (filters: readonly string[]) => void;
 };
@@ -26,6 +30,7 @@ export function DepartureControls(props: DepartureControlsProps) {
             onTimeChange={props.onSelectedTimeChange}
           />
           <DepartureFilterControls
+            filters={props.filters}
             selectedFilters={props.selectedFilters}
             setSelectedFilters={props.setSelectedFilters}
           />

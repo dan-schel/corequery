@@ -38,6 +38,7 @@ export class MultiversionalStopFoda {
         positions: stop.departureFilters.positions,
         customGroups: stop.departureFilters.customGroups.map((group) => ({
           label: group.label,
+          sortOrder: group.sortOrder,
           items: group.items.map((item) => ({
             name: item.name,
             labelWithinGroup: item.labelWithinGroup,

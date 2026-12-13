@@ -42,10 +42,13 @@ const resultSchema = createFodaSyncedResultSchema(
 
         movements: z
           .object({
+            type: z.enum(["originating", "regular", "terminating", "passing"]),
             stopId: z.number(),
             positionId: z.number().nullable(),
             arrival: timeSchema.nullable(),
             departure: timeSchema.nullable(),
+            picksUp: z.boolean(),
+            dropsOff: z.boolean(),
           })
           .array()
           .readonly(),

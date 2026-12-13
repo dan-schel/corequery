@@ -68,6 +68,7 @@ export const stopFodaSchema = z.object({
     customGroups: z
       .object({
         label: z.string(), // "By platform"
+        sortOrder: z.number(),
         items: z
           .object({
             name: z.string(), // "Platform 1"

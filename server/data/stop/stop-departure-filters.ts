@@ -4,6 +4,7 @@ import type {
   StopDepartureFiltersConfig,
 } from "@/server/config/types/get-filters-for-stop-config.js";
 import type { StopPosition } from "@/server/data/stop/stop-position.js";
+import { DepartureFilterSortOrder } from "@/shared/data/departure-filter-sort-order.js";
 
 type StopDepartureFiltersFields = {
   readonly lines: readonly number[];
@@ -63,21 +64,25 @@ export class StopDepartureFilters {
 
 type StopDepartureFiltersCustomGroupFields = {
   readonly label: string;
+  readonly sortOrder: number;
   readonly items: StopDepartureFiltersCustomGroupItemFields[];
 };
 
 export class StopDepartureFiltersCustomGroup {
   readonly label: string;
+  readonly sortOrder: number;
   readonly items: StopDepartureFiltersCustomGroupItem[];
 
   constructor(fields: StopDepartureFiltersCustomGroupFields) {
     this.label = fields.label;
+    this.sortOrder = fields.sortOrder;
     this.items = fields.items;
   }
 
   static build(config: CustomStopDepartureFilterGroupConfig) {
     return new StopDepartureFiltersCustomGroup({
       label: config.label,
+      sortOrder: config.sortOrder ?? DepartureFilterSortOrder.CUSTOM_DEFAULT,
       items: config.items.map((x) =>
         StopDepartureFiltersCustomGroupItem.build(x),
       ),

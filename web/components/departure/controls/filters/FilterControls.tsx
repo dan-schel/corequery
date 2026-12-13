@@ -2,11 +2,6 @@ import clsx from "clsx";
 import { Column } from "@/web/components/core/Column";
 import { TextBlock } from "@/web/components/core/TextBlock";
 import { Divider } from "@/web/components/core/Divider";
-import {
-  noArrivalsFilterExpression,
-  noSetDownOnlyFilterExpression,
-  type FilterGroup,
-} from "@/web/components/departure/controls/filters/dummy-filters";
 import { Row } from "@/web/components/core/Row";
 import { Switch } from "@/web/components/Switch";
 import { Button } from "@/web/components/button/Button";
@@ -14,30 +9,40 @@ import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
 import { useTerminology } from "@/web/hooks/use-terminology";
 import { FilterButton } from "@/web/components/departure/controls/filters/FilterButton";
 import { itsOk } from "@dan-schel/js-utils";
+import { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
+import { useFoundationalData } from "@/web/hooks/use-foundational-data";
+import { useMemo, useState } from "preact/hooks";
 
 type FilterControlsProps = {
   class?: string;
-  availableFilterGroups: readonly FilterGroup[];
+  filters: FodaStopDepartureFilters;
   selectedFilters: readonly string[];
   setSelectedFilters: (filters: readonly string[]) => void;
   onClose: () => void;
 };
 
 export function FilterControls(props: FilterControlsProps) {
+  const { foda } = useFoundationalData();
   const { pluralServicesTerm } = useTerminology();
 
+  const availableFilterGroups = useMemo(
+    () => props.filters.createGroups(foda),
+    [props.filters, foda],
+  );
+
   const showArrivals = !props.selectedFilters.includes(
-    noArrivalsFilterExpression,
+    FodaStopDepartureFilters.notArrival,
   );
-  const showSetDownOnly = !props.selectedFilters.includes(
-    noSetDownOnlyFilterExpression,
+  const showDropOffOnly = !props.selectedFilters.includes(
+    FodaStopDepartureFilters.notDropOffOnly,
   );
+  const [preferSingleList, setPreferSingleList] = useState(false);
 
   function toggleFilter(filterExpression: string) {
     const selectedFilters = props.selectedFilters;
 
-    const matchingGroups = props.availableFilterGroups.filter((g) =>
-      g.items.some((item) => item.filterExpression === filterExpression),
+    const matchingGroups = availableFilterGroups.filter((g) =>
+      g.includesFilterExpression(filterExpression),
     );
 
     if (matchingGroups.length === 1) {
@@ -74,11 +79,11 @@ export function FilterControls(props: FilterControlsProps) {
   }
 
   function toggleArrivals() {
-    toggleFilter(noArrivalsFilterExpression);
+    toggleFilter(FodaStopDepartureFilters.notArrival);
   }
 
-  function toggleSetDownOnly() {
-    toggleFilter(noSetDownOnlyFilterExpression);
+  function toggleDropOffOnly() {
+    toggleFilter(FodaStopDepartureFilters.notDropOffOnly);
   }
 
   return (
@@ -90,9 +95,9 @@ export function FilterControls(props: FilterControlsProps) {
 
       <Divider />
 
-      <Column class="max-h-80 overflow-y-auto gap-4">
-        {props.availableFilterGroups.map((group) => (
-          <Column key={group.label} class="gap-2">
+      <Column class="max-h-80 overflow-y-auto gap-6">
+        {availableFilterGroups.map((group) => (
+          <Column key={group.label} class="gap-3">
             <TextBlock style="strong">{group.label}</TextBlock>
             <Row wrap class="gap-1">
               {group.items.map((item) => (
@@ -110,17 +115,37 @@ export function FilterControls(props: FilterControlsProps) {
 
       <Divider />
 
-      <Column class="gap-2">
+      <Column class="gap-2" xAlign="left">
         <Switch
           label="Show arrivals"
           checked={showArrivals}
           onChange={toggleArrivals}
         />
         <Switch
-          label={`Show set down only ${pluralServicesTerm}`}
-          checked={showSetDownOnly}
-          onChange={toggleSetDownOnly}
+          label={`Show drop off only ${pluralServicesTerm}`}
+          checked={showDropOffOnly}
+          onChange={toggleDropOffOnly}
         />
+
+        {
+          // TODO: Turn this purely decorative switch into something useful!
+          //
+          // For things like line filters at stops like Caulfield, there's no
+          // reason to break the Citybound/Outbound separation, but certain
+          // filters e.g. platforms at most stations, there is, so filters will
+          // need to be able to specify whether use of that filter group should
+          // force this switch to be on (and disabled).
+          //
+          // Otherwise, it's just a useful way to finally enable an "All trains"
+          // departure feed at stations other than Flinders Street, which is
+          // currently impossible.
+        }
+        <Switch
+          label={`Show all ${pluralServicesTerm} in a single list`}
+          checked={preferSingleList}
+          onChange={setPreferSingleList}
+        />
+
         <Button
           class="self-end"
           theme="accent"

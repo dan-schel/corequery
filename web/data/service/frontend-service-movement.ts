@@ -7,6 +7,9 @@ type ServiceMovementFromApi = ServiceFromApi["movements"][number];
 export type FrontendServiceTimeType =
   "scheduled-time" | "provided-live-time" | "interpolated-live-time";
 
+type FrontendServiceMovementType =
+  "originating" | "regular" | "terminating" | "passing";
+
 type FrontendServiceTime = {
   readonly timeType: FrontendServiceTimeType;
   readonly time: Temporal.Instant;
@@ -14,23 +17,32 @@ type FrontendServiceTime = {
 };
 
 type FrontendServiceMovementFields = {
+  readonly type: FrontendServiceMovementType;
   readonly stopId: number;
   readonly positionId: number | null;
   readonly arrival: FrontendServiceTime | null;
   readonly departure: FrontendServiceTime | null;
+  readonly picksUp: boolean;
+  readonly dropsOff: boolean;
 };
 
 export class FrontendServiceMovement {
+  readonly type: FrontendServiceMovementType;
   readonly stopId: number;
   readonly positionId: number | null;
   readonly arrival: FrontendServiceTime | null;
   readonly departure: FrontendServiceTime | null;
+  readonly picksUp: boolean;
+  readonly dropsOff: boolean;
 
   constructor(fields: FrontendServiceMovementFields) {
+    this.type = fields.type;
     this.stopId = fields.stopId;
     this.positionId = fields.positionId;
     this.arrival = fields.arrival;
     this.departure = fields.departure;
+    this.picksUp = fields.picksUp;
+    this.dropsOff = fields.dropsOff;
   }
 
   get isPassing() {
@@ -73,10 +85,13 @@ export class FrontendServiceMovement {
 
   static wrap(movement: ServiceMovementFromApi) {
     return new FrontendServiceMovement({
+      type: movement.type,
       stopId: movement.stopId,
       positionId: movement.positionId,
       arrival: FrontendServiceMovement._wrapTime(movement.arrival),
       departure: FrontendServiceMovement._wrapTime(movement.departure),
+      picksUp: movement.picksUp,
+      dropsOff: movement.dropsOff,
     });
   }
 

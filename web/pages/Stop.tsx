@@ -11,7 +11,8 @@ import { useNow } from "@/web/hooks/use-now";
 import type { FodaStop } from "@/web/data/foundational-data/foda-stop";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
-import { defaultFilters } from "@/web/components/departure/controls/filters/dummy-filters";
+import { CorequeryFilters } from "@/shared/data/corequery-filters";
+import { useTerminology } from "@/web/hooks/use-terminology";
 
 export default function Stop() {
   const {
@@ -39,23 +40,41 @@ type StopPageContentProps = {
 function StopPageContent(props: StopPageContentProps) {
   const { foda } = useFoundationalData();
   const { currentMinute } = useNow();
+  const { pluralServicesTerm } = useTerminology();
 
   // TODO: Are we gonna write these to the URL?
   const [selectedTime, setSelectedTime] =
     useState<Temporal.PlainDateTime | null>(null);
-  const [selectedFilters, setSelectedFilters] =
-    useState<readonly string[]>(defaultFilters);
+  const [selectedFilters, setSelectedFilters] = useState<readonly string[]>(
+    props.stop.departureFilters.defaultFilters,
+  );
 
   const instant =
     selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??
     currentMinute;
 
-  const feeds = props.stop.defaultDepartureFeeds.map((x) => ({
-    title: x.name,
-    stopId: props.stop.id,
-    desiredCount: x.desiredCount,
-    filterExpression: `${x.filterExpression} !arr !sdo`.trim(),
-  }));
+  const feeds = useMemo(() => {
+    const filters = props.stop.departureFilters;
+    const expression = filters.createFilterExpression(selectedFilters, foda);
+
+    if (filters.includesNonDefaultFilters(selectedFilters)) {
+      return [
+        {
+          title: `Filtered ${pluralServicesTerm}`,
+          stopId: props.stop.id,
+          desiredCount: 10,
+          filterExpression: expression,
+        },
+      ];
+    } else {
+      return props.stop.defaultDepartureFeeds.map((x) => ({
+        title: x.name,
+        stopId: props.stop.id,
+        desiredCount: x.desiredCount,
+        filterExpression: CorequeryFilters.and(x.filterExpression, expression),
+      }));
+    }
+  }, [foda, pluralServicesTerm, props.stop, selectedFilters]);
 
   return (
     <Page
@@ -73,8 +92,11 @@ function StopPageContent(props: StopPageContentProps) {
       <Column>
         <DepartureControls
           class="z-1"
+
           selectedTime={selectedTime}
           onSelectedTimeChange={setSelectedTime}
+
+          filters={props.stop.departureFilters}
           selectedFilters={selectedFilters}
           setSelectedFilters={setSelectedFilters}
         />
