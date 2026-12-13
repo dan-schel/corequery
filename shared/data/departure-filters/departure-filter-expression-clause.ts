@@ -1,0 +1,79 @@
+import { itsOk } from "@dan-schel/js-utils";
+
+export class DepartureFilterExpressionClause {
+  private constructor(
+    readonly key: string,
+    readonly values: string[],
+  ) {}
+
+  hasValue(value: string): boolean {
+    return this.values.includes(value);
+  }
+
+  add(value: string): DepartureFilterExpressionClause {
+    if (this.values.length === 0) throw new Error(`Clause is valueless.`);
+
+    DepartureFilterExpressionClause._throwUnlessValidValue(value);
+
+    if (this.values.includes(value)) throw new Error(`Double value: ${value}`);
+
+    return new DepartureFilterExpressionClause(this.key, [
+      ...this.values,
+      value,
+    ]);
+  }
+
+  remove(value: string): DepartureFilterExpressionClause {
+    if (!this.values.includes(value)) throw new Error(`No value: ${value}`);
+
+    if (this.values.length === 1) throw new Error(`Clause becomes valueless.`);
+
+    return new DepartureFilterExpressionClause(
+      this.key,
+      this.values.filter((v) => v !== value),
+    );
+  }
+
+  static create(key: string, values: string[]) {
+    if (!/^[a-z-]+$/.test(key)) {
+      throw new Error(`Invalid departure filter key: ${key}`);
+    }
+
+    for (const value of values) {
+      DepartureFilterExpressionClause._throwUnlessValidValue(value);
+    }
+
+    return new DepartureFilterExpressionClause(key, values);
+  }
+
+  static parse(input: string): DepartureFilterExpressionClause | null {
+    if (!/^[a-z-]+(:[a-z0-9-]+(,[a-z0-9-]+)*)?$/.test(input)) {
+      return null;
+    }
+
+    if (!input.includes(":")) {
+      return new DepartureFilterExpressionClause(input, []);
+    }
+
+    const pieces = input.split(":");
+    const key = itsOk(pieces[0]);
+    const values = itsOk(pieces[1]).split(",");
+
+    return new DepartureFilterExpressionClause(key, values);
+  }
+
+  asString(): string {
+    if (this.values.length === 0) {
+      return this.key;
+    } else {
+      const sortedValues = [...this.values].sort();
+      return `${this.key}:${sortedValues.join(",")}`;
+    }
+  }
+
+  private static _throwUnlessValidValue(value: string) {
+    if (!/^[a-z0-9-]+$/.test(value)) {
+      throw new Error(`Invalid departure filter value: ${value}`);
+    }
+  }
+}
