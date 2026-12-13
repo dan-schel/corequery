@@ -8,23 +8,23 @@ import { customFilterDefaultSortOrder } from "@/shared/data/departure-filters/de
 import { areUnique } from "@dan-schel/js-utils";
 
 type DepartureFiltersGroupFields<CustomContextType> = {
-  readonly name: string;
   readonly key: string;
+  readonly name: string;
   readonly sortOrder: number;
   readonly items: DepartureFiltersGroupItemFields[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
 };
 
 export class DepartureFiltersGroup<CustomContextType> {
-  readonly name: string;
   readonly key: string;
+  readonly name: string;
   readonly sortOrder: number;
   readonly items: DepartureFiltersGroupItem[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
 
   constructor(fields: DepartureFiltersGroupFields<CustomContextType>) {
-    this.name = fields.name;
     this.key = fields.key;
+    this.name = fields.name;
     this.sortOrder = fields.sortOrder;
     this.items = fields.items;
     this.functionBuilder = fields.functionBuilder;
@@ -48,8 +48,8 @@ export class DepartureFiltersGroup<CustomContextType> {
     }
 
     return new DepartureFiltersGroup({
-      name: config.name,
       key: config.key,
+      name: config.name,
       sortOrder: config.sortOrder ?? customFilterDefaultSortOrder,
       items: config.items.map((x) => DepartureFiltersGroupItem.build(x)),
       functionBuilder: config.functionBuilder,

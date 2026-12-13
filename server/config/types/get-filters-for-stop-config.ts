@@ -13,8 +13,8 @@ export type StopDepartureFiltersConfig<CustomContextType> = {
 };
 
 export type CustomStopDepartureFilterGroupConfig<CustomContextType> = {
-  readonly name: string;
   readonly key: string;
+  readonly name: string;
   readonly sortOrder?: number;
   readonly items: readonly CustomStopDepartureFilterConfig[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
