@@ -3,7 +3,7 @@ import { itsOk } from "@dan-schel/js-utils";
 export class DepartureFilterExpressionClause {
   private constructor(
     readonly key: string,
-    readonly values: string[],
+    readonly values: readonly string[],
   ) {}
 
   hasValue(value: string): boolean {
@@ -34,7 +34,7 @@ export class DepartureFilterExpressionClause {
     );
   }
 
-  static create(key: string, values: string[]) {
+  static create(key: string, values: readonly string[]) {
     if (!/^[a-z-]+$/.test(key)) {
       throw new Error(`Invalid departure filter key: ${key}`);
     }
@@ -43,7 +43,7 @@ export class DepartureFilterExpressionClause {
       DepartureFilterExpressionClause._throwUnlessValidValue(value);
     }
 
-    return new DepartureFilterExpressionClause(key, values);
+    return new DepartureFilterExpressionClause(key, [...values]);
   }
 
   static parse(input: string): DepartureFilterExpressionClause | null {

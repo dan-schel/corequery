@@ -2,7 +2,9 @@ import { DepartureFilterExpressionClause } from "@/shared/data/departure-filters
 import { nonNull } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpression {
-  private constructor(readonly clauses: DepartureFilterExpressionClause[]) {}
+  private constructor(
+    readonly clauses: readonly DepartureFilterExpressionClause[],
+  ) {}
 
   toggle(key: string, value: string | null): DepartureFilterExpression {
     return this.has(key, value)
@@ -72,6 +74,9 @@ export class DepartureFilterExpression {
     );
     const successfullyParsedClauses = parsedClauses.filter(nonNull);
     if (successfullyParsedClauses.length !== parsedClauses.length) return null;
+
+    const uniqueKeys = new Set(successfullyParsedClauses.map((c) => c.key));
+    if (uniqueKeys.size !== successfullyParsedClauses.length) return null;
 
     return new DepartureFilterExpression(successfullyParsedClauses);
   }
