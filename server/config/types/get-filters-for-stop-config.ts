@@ -13,6 +13,7 @@ export type StopDepartureFiltersConfig = {
 
 export type CustomStopDepartureFilterGroupConfig = {
   readonly label: string;
+  readonly sortOrder?: number;
   readonly items: readonly CustomStopDepartureFilterConfig[];
 };
 

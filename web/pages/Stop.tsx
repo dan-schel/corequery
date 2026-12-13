@@ -40,6 +40,11 @@ function StopPageContent(props: StopPageContentProps) {
   const { foda } = useFoundationalData();
   const { currentMinute } = useNow();
 
+  const availableFilterGroups = useMemo(
+    () => props.stop.departureFilters.createGroups(foda, props.stop.id),
+    [foda, props.stop.departureFilters, props.stop.id],
+  );
+
   // TODO: Are we gonna write these to the URL?
   const [selectedTime, setSelectedTime] =
     useState<Temporal.PlainDateTime | null>(null);
@@ -73,8 +78,11 @@ function StopPageContent(props: StopPageContentProps) {
       <Column>
         <DepartureControls
           class="z-1"
+
           selectedTime={selectedTime}
           onSelectedTimeChange={setSelectedTime}
+
+          availableFilterGroups={availableFilterGroups}
           selectedFilters={selectedFilters}
           setSelectedFilters={setSelectedFilters}
         />

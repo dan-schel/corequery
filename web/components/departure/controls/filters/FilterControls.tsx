@@ -5,7 +5,6 @@ import { Divider } from "@/web/components/core/Divider";
 import {
   noArrivalsFilterExpression,
   noSetDownOnlyFilterExpression,
-  type FilterGroup,
 } from "@/web/components/departure/controls/filters/dummy-filters";
 import { Row } from "@/web/components/core/Row";
 import { Switch } from "@/web/components/Switch";
@@ -14,10 +13,11 @@ import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
 import { useTerminology } from "@/web/hooks/use-terminology";
 import { FilterButton } from "@/web/components/departure/controls/filters/FilterButton";
 import { itsOk } from "@dan-schel/js-utils";
+import type { FodaStopDepartureFilterGroup } from "@/web/data/foundational-data/foda-stop-departure-filters";
 
 type FilterControlsProps = {
   class?: string;
-  availableFilterGroups: readonly FilterGroup[];
+  availableFilterGroups: readonly FodaStopDepartureFilterGroup[];
   selectedFilters: readonly string[];
   setSelectedFilters: (filters: readonly string[]) => void;
   onClose: () => void;
@@ -37,7 +37,7 @@ export function FilterControls(props: FilterControlsProps) {
     const selectedFilters = props.selectedFilters;
 
     const matchingGroups = props.availableFilterGroups.filter((g) =>
-      g.items.some((item) => item.filterExpression === filterExpression),
+      g.includesFilterExpression(filterExpression),
     );
 
     if (matchingGroups.length === 1) {

@@ -3,23 +3,21 @@ import { MingcuteFilterLine } from "@/web/components/icons/MingcuteFilterLine";
 import { DepartureControlsPopover } from "@/web/components/departure/controls/DepartureControlsPopover";
 import {
   defaultFilters,
-  dummyFilterGroups,
   noArrivalsFilterExpression,
   noSetDownOnlyFilterExpression,
-  type FilterGroup,
 } from "@/web/components/departure/controls/filters/dummy-filters";
 import { FilterControls } from "@/web/components/departure/controls/filters/FilterControls";
 import { useTerminology } from "@/web/hooks/use-terminology";
+import type { FodaStopDepartureFilterGroup } from "@/web/data/foundational-data/foda-stop-departure-filters";
 
 export type DepartureFilterControlsProps = {
   class?: string;
+  availableFilterGroups: FodaStopDepartureFilterGroup[];
   selectedFilters: readonly string[];
   setSelectedFilters: (filters: readonly string[]) => void;
 };
 
 export function DepartureFilterControls(props: DepartureFilterControlsProps) {
-  const filterGroups = dummyFilterGroups;
-
   const { pluralServicesTerm } = useTerminology();
 
   const [draftSelectedFilters, setDraftSelectedFilters] = useState<
@@ -29,14 +27,14 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
   const { label, active } = useMemo(() => {
     const label = formatFilterString(
       props.selectedFilters,
-      filterGroups,
+      props.availableFilterGroups,
       pluralServicesTerm,
     );
 
-    const active = areFiltersUnusual(props.selectedFilters);
+    const active = areFiltersInUse(props.selectedFilters);
 
     return { label, active };
-  }, [filterGroups, pluralServicesTerm, props.selectedFilters]);
+  }, [props.availableFilterGroups, pluralServicesTerm, props.selectedFilters]);
 
   function handleClose() {
     props.setSelectedFilters(draftSelectedFilters);
@@ -53,7 +51,7 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
     >
       {(close) => (
         <FilterControls
-          availableFilterGroups={filterGroups}
+          availableFilterGroups={props.availableFilterGroups}
           selectedFilters={draftSelectedFilters}
           setSelectedFilters={setDraftSelectedFilters}
           onClose={close}
@@ -63,7 +61,7 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
   );
 }
 
-function areFiltersUnusual(selectedFilters: readonly string[]) {
+function areFiltersInUse(selectedFilters: readonly string[]) {
   // Note that we're not checking `selectedFilters != defaultFilters`, as just
   // toggling on "Show arrivals" or "Show set down only trains" is not strong
   // enough to be considered "unusual". You have to actually pick one of the
@@ -73,7 +71,7 @@ function areFiltersUnusual(selectedFilters: readonly string[]) {
 
 function formatFilterString(
   selectedFilters: readonly string[],
-  availableFilterGroups: readonly FilterGroup[],
+  availableFilterGroups: readonly FodaStopDepartureFilterGroup[],
   pluralServicesTerm: string,
 ) {
   const unusualFilters = selectedFilters.filter(

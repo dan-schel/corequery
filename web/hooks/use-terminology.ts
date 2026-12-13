@@ -1,17 +1,21 @@
 import { useMemo } from "preact/hooks";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 
+// TODO: These need to be moved out of this hook and onto the FODA itself,
+// because raw TS code sometimes need them (see the exported ones), not just
+// components calling hooks.
+
 const stopFormattingSchemes = {
   stop: (x: string) => x,
   station: (x: string) => `${x} Station`,
 };
 
-const lineFormattingSchemes = {
+export const lineFormattingSchemes = {
   line: (x: string) => `${x} Line`,
   route: (x: string) => `Route ${x}`,
 };
 
-const positionFormattingSchemes = {
+export const positionFormattingSchemes = {
   "platform": (x: string) => `Platform ${x}`,
   "track": (x: string) => `Track ${x}`,
   "bay": (x: string) => `Bay ${x}`,
