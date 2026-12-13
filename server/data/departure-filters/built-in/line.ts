@@ -4,7 +4,7 @@ import {
 } from "@/server/data/departure-filters/helpers.js";
 import { type DepartureFilterFunction } from "@/server/data/departure-filters/types.js";
 import type { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause.js";
-import { nonNull, parseIntNull } from "@dan-schel/js-utils";
+import { parseIntThrow } from "@dan-schel/js-utils";
 
 export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
   app,
@@ -13,26 +13,23 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
 ) => {
   if (clause.isValueless()) return unrecognisedFilter;
 
-  // TODO: Check the list of lineIds are valid for this stop's departure
-  // filters. (You can use `clause.key` to retrieve the filter items.)
-  //
-  // const group = app.stops.require(stopId).departureFilters.requireGroup(key);
-  // const lineIds = clause.values.filter((x) => group.hasValue(x)).map(parseIntThrow);
-  //
-  // By filtering the clause values against the group, you can then safely
-  // assume from that point onwards that the clause values are numbers and use
-  // `parseIntThrow`, etc.
+  const stop = app.stops.require(stopId);
 
-  const lineIds = clause.values.map(parseIntNull).filter(nonNull);
+  // Usually `stop.departureFilters.lines` is essentially what we're trying to
+  // filter against, but given that this filter function builder is available
+  // for custom filters to use, we can't assume its only ever used in the
+  // context of the automatic lines filter.
+  const group = stop.departureFilters.requireGroup(clause.key);
+  const validValues = clause.values.filter((x) => group.hasValue(x));
+
+  const lineIds = validValues.map(parseIntThrow);
   if (lineIds.length === 0) return unrecognisedFilter;
 
   const func: DepartureFilterFunction = (departure) => {
     return lineIds.some((x) => departure.lineIds.includes(x));
   };
 
-  const amendedClause = clause.withValuesOrThrow(
-    lineIds.map((x) => x.toFixed()),
-  );
+  const amendedClause = clause.withValuesOrThrow(validValues);
 
   return { func: func, amendedClause: amendedClause };
 };

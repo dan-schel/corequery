@@ -22,7 +22,7 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
     //
     // Even though every arrival is technically "drop off only" (the ones that
     // continue are dropped anyway!), it'd be if you toggled "Show arrivals" but
-    // nothing happens unless you ALSO toggle "Show drop off only trains".
+    // nothing happens unless you ALSO toggle "Show drop off only services".
     return departure.movement.picksUp || departure.movement.type !== "regular";
   };
 

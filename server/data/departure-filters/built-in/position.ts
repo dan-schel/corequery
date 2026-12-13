@@ -4,7 +4,7 @@ import {
 } from "@/server/data/departure-filters/helpers.js";
 import { type DepartureFilterFunction } from "@/server/data/departure-filters/types.js";
 import type { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause.js";
-import { nonNull, parseIntNull } from "@dan-schel/js-utils";
+import { parseIntThrow } from "@dan-schel/js-utils";
 
 export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
   app,
@@ -13,19 +13,23 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
 ) => {
   if (clause.isValueless()) return unrecognisedFilter;
 
-  // TODO: Use a similar trick as outlined in the line filter TODO to validate
-  // the clause values properly.
+  const stop = app.stops.require(stopId);
 
-  const positionIds = clause.values.map(parseIntNull).filter(nonNull);
+  // Usually `stop.departureFilters.positions` is essentially what we're trying
+  // to filter against, but given that this filter function builder is available
+  // for custom filters to use, we can't assume its only ever used in the
+  // context of the automatic positions filter.
+  const group = stop.departureFilters.requireGroup(clause.key);
+  const validValues = clause.values.filter((x) => group.hasValue(x));
+
+  const positionIds = validValues.map(parseIntThrow);
   if (positionIds.length === 0) return unrecognisedFilter;
 
   const func: DepartureFilterFunction = (departure) => {
     return positionIds.some((x) => departure.movement.currentPositionId === x);
   };
 
-  const amendedClause = clause.withValuesOrThrow(
-    positionIds.map((x) => x.toFixed()),
-  );
+  const amendedClause = clause.withValuesOrThrow(validValues);
 
   return { func: func, amendedClause: amendedClause };
 };
