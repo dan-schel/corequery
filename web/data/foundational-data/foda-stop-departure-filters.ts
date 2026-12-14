@@ -46,14 +46,11 @@ export class FodaStopDepartureFilters {
     if (this.includesNonDefaultClauses(filter)) {
       const pluralServicesTerm = pluralServicesTerms[foda.terminology.service];
 
-      const arr = !filter.hasClause(FodaStopDepartureFilters.notArrival);
-      const dpOff = !filter.hasClause(FodaStopDepartureFilters.notDropOffOnly);
-
-      if (arr && dpOff) {
+      if (filter.showArrivals && filter.showDropOffOnly) {
         return `All ${pluralServicesTerm} (including arrivals and drop off only)`;
-      } else if (arr) {
+      } else if (filter.showArrivals) {
         return `All ${pluralServicesTerm} (including arrivals)`;
-      } else if (dpOff) {
+      } else if (filter.showDropOffOnly) {
         return `All ${pluralServicesTerm} (including drop off only)`;
       } else {
         return `All ${pluralServicesTerm}`;

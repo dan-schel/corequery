@@ -38,6 +38,9 @@ export async function handle<CustomContextType>(
     const noFilter = DepartureFilterExpression.EMPTY.asString();
     const results: DeparturesV0ApiFeedResult[] = feeds.map((f) => ({
       departures: [],
+
+      // TODO: We're remembering to use `amendedFilterExpression` on the
+      // frontend, right?
       amendedFilterExpression: f.stopId == null ? noFilter : f.filterExpression,
     }));
 

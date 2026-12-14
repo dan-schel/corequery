@@ -4,33 +4,33 @@ import { DepartureControlsPopover } from "@/web/components/departure/controls/De
 import { FilterControls } from "@/web/components/departure/controls/filters/FilterControls";
 import type { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
+import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
 
 export type DepartureFilterControlsProps = {
   class?: string;
   filters: FodaStopDepartureFilters;
-  selectedFilters: readonly string[];
-  setSelectedFilters: (filters: readonly string[]) => void;
+  selectedFilter: DepartureFilterExpression;
+  setSelectedFilter: (filter: DepartureFilterExpression) => void;
 };
 
 export function DepartureFilterControls(props: DepartureFilterControlsProps) {
   const { foda } = useFoundationalData();
 
-  const [draftSelectedFilters, setDraftSelectedFilters] = useState<
-    readonly string[]
-  >(props.selectedFilters);
+  const [draftSelectedFilter, setDraftSelectedFilter] =
+    useState<DepartureFilterExpression>(props.selectedFilter);
 
   const label = useMemo(
-    () => props.filters.format(props.selectedFilters, foda),
-    [foda, props.filters, props.selectedFilters],
+    () => props.filters.format(props.selectedFilter, foda),
+    [foda, props.filters, props.selectedFilter],
   );
 
   const active = useMemo(
-    () => props.filters.includesNonDefaultFilters(props.selectedFilters),
-    [props.filters, props.selectedFilters],
+    () => props.filters.includesNonDefaultClauses(props.selectedFilter),
+    [props.filters, props.selectedFilter],
   );
 
   function handleClose() {
-    props.setSelectedFilters(draftSelectedFilters);
+    props.setSelectedFilter(draftSelectedFilter);
   }
 
   return (
@@ -45,8 +45,8 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
       {(close) => (
         <FilterControls
           filters={props.filters}
-          selectedFilters={draftSelectedFilters}
-          setSelectedFilters={setDraftSelectedFilters}
+          selectedFilter={draftSelectedFilter}
+          setSelectedFilter={setDraftSelectedFilter}
           onClose={close}
         />
       )}

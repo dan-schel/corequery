@@ -1,17 +1,57 @@
 import { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause.js";
+import {
+  notArrivalFilterKey,
+  notDropOffOnlyFilterKey,
+} from "@/shared/data/departure-filters/departure-filter-keys.js";
 import { areUnique, nonNull } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpression {
   static readonly EMPTY = DepartureFilterExpression.createOrThrow([]);
 
+  readonly showArrivals: boolean;
+  readonly showDropOffOnly: boolean;
+
   private constructor(
     readonly clauses: readonly DepartureFilterExpressionClause[],
-  ) {}
+  ) {
+    this.showArrivals = this.has(notArrivalFilterKey, null);
+    this.showDropOffOnly = this.has(notDropOffOnlyFilterKey, null);
+  }
 
+  toggleShowArrivals() {
+    return this.toggleOrThrow(notArrivalFilterKey, null);
+  }
+
+  toggleShowDropOffOnly() {
+    return this.toggleOrThrow(notDropOffOnlyFilterKey, null);
+  }
+
+  getClause(key: string): DepartureFilterExpressionClause | null {
+    return this.clauses.find((c) => c.key === key) ?? null;
+  }
+
+  // TODO: Be a bit more chill with the interface. Most of its used by the
+  // frontend.
   toggleOrThrow(key: string, value: string | null): DepartureFilterExpression {
     return this.has(key, value)
-      ? this.removeOrThrow(key, value)
-      : this.addOrThrow(key, value);
+      ? this._removeOrThrow(key, value)
+      : this._addOrThrow(key, value);
+  }
+
+  replaceValues(
+    key: string,
+    values: readonly string[],
+  ): DepartureFilterExpression {
+    const existing = this.clauses.find((c) => c.key === key);
+
+    if (existing == null) throw new Error(`No clause for key: ${key}`);
+
+    const newClause = DepartureFilterExpressionClause.createOrThrow(
+      key,
+      values,
+    );
+    const newClauses = this.clauses.map((c) => (c.key === key ? newClause : c));
+    return new DepartureFilterExpression(newClauses);
   }
 
   has(key: string, value: string | null): boolean {
@@ -29,7 +69,12 @@ export class DepartureFilterExpression {
     return this.clauses.some((c) => c.equals(clause));
   }
 
-  addOrThrow(key: string, value: string | null): DepartureFilterExpression {
+  union(clause: DepartureFilterExpression): DepartureFilterExpression {}
+
+  private _addOrThrow(
+    key: string,
+    value: string | null,
+  ): DepartureFilterExpression {
     const existing = this.clauses.find((c) => c.key === key);
 
     if (existing == null) {
@@ -49,7 +94,10 @@ export class DepartureFilterExpression {
     return new DepartureFilterExpression(newClauses);
   }
 
-  removeOrThrow(key: string, value: string | null): DepartureFilterExpression {
+  private _removeOrThrow(
+    key: string,
+    value: string | null,
+  ): DepartureFilterExpression {
     const existing = this.clauses.find((c) => c.key === key);
     if (existing == null) throw new Error(`No clause for key: ${key}`);
 

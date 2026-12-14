@@ -11,8 +11,8 @@ import { useNow } from "@/web/hooks/use-now";
 import type { FodaStop } from "@/web/data/foundational-data/foda-stop";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
-import { CorequeryFilters } from "@/shared/data/corequery-filters";
 import { useTerminology } from "@/web/hooks/use-terminology";
+import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
 
 export default function Stop() {
   const {
@@ -45,10 +45,8 @@ function StopPageContent(props: StopPageContentProps) {
   // TODO: Are we gonna write these to the URL?
   const [selectedTime, setSelectedTime] =
     useState<Temporal.PlainDateTime | null>(null);
-  const [selectedFilters, setSelectedFilters] =
-    useState<DepartureFilterExpression>(
-      props.stop.departureFilters.defaultFilters,
-    );
+  const [selectedFilter, setSelectedFilter] =
+    useState<DepartureFilterExpression>(props.stop.departureFilters.default);
 
   const instant =
     selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??
@@ -56,26 +54,27 @@ function StopPageContent(props: StopPageContentProps) {
 
   const feeds = useMemo(() => {
     const filters = props.stop.departureFilters;
-    const expression = filters.createFilterExpression(selectedFilters, foda);
 
-    if (filters.includesNonDefaultFilters(selectedFilters)) {
+    if (filters.includesNonDefaultClauses(selectedFilter)) {
       return [
         {
           title: `Filtered ${pluralServicesTerm}`,
           stopId: props.stop.id,
           desiredCount: 10,
-          filterExpression: expression,
+          filterExpression: selectedFilter.asString(),
         },
       ];
     } else {
-      return props.stop.defaultDepartureFeeds.map((x) => ({
-        title: x.name,
-        stopId: props.stop.id,
-        desiredCount: x.desiredCount,
-        filterExpression: CorequeryFilters.and(x.filterExpression, expression),
-      }));
+      return props.stop.defaultDepartureFeeds.map((x) => {
+        return {
+          title: x.name,
+          stopId: props.stop.id,
+          desiredCount: x.desiredCount,
+          filterExpression: selectedFilter.union(x.filter).asString(),
+        };
+      });
     }
-  }, [foda, pluralServicesTerm, props.stop, selectedFilters]);
+  }, [pluralServicesTerm, props.stop, selectedFilter]);
 
   return (
     <Page
@@ -98,8 +97,8 @@ function StopPageContent(props: StopPageContentProps) {
           onSelectedTimeChange={setSelectedTime}
 
           filters={props.stop.departureFilters}
-          selectedFilters={selectedFilters}
-          setSelectedFilters={setSelectedFilters}
+          selectedFilter={selectedFilter}
+          setSelectedFilter={setSelectedFilter}
         />
         <DepartureFeeds class="z-0" feeds={feeds} instant={instant} />
       </Column>

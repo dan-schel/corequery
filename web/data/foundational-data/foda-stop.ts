@@ -1,4 +1,5 @@
 import type { stopFodaSchema } from "@/shared/apis/foundational-data/v1/foundational-data";
+import { FodaStopDefaultDepartureFeed } from "@/web/data/foundational-data/foda-stop-default-departure-feed";
 import { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import { FodaStopPositionCollection } from "@/web/data/foundational-data/foda-stop-position-collection";
 import type z from "zod";
@@ -9,13 +10,9 @@ type FodaStopFields = {
   readonly urlPath: string;
   readonly canonicalLinesServingStop: readonly number[];
   readonly positions: FodaStopPositionCollection;
-  readonly defaultDepartureFeeds: readonly FodaDefaultDepartureFeed[];
+  readonly defaultDepartureFeeds: readonly FodaStopDefaultDepartureFeed[];
   readonly departureFilters: FodaStopDepartureFilters;
 };
-
-type FodaDefaultDepartureFeed = z.output<
-  typeof stopFodaSchema
->["defaultDepartureFeeds"][number];
 
 export class FodaStop {
   readonly id: number;
@@ -23,7 +20,7 @@ export class FodaStop {
   readonly urlPath: string;
   readonly canonicalLinesServingStop: readonly number[];
   readonly positions: FodaStopPositionCollection;
-  readonly defaultDepartureFeeds: readonly FodaDefaultDepartureFeed[];
+  readonly defaultDepartureFeeds: readonly FodaStopDefaultDepartureFeed[];
   readonly departureFilters: FodaStopDepartureFilters;
 
   constructor(fields: FodaStopFields) {
@@ -43,7 +40,9 @@ export class FodaStop {
       urlPath: raw.urlPath,
       canonicalLinesServingStop: raw.canonicalLinesServingStop,
       positions: new FodaStopPositionCollection(raw.positions),
-      defaultDepartureFeeds: raw.defaultDepartureFeeds,
+      defaultDepartureFeeds: raw.defaultDepartureFeeds.map((x) =>
+        FodaStopDefaultDepartureFeed.build(x),
+      ),
       departureFilters: new FodaStopDepartureFilters(
         raw.departureFilters,
         raw.id,

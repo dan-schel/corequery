@@ -8,16 +8,16 @@ import { Button } from "@/web/components/button/Button";
 import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
 import { useTerminology } from "@/web/hooks/use-terminology";
 import { FilterButton } from "@/web/components/departure/controls/filters/FilterButton";
-import { itsOk } from "@dan-schel/js-utils";
 import { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useMemo, useState } from "preact/hooks";
+import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
 
 type FilterControlsProps = {
   class?: string;
   filters: FodaStopDepartureFilters;
-  selectedFilters: readonly string[];
-  setSelectedFilters: (filters: readonly string[]) => void;
+  selectedFilter: DepartureFilterExpression;
+  setSelectedFilter: (filter: DepartureFilterExpression) => void;
   onClose: () => void;
 };
 
@@ -30,60 +30,40 @@ export function FilterControls(props: FilterControlsProps) {
     [props.filters, foda],
   );
 
-  const showArrivals = !props.selectedFilters.includes(
-    FodaStopDepartureFilters.notArrival,
-  );
-  const showDropOffOnly = !props.selectedFilters.includes(
-    FodaStopDepartureFilters.notDropOffOnly,
-  );
+  const showArrivals = props.selectedFilter.showArrivals;
+  const showDropOffOnly = props.selectedFilter.showDropOffOnly;
   const [preferSingleList, setPreferSingleList] = useState(false);
 
-  function toggleFilter(filterExpression: string) {
-    const selectedFilters = props.selectedFilters;
+  function toggleFilter(key: string, value: string) {
+    const selectedFilter = props.selectedFilter;
 
-    const matchingGroups = availableFilterGroups.filter((g) =>
-      g.includesFilterExpression(filterExpression),
-    );
+    const group = availableFilterGroups.find((g) => g.key === key);
+    if (group == null) return;
 
-    if (matchingGroups.length === 1) {
-      const group = itsOk(matchingGroups[0]);
-      const filtersInSameGroup = group.items.map((i) => i.filterExpression);
+    const completesGroup = group.items.every((i) => {
+      const isMe = i.value === value;
+      const isSelected = selectedFilter.has(key, i.value);
 
-      const completesGroup = filtersInSameGroup.every((f) => {
-        const isMe = f === filterExpression;
-        const isSelected = selectedFilters.includes(f);
+      return isMe ? !isSelected : isSelected;
+    });
 
-        return isMe ? !isSelected : isSelected;
-      });
-
+    if (completesGroup) {
       // If the user has now selected every filter in the group, toggle all the
       // others in the group off so only the lastly toggled one stays on.
-      if (completesGroup) {
-        const newSelectedFilters = [
-          ...selectedFilters.filter((x) => !filtersInSameGroup.includes(x)),
-          filterExpression,
-        ];
-        props.setSelectedFilters(newSelectedFilters);
-        return;
-      }
+      props.setSelectedFilter(selectedFilter.replaceValues(key, [value]));
+      return;
+    } else {
+      // Otherwise, just toggle the filter.
+      props.setSelectedFilter(selectedFilter.toggleOrThrow(key, value));
     }
-
-    // In literally any other case, just toggle the filter without trying to do
-    // anything special.
-    const alreadySelected = selectedFilters.includes(filterExpression);
-    const newSelectedFilters = alreadySelected
-      ? selectedFilters.filter((x) => x !== filterExpression)
-      : [...selectedFilters, filterExpression];
-
-    props.setSelectedFilters(newSelectedFilters);
   }
 
   function toggleArrivals() {
-    toggleFilter(FodaStopDepartureFilters.notArrival);
+    props.setSelectedFilter(props.selectedFilter.toggleShowArrivals());
   }
 
   function toggleDropOffOnly() {
-    toggleFilter(FodaStopDepartureFilters.notDropOffOnly);
+    props.setSelectedFilter(props.selectedFilter.toggleShowDropOffOnly());
   }
 
   return (
@@ -97,15 +77,15 @@ export function FilterControls(props: FilterControlsProps) {
 
       <Column class="max-h-80 overflow-y-auto gap-6">
         {availableFilterGroups.map((group) => (
-          <Column key={group.label} class="gap-3">
-            <TextBlock style="strong">{group.label}</TextBlock>
+          <Column key={group.key} class="gap-3">
+            <TextBlock style="strong">{group.name}</TextBlock>
             <Row wrap class="gap-1">
               {group.items.map((item) => (
                 <FilterButton
-                  key={item.filterExpression}
-                  active={props.selectedFilters.includes(item.filterExpression)}
-                  text={item.labelWithinGroup}
-                  onClick={() => toggleFilter(item.filterExpression)}
+                  key={item.value}
+                  active={props.selectedFilter.has(group.key, item.value)}
+                  text={item.nameWithinGroup}
+                  onClick={() => toggleFilter(group.key, item.value)}
                 />
               ))}
             </Row>
