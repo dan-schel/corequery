@@ -87,22 +87,28 @@ export class StopDepartureFilters<CustomContextType> {
     canonicalLinesServingStop: readonly number[],
     stopPositions: readonly StopPosition[],
   ) {
-    if (!areUnique(config.customGroups.map((x) => x.key))) {
-      throw new Error("Has duplicate custom group keys.");
-    }
+    const lines = StopDepartureFilters._buildLines(
+      config.lines,
+      canonicalLinesServingStop,
+    );
+    const positions = StopDepartureFilters._buildPositions(
+      config.positions,
+      stopPositions,
+    );
+    const customGroups = config.customGroups.map((x) =>
+      DepartureFiltersGroup.build(x),
+    );
+
+    const keys = config.customGroups.map((x) => x.key);
+    if (lines.length > 0) keys.push(automaticLineFilterKey);
+    if (positions.length > 0) keys.push(automaticPositionFilterKey);
+
+    if (!areUnique(keys)) throw new Error("Multiple filter group keys clash.");
 
     return new StopDepartureFilters<CustomContextType>({
-      lines: StopDepartureFilters._buildLines(
-        config.lines,
-        canonicalLinesServingStop,
-      ),
-      positions: StopDepartureFilters._buildPositions(
-        config.positions,
-        stopPositions,
-      ),
-      customGroups: config.customGroups.map((x) =>
-        DepartureFiltersGroup.build(x),
-      ),
+      lines,
+      positions,
+      customGroups,
     });
   }
 
