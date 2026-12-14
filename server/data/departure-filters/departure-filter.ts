@@ -1,6 +1,8 @@
 import type { Corequery } from "@/server/corequery.js";
+import { unrecognisedFilter } from "@/server/data/departure-filters/helpers.js";
 import type { DepartureFilterFunction } from "@/server/data/departure-filters/types.js";
-import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression.js";
+import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression.js";
+import { nonNull } from "@dan-schel/js-utils";
 
 type CompilationResult = {
   readonly func: DepartureFilterFunction;
@@ -16,7 +18,18 @@ export class DepartureFilter {
   ): CompilationResult {
     const filters = app.stops.require(stopId).departureFilters;
 
-    // TODO: Take the whole expression, and fetch the functions for each clause,
-    // form the amended clauses into an amended expression, etc.
+    const builders = this.expression.clauses.map((c) => {
+      const filterFunctionBuilder = filters.getFilterFunctionBuilder(c.key);
+      return filterFunctionBuilder?.(app, stopId, c) ?? unrecognisedFilter;
+    });
+
+    const func: DepartureFilterFunction = (d) =>
+      builders.every((b) => b.func(d));
+
+    const amendedExpression = DepartureFilterExpression.createOrThrow(
+      builders.map((b) => b.amendedClause).filter(nonNull),
+    );
+
+    return { func, amendedExpression };
   }
 }
