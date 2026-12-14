@@ -45,9 +45,10 @@ function StopPageContent(props: StopPageContentProps) {
   // TODO: Are we gonna write these to the URL?
   const [selectedTime, setSelectedTime] =
     useState<Temporal.PlainDateTime | null>(null);
-  const [selectedFilters, setSelectedFilters] = useState<readonly string[]>(
-    props.stop.departureFilters.defaultFilters,
-  );
+  const [selectedFilters, setSelectedFilters] =
+    useState<DepartureFilterExpression>(
+      props.stop.departureFilters.defaultFilters,
+    );
 
   const instant =
     selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??

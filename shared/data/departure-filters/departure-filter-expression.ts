@@ -25,6 +25,10 @@ export class DepartureFilterExpression {
     }
   }
 
+  hasClause(clause: DepartureFilterExpressionClause): boolean {
+    return this.clauses.some((c) => c.equals(clause));
+  }
+
   addOrThrow(key: string, value: string | null): DepartureFilterExpression {
     const existing = this.clauses.find((c) => c.key === key);
 

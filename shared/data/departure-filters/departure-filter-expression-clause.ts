@@ -1,4 +1,4 @@
-import { areUnique, itsOk } from "@dan-schel/js-utils";
+import { areUnique, arraysMatch, itsOk } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpressionClause {
   private constructor(
@@ -99,5 +99,13 @@ export class DepartureFilterExpressionClause {
     if (!areUnique(values)) throw new Error(`Some values are duplicated.`);
 
     return new DepartureFilterExpressionClause(this.key, [...values]);
+  }
+
+  isSameKey(other: DepartureFilterExpressionClause): boolean {
+    return this.key === other.key;
+  }
+
+  equals(other: DepartureFilterExpressionClause): boolean {
+    return this.key === other.key && arraysMatch(this.values, other.values);
   }
 }
