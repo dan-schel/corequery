@@ -178,7 +178,7 @@ This is discussed in [FODA-synced queries (ADR)](./foda-synced-queries-adr.md). 
 
 Good question. At the time of writing, they don't, and this is handled on a case-by-case basis.
 
-For example, if the departures API receives a request for departures from a stop ID it doesn't recognise, it will return an empty array. If it receives a filter token it doesn't understand (i.e. `line-10` when line 10 doesn't exist), it'll ignore that filter and return it in `invalidFilterTokens` (only so the frontend can inform the user that a filter was removed, the FODA will be synced on the response).
+For example, if the departures API receives a request for departures from a stop ID it doesn't recognise, it will return an empty array. If it receives a filter expression it doesn't fully understand (i.e. `line:10` when line 10 doesn't exist), it'll ignore that part of the filter, and return an `amendedFilterExpression` (only so the frontend can inform the user that a filter was removed, the FODA will be synced on the response).
 
 #### What happens when I link someone to `/stops/XYZ`, but their FODA is outdated and doesn't know about that stop? <!-- omit in toc -->
 

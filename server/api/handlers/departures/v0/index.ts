@@ -9,6 +9,8 @@ import { ArgsError } from "@/server/api/args-error.js";
 import { itsOk, nonNull, unique } from "@dan-schel/js-utils";
 import type { LightweightDeparture } from "@/server/data/index.js";
 import { toApiResult } from "@/server/api/handlers/departures/v0/to-api-result.js";
+import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression.js";
+import { DepartureFilter } from "@/server/data/departure-filters/departure-filter.js";
 import type { Corequery } from "@/server/corequery.js";
 
 type DeparturesV0ApiResult = ServerFodaSyncedResultOf<typeof DEPARTURES_V0>;
@@ -26,102 +28,110 @@ export async function handle<CustomContextType>(
 ): Promise<ServerResultOf<typeof DEPARTURES_V0>> {
   return applyFodaSyncedResult(ctx, async () => {
     // Parse everything and throw if its invalid.
-    ensureFeedsReasonable(args.feeds);
-    const compiledFilters = ensureValidFeedFilters(ctx.app, args.feeds);
+    const feeds = parseFeeds(args.feeds, ctx.app);
     const instant = parseInstant(args.instant);
+    const dirtn = args.direction;
 
-    const results: DeparturesV0ApiDeparture[][] = args.feeds.map(() => []);
-    const stopIds = new Set(args.feeds.map((feed) => feed.stopId));
-    const feedFilters = compiledFilters.map((x) => x.filterFunction);
+    // Prepare the mutable results array which will be returned at the end. For
+    // any feeds where the `stopId` was invalid, what we create now is exactly
+    // what will be returned (we don't touch it again).
+    const noFilter = DepartureFilterExpression.EMPTY.asString();
+    const results: DeparturesV0ApiFeedResult[] = feeds.map((f) => ({
+      departures: [],
+      amendedFilterExpression: f.stopId == null ? noFilter : f.filterExpression,
+    }));
 
-    for (const stopId of stopIds) {
-      // TODO: What if the stopId is invalid because the frontend is on an old
-      // FODA version? We should probably return an empty array. Otherwise we
-      // could throw an error. Either way we should probably catch it before the
-      // departure iterator has to deal with it, and make sure the bit
-      // mentioning this in the architecture-overview.md FAQs is updated.
-      const iterator = ctx.app.services.getDeparturesIterator(
-        stopId,
-        instant,
-        args.direction,
-      );
+    const uniqueGivenStops = unique(feeds.map((f) => f.stopId)).filter(nonNull);
 
-      while (!allFeedsSatisfied(results, args.feeds, stopId)) {
+    for (const stopId of uniqueGivenStops) {
+      // Find the feeds for this stop, and compile their filters. We're gonna
+      // use the same departure iterator for all feeds for the same stop, so
+      // save iterating though the same departures multiple times.
+      const relevantFeeds = feeds
+        .filter((f) => f.stopId === stopId)
+        .map((f) => {
+          const compilationResult = f.filter.compile(ctx.app, stopId);
+          const amendedFilter = compilationResult.amendedExpression.asString();
+
+          return {
+            ...f,
+            amendedFilterExpression: amendedFilter,
+            filterFunc: compilationResult.func,
+          };
+        });
+
+      // But first, set `amendedFilterExpression` for each relevant feed.
+      for (const feed of relevantFeeds) {
+        const resultsEntry = itsOk(results[feed.index]);
+        resultsEntry.amendedFilterExpression = feed.amendedFilterExpression;
+      }
+
+      // Then create the iterator.
+      const services = ctx.app.services;
+      const iterator = services.getDeparturesIterator(stopId, instant, dirtn);
+
+      while (!allFeedsSatisfied(relevantFeeds, results)) {
+        // We keep looping until all relevant feeds are satisfied, or the
+        // iterator runs out of departures (i.e. `peek()` returns `null`).
         const candidate = await iterator.peek();
         if (candidate == null) break;
 
-        const matchingResults: DeparturesV0ApiDeparture[][] = [];
-        for (let i = 0; i < args.feeds.length; i++) {
-          const feed = itsOk(args.feeds[i]);
-          const passesFilter = itsOk(feedFilters[i]);
-          const resultsSubarray = itsOk(results[i]);
+        const matchingResultsEntrys: DeparturesV0ApiFeedResult[] = [];
 
-          if (feed.stopId !== stopId) continue;
-          if (resultsSubarray.length >= feed.desiredCount) continue;
-          if (!passesFilter(candidate)) continue;
+        for (const feed of relevantFeeds) {
+          const resultsEntry = itsOk(results[feed.index]);
+
+          if (resultsEntry.departures.length >= feed.desiredCount) continue;
+          if (!feed.filterFunc(candidate)) continue;
           if (isSkipped(candidate, feed.skips)) continue;
 
-          matchingResults.push(resultsSubarray);
+          matchingResultsEntrys.push(resultsEntry);
         }
 
-        if (matchingResults.length === 0) {
+        if (matchingResultsEntrys.length === 0) {
           await iterator.skip();
           continue;
         }
 
-        const departure = await iterator.take();
-        for (const resultsSubarray of matchingResults) {
-          // TODO: corequery-gtfs is synchronous here, but future service
-          // sources might not be. For that reason, while it doesn't matter
-          // right now, doing this in series is not ideal.
-          resultsSubarray.push(await toApiResult(ctx.app, departure));
+        const departure = await toApiResult(ctx.app, await iterator.take());
+        for (const resultsEntry of matchingResultsEntrys) {
+          resultsEntry.departures.push(departure);
         }
       }
     }
 
-    return {
-      feeds: results.map((x) => ({ departures: x })),
-
-      // TODO: I won't forget to use these on the frontend, right?
-      invalidFilterTokens: collectInvalidFilterTokens(compiledFilters),
-    };
+    return { feeds: results };
   });
 }
 
-function ensureFeedsReasonable(feeds: DeparturesV0ApiFeedArgs[]) {
+function parseFeeds<CustomContextType>(
+  feeds: DeparturesV0ApiFeedArgs[],
+  app: Corequery<CustomContextType>,
+) {
   if (feeds.length < 1) throw new ArgsError("No feeds provided.");
   if (feeds.length > 4) throw new ArgsError("Too many feeds.");
 
-  for (const feed of feeds) {
+  return feeds.map((feed, i) => {
     if (feed.desiredCount < 1) throw new ArgsError("Desired count too low.");
     if (feed.desiredCount > 50) throw new ArgsError("Desired count too high.");
-  }
-}
 
-function ensureValidFeedFilters<CustomContextType>(
-  app: Corequery<CustomContextType>,
-  feeds: DeparturesV0ApiFeedArgs[],
-) {
-  const successfullyCompiled = feeds
-    .map((f) => app.departureFilters.compile(f.filterExpression))
-    .filter(nonNull);
+    const filterExp = DepartureFilterExpression.parse(feed.filterExpression);
+    if (filterExp == null) throw new ArgsError("Invalid syntax in filter.");
 
-  const someInvalid = successfullyCompiled.length < feeds.length;
-  if (someInvalid) throw new ArgsError("Some feed filters were invalid.");
+    return {
+      ...feed,
+      index: i,
+      filter: new DepartureFilter(filterExp),
 
-  return successfullyCompiled;
-}
-
-function collectInvalidFilterTokens<CustomContextType>(
-  compilationResults: ReturnType<
-    typeof ensureValidFeedFilters<CustomContextType>
-  >,
-): string[] {
-  return unique(
-    compilationResults
-      .flatMap((x) => Array.from(x.invalidTokens))
-      .map((x) => x.toString()),
-  );
+      // Overwrite the `stopId` if missing, so future code doesn't try to use
+      // it. While the _result_ of this API will be FODA-synced, nothing
+      // prevents the frontend possibly using outdated FODA when forming the
+      // request, so we wanna be nice (rather than throwing), and let the
+      // frontend handle it gracefully (it'll just get no results for this
+      // query).
+      stopId: app.stops.has(feed.stopId) ? feed.stopId : null,
+    };
+  });
 }
 
 function parseInstant(instant: string) {
@@ -133,18 +143,14 @@ function parseInstant(instant: string) {
 }
 
 function allFeedsSatisfied(
-  results: unknown[][],
-  feeds: DeparturesV0ApiFeedArgs[],
-  stopId: number,
+  feeds: { index: number; desiredCount: number }[],
+  results: DeparturesV0ApiFeedResult[],
 ) {
-  for (let i = 0; i < feeds.length; i++) {
-    const feed = itsOk(feeds[i]);
-    if (feed.stopId !== stopId) continue;
+  for (const feed of feeds) {
+    const departuresFound = itsOk(results[feed.index]).departures.length;
+    const departuresDesired = feed.desiredCount;
 
-    const resultsCount = itsOk(results[i]).length;
-    const desiredCount = feed.desiredCount;
-
-    if (resultsCount < desiredCount) return false;
+    if (departuresFound < departuresDesired) return false;
   }
   return true;
 }

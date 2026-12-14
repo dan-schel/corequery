@@ -2,6 +2,8 @@ import { DepartureFilterExpressionClause } from "@/shared/data/departure-filters
 import { areUnique, nonNull } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpression {
+  static readonly EMPTY = DepartureFilterExpression.createOrThrow([]);
+
   private constructor(
     readonly clauses: readonly DepartureFilterExpressionClause[],
   ) {}
