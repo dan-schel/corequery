@@ -76,8 +76,13 @@ export async function handle<CustomContextType>(
         const candidate = await iterator.peek();
         if (candidate == null) break;
 
-        const matchingResultsEntrys: DeparturesV0ApiFeedResult[] = [];
+        // Any feed the departure is destined for will have its entry in
+        // `results` appended to this list (so we only `skip()`, `take()`, and
+        // `toApiResult()` the departure once, regardless of how many feeds it
+        // matches).
+        const matchingResultsEntries: DeparturesV0ApiFeedResult[] = [];
 
+        // Find all the feeds which want this departure.
         for (const feed of relevantFeeds) {
           const resultsEntry = itsOk(results[feed.index]);
 
@@ -85,16 +90,19 @@ export async function handle<CustomContextType>(
           if (!feed.filterFunc(candidate)) continue;
           if (isSkipped(candidate, feed.skips)) continue;
 
-          matchingResultsEntrys.push(resultsEntry);
+          matchingResultsEntries.push(resultsEntry);
         }
 
-        if (matchingResultsEntrys.length === 0) {
+        // `skip()` if there weren't any.
+        if (matchingResultsEntries.length === 0) {
           await iterator.skip();
           continue;
         }
 
+        // Otherwise, `take()`, convert it for use in the API results, and push
+        // it to all the feeds' results entries.
         const departure = await toApiResult(ctx.app, await iterator.take());
-        for (const resultsEntry of matchingResultsEntrys) {
+        for (const resultsEntry of matchingResultsEntries) {
           resultsEntry.departures.push(departure);
         }
       }
