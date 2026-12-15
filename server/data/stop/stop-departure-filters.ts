@@ -107,9 +107,10 @@ export class StopDepartureFilters<CustomContextType> {
       DepartureFiltersGroup.build(x),
     );
 
-    const keys = config.customGroups.map((x) => x.key);
+    const keys = [notArrivalFilterKey, notDropOffOnlyFilterKey];
     if (lines.length > 0) keys.push(automaticLineFilterKey);
     if (positions.length > 0) keys.push(automaticPositionFilterKey);
+    keys.push(...config.customGroups.map((x) => x.key));
 
     if (!areUnique(keys)) throw new Error("Multiple filter group keys clash.");
 
