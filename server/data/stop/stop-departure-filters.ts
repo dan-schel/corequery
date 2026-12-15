@@ -1,4 +1,4 @@
-import type { StopDepartureFiltersConfig } from "@/server/config/types/get-filters-for-stop-config.js";
+import type { StopDepartureFiltersConfig } from "@/server/config/types/get-filters-and-feeds-for-stop-config.js";
 import { DepartureFiltersGroup } from "@/server/data/departure-filters/departure-filters-group.js";
 import {
   LINE_FILTER_BUILDER,

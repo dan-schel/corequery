@@ -2,8 +2,7 @@ import type {
   StopConfig,
   TagSuccessionConfig,
   GetCanonicalLinesServingStopConfig,
-  GetDepartureFiltersForStopConfig,
-  GetDefaultDepartureFeedsForStopConfig,
+  GetFiltersAndFeedsForStopConfig,
 } from "@/server/config/index.js";
 import { Tags } from "@/server/data/tags.js";
 import { Location } from "@/server/data/location.js";
@@ -53,8 +52,7 @@ export class Stop<CustomContextType> {
     stopConfig: StopConfig,
     stopTagSuccession: TagSuccessionConfig,
     getCanonicalLinesServingStop: GetCanonicalLinesServingStopConfig,
-    getDepartureFiltersForStop: GetDepartureFiltersForStopConfig<CustomContextType>,
-    getDefaultDepartureFeedsForStop: GetDefaultDepartureFeedsForStopConfig,
+    getFiltersAndFeedsForStop: GetFiltersAndFeedsForStopConfig<CustomContextType>,
   ): Stop<CustomContextType> {
     const positions = StopPosition.buildAll(stopConfig.positions);
     const tags = Tags.build(stopConfig.tags, stopTagSuccession);
@@ -63,13 +61,12 @@ export class Stop<CustomContextType> {
       stopConfig.id,
       tags,
     );
-    const departureFilters = getDepartureFiltersForStop(stopConfig.id, tags);
-
-    const defaultDepartureFeeds = getDefaultDepartureFeedsForStop(
+    const { filters, defaultFeeds } = getFiltersAndFeedsForStop(
       stopConfig.id,
       tags,
     );
-    if (defaultDepartureFeeds.length === 0) {
+
+    if (defaultFeeds.length === 0) {
       throw new Error(`Stop #${stopConfig.id} has no default departure feeds.`);
     }
 
@@ -83,13 +80,11 @@ export class Stop<CustomContextType> {
 
       canonicalLinesServingStop,
       departureFilters: StopDepartureFilters.build(
-        departureFilters,
+        filters,
         canonicalLinesServingStop,
         positions,
       ),
-      defaultDepartureFeeds: StopDefaultDepartureFeed.buildAll(
-        defaultDepartureFeeds,
-      ),
+      defaultDepartureFeeds: StopDefaultDepartureFeed.buildAll(defaultFeeds),
     });
   }
 

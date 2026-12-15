@@ -31,7 +31,7 @@ export class MultiversionalStopFoda {
       defaultDepartureFeeds: stop.defaultDepartureFeeds.map((feed) => ({
         name: feed.name,
         desiredCount: feed.desiredCount,
-        filterExpression: feed.filterExpression,
+        filterExpression: feed.filter.asString(),
       })),
       departureFilters: {
         lines: stop.departureFilters.lines,

@@ -21,13 +21,8 @@ export type LintableConfig = {
   readonly tags: CorequeryConfig["tags"];
   readonly getCanonicalLinesServingStop: CorequeryConfig["getCanonicalLinesServingStop"];
 
-  // TODO: Lint the outputs of these. Are they valid functions, and valid args?
-  // Is the departure feeds array non-empty? etc.
-  //
-  // I guess I'll have to make the custom filter types themselves lintable too.
-  // But that's good! We can catch duplicate/invalid prefixes, etc.
-  readonly getDefaultDepartureFeedsForStop: CorequeryConfig["getDefaultDepartureFeedsForStop"];
-  readonly getDepartureFiltersForStop: CorequeryConfig["getDepartureFiltersForStop"];
+  // TODO: Lint this.
+  readonly getFiltersAndFeedsForStop: CorequeryConfig["getFiltersAndFeedsForStop"];
 };
 
 export type LintOptions = {

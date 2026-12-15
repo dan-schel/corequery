@@ -2,8 +2,7 @@ import { Collection } from "@/shared/data/collection.js";
 import { Stop } from "@/server/data/stop/stop.js";
 import type {
   GetCanonicalLinesServingStopConfig,
-  GetDefaultDepartureFeedsForStopConfig,
-  GetDepartureFiltersForStopConfig,
+  GetFiltersAndFeedsForStopConfig,
   StopConfig,
   TagSuccessionConfig,
 } from "@/server/config/index.js";
@@ -16,8 +15,7 @@ export class StopCollection<CustomContextType> extends Collection<
     stops: readonly StopConfig[],
     stopTagSuccession: TagSuccessionConfig,
     getCanonicalLinesServingStop: GetCanonicalLinesServingStopConfig,
-    getDepartureFiltersForStop: GetDepartureFiltersForStopConfig<CustomContextType>,
-    getDefaultDepartureFeedsForStop: GetDefaultDepartureFeedsForStopConfig,
+    getFiltersAndFeedsForStop: GetFiltersAndFeedsForStopConfig<CustomContextType>,
   ) {
     return new StopCollection<CustomContextType>(
       stops.map((s) =>
@@ -25,8 +23,7 @@ export class StopCollection<CustomContextType> extends Collection<
           s,
           stopTagSuccession,
           getCanonicalLinesServingStop,
-          getDepartureFiltersForStop,
-          getDefaultDepartureFeedsForStop,
+          getFiltersAndFeedsForStop,
         ),
       ),
     );
