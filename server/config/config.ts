@@ -15,7 +15,7 @@ import type { GetCanonicalLinesServingStopConfig } from "@/server/config/types/g
 import type { ServiceSourcesConfig } from "@/server/config/types/service-sources-config.js";
 import type { GetViaStringForDepartureConfig } from "@/server/config/types/get-via-string-for-departure-config.js";
 
-export type CorequeryConfig<CustomContextType = unknown> = {
+export type CorequeryConfig<CustomContextType> = {
   readonly logger: Logger;
   readonly port: number;
   readonly version: string;

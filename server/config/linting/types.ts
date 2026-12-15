@@ -9,20 +9,20 @@ export type LintIssue = {
  * A subset of `CorequeryConfig` which can be constant, i.e. it doesn't require
  * a reference to `Corequery` to build.
  */
-export type LintableConfig = {
-  readonly stops: CorequeryConfig["stops"];
-  readonly lines: CorequeryConfig["lines"];
-  readonly terminology: CorequeryConfig["terminology"];
-  readonly formatTimezone: CorequeryConfig["formatTimezone"];
-  readonly landingPage: CorequeryConfig["landingPage"];
-  readonly footer: CorequeryConfig["footer"];
-  readonly aboutPage: CorequeryConfig["aboutPage"];
-  readonly linesPage: CorequeryConfig["linesPage"];
-  readonly tags: CorequeryConfig["tags"];
-  readonly getCanonicalLinesServingStop: CorequeryConfig["getCanonicalLinesServingStop"];
+export type LintableConfig<CustomContextType> = {
+  readonly stops: CorequeryConfig<CustomContextType>["stops"];
+  readonly lines: CorequeryConfig<CustomContextType>["lines"];
+  readonly terminology: CorequeryConfig<CustomContextType>["terminology"];
+  readonly formatTimezone: CorequeryConfig<CustomContextType>["formatTimezone"];
+  readonly landingPage: CorequeryConfig<CustomContextType>["landingPage"];
+  readonly footer: CorequeryConfig<CustomContextType>["footer"];
+  readonly aboutPage: CorequeryConfig<CustomContextType>["aboutPage"];
+  readonly linesPage: CorequeryConfig<CustomContextType>["linesPage"];
+  readonly tags: CorequeryConfig<CustomContextType>["tags"];
+  readonly getCanonicalLinesServingStop: CorequeryConfig<CustomContextType>["getCanonicalLinesServingStop"];
 
   // TODO: Lint this.
-  readonly getFiltersAndFeedsForStop: CorequeryConfig["getFiltersAndFeedsForStop"];
+  readonly getFiltersAndFeedsForStop: CorequeryConfig<CustomContextType>["getFiltersAndFeedsForStop"];
 };
 
 export type LintOptions = {

@@ -9,8 +9,8 @@ import { lintLinesPageConfig } from "@/server/config/linting/lines-page/index.js
 import { lintStopConfig } from "@/server/config/linting/stop/index.js";
 import { lintTagsConfig } from "@/server/config/linting/tags/index.js";
 
-export function lintConfig(
-  config: LintableConfig,
+export function lintConfig<CustomContextType>(
+  config: LintableConfig<CustomContextType>,
   options?: LintOptions,
 ): LintIssue[] {
   const issues = new IssueCollector();
