@@ -43,7 +43,7 @@ export class FodaStopDepartureFilters {
   }
 
   format(filter: DepartureFilterExpression, foda: FoundationalData) {
-    if (this.includesNonDefaultClauses(filter)) {
+    if (!this.includesNonDefaultClauses(filter)) {
       const pluralServicesTerm = pluralServicesTerms[foda.terminology.service];
 
       if (filter.showArrivals && filter.showDropOffOnly) {

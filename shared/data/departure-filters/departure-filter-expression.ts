@@ -17,8 +17,8 @@ export class DepartureFilterExpression {
     // TODO: Let's validate stuff here, rather than having a bunch of ...orThrow
     // methods. This constructor can then be public. Same for the clauses class.
 
-    this.showArrivals = this.has(notArrivalFilterKey, null);
-    this.showDropOffOnly = this.has(notDropOffOnlyFilterKey, null);
+    this.showArrivals = !this.has(notArrivalFilterKey, null);
+    this.showDropOffOnly = !this.has(notDropOffOnlyFilterKey, null);
   }
 
   toggleShowArrivals() {
