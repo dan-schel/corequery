@@ -50,11 +50,11 @@ export function FilterControls(props: FilterControlsProps) {
     if (completesGroup) {
       // If the user has now selected every filter in the group, toggle all the
       // others in the group off so only the lastly toggled one stays on.
-      props.setSelectedFilter(selectedFilter.replaceValues(key, [value]));
+      props.setSelectedFilter(selectedFilter.setValues(key, [value]));
       return;
     } else {
       // Otherwise, just toggle the filter.
-      props.setSelectedFilter(selectedFilter.toggleOrThrow(key, value));
+      props.setSelectedFilter(selectedFilter.toggle(key, value));
     }
   }
 

@@ -28,7 +28,7 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
     return eligibleLines.some((id) => departure.lineIds.includes(id));
   };
 
-  const amendedClause = clause.withValuesOrThrow(validValues);
+  const amendedClause = clause.withValues(validValues);
 
   return { func: func, amendedClause: amendedClause };
 };

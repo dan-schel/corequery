@@ -26,7 +26,7 @@ export class DepartureFilter {
     const func: DepartureFilterFunction = (d) =>
       builders.every((b) => b.func(d));
 
-    const amendedExpression = DepartureFilterExpression.createOrThrow(
+    const amendedExpression = new DepartureFilterExpression(
       builders.map((b) => b.amendedClause).filter(nonNull),
     );
 

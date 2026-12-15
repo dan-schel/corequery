@@ -1,58 +1,31 @@
+import {
+  notArrivalFilterKey,
+  notDropOffOnlyFilterKey,
+} from "@/shared/data/departure-filters/departure-filter-keys.js";
 import { areUnique, arraysMatch, itsOk, unique } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpressionClause {
-  private constructor(
+  static readonly NOT_ARRIVAL = new DepartureFilterExpressionClause(
+    notArrivalFilterKey,
+    [],
+  );
+
+  static readonly NOT_DROP_OFF_ONLY = new DepartureFilterExpressionClause(
+    notDropOffOnlyFilterKey,
+    [],
+  );
+
+  constructor(
     readonly key: string,
     readonly values: readonly string[],
   ) {}
 
-  hasValue(value: string): boolean {
-    return this.values.includes(value);
+  static isValidKey(key: string) {
+    return /^[a-z-]+$/.test(key);
   }
 
-  addOrThrow(value: string): DepartureFilterExpressionClause {
-    if (this.values.length === 0) throw new Error(`Clause is valueless.`);
-
-    DepartureFilterExpressionClause.throwUnlessValidValue(value);
-
-    if (this.values.includes(value)) throw new Error(`Double value: ${value}`);
-
-    return new DepartureFilterExpressionClause(this.key, [
-      ...this.values,
-      value,
-    ]);
-  }
-
-  removeOrThrow(value: string): DepartureFilterExpressionClause {
-    if (!this.values.includes(value)) throw new Error(`No value: ${value}`);
-
-    if (this.values.length === 1) throw new Error(`Clause becomes valueless.`);
-
-    return new DepartureFilterExpressionClause(
-      this.key,
-      this.values.filter((v) => v !== value),
-    );
-  }
-
-  union(
-    other: DepartureFilterExpressionClause,
-  ): DepartureFilterExpressionClause {
-    if (!this.isSameKey(other)) throw new Error(`Unable to union (wrong key).`);
-
-    const combinedValues = unique([...this.values, ...other.values]);
-    return new DepartureFilterExpressionClause(this.key, combinedValues);
-  }
-
-  static createOrThrow(key: string, values: readonly string[]) {
-    DepartureFilterExpressionClause.throwUnlessValidKey(key);
-
-    for (const value of values) {
-      DepartureFilterExpressionClause.throwUnlessValidValue(value);
-    }
-
-    if (!areUnique(values)) throw new Error(`Some values are duplicated.`);
-
-    return new DepartureFilterExpressionClause(key, [...values]);
+  static isValidValue(value: string) {
+    return /^[a-z0-9-]+$/.test(value);
   }
 
   static parse(input: string): DepartureFilterExpressionClause | null {
@@ -77,37 +50,44 @@ export class DepartureFilterExpressionClause {
     if (this.values.length === 0) {
       return this.key;
     } else {
-      const sortedValues = [...this.values].sort();
+      const sortedValues = unique(this.values).sort();
       return `${this.key}:${sortedValues.join(",")}`;
     }
+  }
+
+  has(value: string): boolean {
+    return this.values.includes(value);
+  }
+
+  add(value: string): DepartureFilterExpressionClause {
+    if (this.has(value)) return this;
+
+    const newValues = [...this.values, value];
+    return new DepartureFilterExpressionClause(this.key, newValues);
+  }
+
+  remove(value: string): DepartureFilterExpressionClause {
+    if (!this.has(value)) return this;
+
+    const newValues = this.values.filter((v) => v !== value);
+    return new DepartureFilterExpressionClause(this.key, newValues);
+  }
+
+  union(
+    other: DepartureFilterExpressionClause,
+  ): DepartureFilterExpressionClause {
+    if (!this.isSameKey(other)) throw new Error(`Mismatching keys.`);
+
+    const combinedValues = unique([...this.values, ...other.values]);
+    return new DepartureFilterExpressionClause(this.key, combinedValues);
   }
 
   isValueless(): boolean {
     return this.values.length === 0;
   }
 
-  static throwUnlessValidKey(key: string) {
-    if (!/^[a-z-]+$/.test(key)) {
-      throw new Error(`Invalid departure filter key: ${key}`);
-    }
-  }
-
-  static throwUnlessValidValue(value: string) {
-    if (!/^[a-z0-9-]+$/.test(value)) {
-      throw new Error(`Invalid departure filter value: ${value}`);
-    }
-  }
-
-  withValuesOrThrow(
-    values: readonly string[],
-  ): DepartureFilterExpressionClause {
-    for (const value of values) {
-      DepartureFilterExpressionClause.throwUnlessValidValue(value);
-    }
-
-    if (!areUnique(values)) throw new Error(`Some values are duplicated.`);
-
-    return new DepartureFilterExpressionClause(this.key, [...values]);
+  withValues(values: readonly string[]): DepartureFilterExpressionClause {
+    return new DepartureFilterExpressionClause(this.key, values);
   }
 
   isSameKey(other: DepartureFilterExpressionClause): boolean {

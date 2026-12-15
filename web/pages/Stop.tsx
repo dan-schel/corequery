@@ -12,7 +12,7 @@ import type { FodaStop } from "@/web/data/foundational-data/foda-stop";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
 import { useTerminology } from "@/web/hooks/use-terminology";
-import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
+import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
 
 export default function Stop() {
   const {
@@ -46,16 +46,14 @@ function StopPageContent(props: StopPageContentProps) {
   const [selectedTime, setSelectedTime] =
     useState<Temporal.PlainDateTime | null>(null);
   const [selectedFilter, setSelectedFilter] =
-    useState<DepartureFilterExpression>(props.stop.departureFilters.default);
+    useState<DepartureFilterExpression>(DepartureFilterExpression.DEFAULT);
 
   const instant =
     selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??
     currentMinute;
 
   const feeds = useMemo(() => {
-    const filters = props.stop.departureFilters;
-
-    if (filters.includesNonDefaultClauses(selectedFilter)) {
+    if (selectedFilter.hasNonDefaultClauses()) {
       return [
         {
           title: `Filtered ${pluralServicesTerm}`,

@@ -29,7 +29,7 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
     return positionIds.some((x) => departure.movement.currentPositionId === x);
   };
 
-  const amendedClause = clause.withValuesOrThrow(validValues);
+  const amendedClause = clause.withValues(validValues);
 
   return { func: func, amendedClause: amendedClause };
 };

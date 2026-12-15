@@ -29,7 +29,7 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
     return lineIds.some((x) => departure.lineIds.includes(x));
   };
 
-  const amendedClause = clause.withValuesOrThrow(validValues);
+  const amendedClause = clause.withValues(validValues);
 
   return { func: func, amendedClause: amendedClause };
 };

@@ -1,11 +1,8 @@
 import type { stopFodaSchema } from "@/shared/apis/foundational-data/v1/foundational-data";
 import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
-import { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause";
 import {
   automaticLineFilterKey,
   automaticPositionFilterKey,
-  notArrivalFilterKey,
-  notDropOffOnlyFilterKey,
 } from "@/shared/data/departure-filters/departure-filter-keys";
 import {
   automaticLineFilterSortOrder,
@@ -23,27 +20,13 @@ import type z from "zod";
 type RawData = z.output<typeof stopFodaSchema>["departureFilters"];
 
 export class FodaStopDepartureFilters {
-  static readonly notArrival = DepartureFilterExpressionClause.createOrThrow(
-    notArrivalFilterKey,
-    [],
-  );
-  static readonly notDropOffOnly =
-    DepartureFilterExpressionClause.createOrThrow(notDropOffOnlyFilterKey, []);
-
   constructor(
     private readonly _raw: RawData,
     private readonly _stopId: number,
   ) {}
 
-  get default(): DepartureFilterExpression {
-    return DepartureFilterExpression.createOrThrow([
-      FodaStopDepartureFilters.notArrival,
-      FodaStopDepartureFilters.notDropOffOnly,
-    ]);
-  }
-
   format(filter: DepartureFilterExpression, foda: FoundationalData) {
-    if (!this.includesNonDefaultClauses(filter)) {
+    if (!filter.hasNonDefaultClauses()) {
       const pluralServicesTerm = pluralServicesTerms[foda.terminology.service];
 
       if (filter.showArrivals && filter.showDropOffOnly) {
@@ -69,10 +52,6 @@ export class FodaStopDepartureFilters {
     // formatted string is somewhat flawed, but it should be discernible to the
     // user after they've seen the way the filter controls UI is laid out.
     return names.join(", ");
-  }
-
-  includesNonDefaultClauses(filter: DepartureFilterExpression): boolean {
-    return filter.clauses.some((f) => this._isNonDefaultClause(f));
   }
 
   createGroups(foda: FoundationalData): FodaStopDepartureFilterGroup[] {
@@ -158,12 +137,6 @@ export class FodaStopDepartureFilters {
         items: items,
       });
     });
-  }
-
-  private _isNonDefaultClause(
-    clause: DepartureFilterExpressionClause,
-  ): boolean {
-    return !this.default.hasClause(clause);
   }
 }
 

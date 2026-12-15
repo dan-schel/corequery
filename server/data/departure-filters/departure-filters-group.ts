@@ -37,7 +37,9 @@ export class DepartureFiltersGroup<CustomContextType> {
   static build<CustomContextType>(
     config: CustomStopDepartureFilterGroupConfig<CustomContextType>,
   ) {
-    DepartureFilterExpressionClause.throwUnlessValidKey(config.key);
+    if (!DepartureFilterExpressionClause.isValidKey(config.key)) {
+      throw new Error(`Invalid departure filter key: ${config.key}`);
+    }
 
     if (config.items.length === 0) {
       throw new Error("Departure filter group must have at least one item.");
@@ -75,7 +77,9 @@ export class DepartureFiltersGroupItem {
   }
 
   static build(config: CustomStopDepartureFilterConfig) {
-    DepartureFilterExpressionClause.throwUnlessValidValue(config.value);
+    if (!DepartureFilterExpressionClause.isValidValue(config.value)) {
+      throw new Error(`Invalid departure filter value: ${config.value}`);
+    }
 
     return new DepartureFiltersGroupItem({
       name: config.name,

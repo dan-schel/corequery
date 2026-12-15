@@ -25,8 +25,8 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
   );
 
   const active = useMemo(
-    () => props.filters.includesNonDefaultClauses(props.selectedFilter),
-    [props.filters, props.selectedFilter],
+    () => props.selectedFilter.hasNonDefaultClauses(),
+    [props.selectedFilter],
   );
 
   function handleClose() {

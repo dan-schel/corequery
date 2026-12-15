@@ -24,7 +24,7 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
     return serviceTags.some((x) => departure.serviceTags.has(x));
   };
 
-  const amendedClause = clause.withValuesOrThrow(validValues);
+  const amendedClause = clause.withValues(validValues);
 
   return { func: func, amendedClause: amendedClause };
 };
