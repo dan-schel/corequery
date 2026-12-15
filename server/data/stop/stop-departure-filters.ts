@@ -114,19 +114,27 @@ export class StopDepartureFilters<CustomContextType> {
 
   private static _buildLines<CustomContextType>(
     linesConfig: StopDepartureFiltersConfig<CustomContextType>["lines"],
-    canonicalLinesServingStop: readonly number[],
+    canonicalLines: readonly number[],
   ) {
-    if (linesConfig === "off") return [];
-    if (linesConfig === "canonical") return canonicalLinesServingStop;
-    return linesConfig;
+    if (linesConfig === "off") {
+      return [];
+    } else if (linesConfig === "canonical") {
+      return canonicalLines.length > 1 ? canonicalLines : [];
+    } else {
+      return linesConfig.length > 1 ? linesConfig : [];
+    }
   }
 
   private static _buildPositions<CustomContextType>(
     positionsConfig: StopDepartureFiltersConfig<CustomContextType>["positions"],
     stopPositions: readonly StopPosition[],
   ) {
-    if (positionsConfig === "off") return [];
-    if (positionsConfig === "all") return stopPositions.map((p) => p.id);
-    return positionsConfig;
+    if (positionsConfig === "off") {
+      return [];
+    } else if (positionsConfig === "all") {
+      return stopPositions.length > 1 ? stopPositions.map((p) => p.id) : [];
+    } else {
+      return positionsConfig.length > 1 ? positionsConfig : [];
+    }
   }
 }
