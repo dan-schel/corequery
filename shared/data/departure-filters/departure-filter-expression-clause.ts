@@ -1,4 +1,4 @@
-import { areUnique, arraysMatch, itsOk } from "@dan-schel/js-utils";
+import { areUnique, arraysMatch, itsOk, unique } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpressionClause {
   private constructor(
@@ -32,6 +32,15 @@ export class DepartureFilterExpressionClause {
       this.key,
       this.values.filter((v) => v !== value),
     );
+  }
+
+  union(
+    other: DepartureFilterExpressionClause,
+  ): DepartureFilterExpressionClause {
+    if (!this.isSameKey(other)) throw new Error(`Unable to union (wrong key).`);
+
+    const combinedValues = unique([...this.values, ...other.values]);
+    return new DepartureFilterExpressionClause(this.key, combinedValues);
   }
 
   static createOrThrow(key: string, values: readonly string[]) {

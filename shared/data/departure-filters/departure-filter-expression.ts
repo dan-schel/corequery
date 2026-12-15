@@ -3,7 +3,7 @@ import {
   notArrivalFilterKey,
   notDropOffOnlyFilterKey,
 } from "@/shared/data/departure-filters/departure-filter-keys.js";
-import { areUnique, nonNull } from "@dan-schel/js-utils";
+import { areUnique, nonNull, unique } from "@dan-schel/js-utils";
 
 export class DepartureFilterExpression {
   static readonly EMPTY = DepartureFilterExpression.createOrThrow([]);
@@ -14,6 +14,9 @@ export class DepartureFilterExpression {
   private constructor(
     readonly clauses: readonly DepartureFilterExpressionClause[],
   ) {
+    // TODO: Let's validate stuff here, rather than having a bunch of ...orThrow
+    // methods. This constructor can then be public. Same for the clauses class.
+
     this.showArrivals = this.has(notArrivalFilterKey, null);
     this.showDropOffOnly = this.has(notDropOffOnlyFilterKey, null);
   }
@@ -69,7 +72,30 @@ export class DepartureFilterExpression {
     return this.clauses.some((c) => c.equals(clause));
   }
 
-  union(clause: DepartureFilterExpression): DepartureFilterExpression {}
+  union(other: DepartureFilterExpression): DepartureFilterExpression {
+    const allKeys = unique([
+      ...this.clauses.map((c) => c.key),
+      ...other.clauses.map((c) => c.key),
+    ]);
+
+    const newClauses = allKeys.map((key) => {
+      const thisClause = this.clauses.find((c) => c.key === key);
+      const otherClause = other.clauses.find((c) => c.key === key);
+
+      if (thisClause != null && otherClause != null) {
+        return thisClause.union(otherClause);
+      } else if (thisClause != null) {
+        return thisClause;
+      } else if (otherClause != null) {
+        return otherClause;
+      } else {
+        // Impossible!
+        throw new Error();
+      }
+    });
+
+    return new DepartureFilterExpression(newClauses);
+  }
 
   private _addOrThrow(
     key: string,
