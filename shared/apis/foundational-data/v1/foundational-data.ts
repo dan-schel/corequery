@@ -55,7 +55,9 @@ export const stopFodaSchema = z.object({
   departureFilters: z.object({
     // Shorthand filters (to avoid blowing up the size of the FODA).
     lines: z.number().array().readonly(),
+    linesForceSingleList: z.boolean(),
     positions: z.number().array().readonly(),
+    positionsForceSingleList: z.boolean(),
 
     customGroups: z
       .object({
@@ -70,6 +72,7 @@ export const stopFodaSchema = z.object({
           })
           .array()
           .readonly(),
+        forceSingleList: z.boolean(),
       })
       .array()
       .readonly(),

@@ -53,7 +53,9 @@ function StopPageContent(props: StopPageContentProps) {
     currentMinute;
 
   const feeds = useMemo(() => {
-    if (selectedFilter.hasNonDefaultClauses()) {
+    const filters = props.stop.departureFilters;
+
+    if (filters.shouldForceSingleList(selectedFilter, foda)) {
       return [
         {
           title: `Filtered ${pluralServicesTerm}`,
@@ -72,7 +74,7 @@ function StopPageContent(props: StopPageContentProps) {
         };
       });
     }
-  }, [pluralServicesTerm, props.stop, selectedFilter]);
+  }, [foda, pluralServicesTerm, props.stop, selectedFilter]);
 
   return (
     <Page

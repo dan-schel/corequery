@@ -13,6 +13,7 @@ type DepartureFiltersGroupFields<CustomContextType> = {
   readonly sortOrder: number;
   readonly items: DepartureFiltersGroupItemFields[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
+  readonly forceSingleList: boolean;
 };
 
 export class DepartureFiltersGroup<CustomContextType> {
@@ -21,6 +22,7 @@ export class DepartureFiltersGroup<CustomContextType> {
   readonly sortOrder: number;
   readonly items: DepartureFiltersGroupItem[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
+  readonly forceSingleList: boolean;
 
   constructor(fields: DepartureFiltersGroupFields<CustomContextType>) {
     this.key = fields.key;
@@ -28,6 +30,7 @@ export class DepartureFiltersGroup<CustomContextType> {
     this.sortOrder = fields.sortOrder;
     this.items = fields.items;
     this.functionBuilder = fields.functionBuilder;
+    this.forceSingleList = fields.forceSingleList;
   }
 
   hasValue(value: string) {
@@ -55,6 +58,7 @@ export class DepartureFiltersGroup<CustomContextType> {
       sortOrder: config.sortOrder ?? customFilterDefaultSortOrder,
       items: config.items.map((x) => DepartureFiltersGroupItem.build(x)),
       functionBuilder: config.functionBuilder,
+      forceSingleList: config.forceSingleList ?? true,
     });
   }
 }

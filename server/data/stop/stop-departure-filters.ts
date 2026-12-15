@@ -17,18 +17,26 @@ import { areUnique } from "@dan-schel/js-utils";
 
 type StopDepartureFiltersFields<CustomContextType> = {
   readonly lines: readonly number[];
+  readonly linesForceSingleList: boolean;
   readonly positions: readonly number[];
+  readonly positionsForceSingleList: boolean;
+
   readonly customGroups: readonly DepartureFiltersGroup<CustomContextType>[];
 };
 
 export class StopDepartureFilters<CustomContextType> {
   readonly lines: readonly number[];
+  readonly linesForceSingleList: boolean;
   readonly positions: readonly number[];
+  readonly positionsForceSingleList: boolean;
+
   readonly customGroups: readonly DepartureFiltersGroup<CustomContextType>[];
 
   constructor(fields: StopDepartureFiltersFields<CustomContextType>) {
     this.lines = fields.lines;
+    this.linesForceSingleList = fields.linesForceSingleList;
     this.positions = fields.positions;
+    this.positionsForceSingleList = fields.positionsForceSingleList;
     this.customGroups = fields.customGroups;
   }
 
@@ -107,7 +115,9 @@ export class StopDepartureFilters<CustomContextType> {
 
     return new StopDepartureFilters<CustomContextType>({
       lines,
+      linesForceSingleList: config.linesForceSingleList ?? true,
       positions,
+      positionsForceSingleList: config.positionsForceSingleList ?? true,
       customGroups,
     });
   }

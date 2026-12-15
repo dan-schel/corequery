@@ -14,7 +14,9 @@ export type StopFiltersAndFeedsConfig<CustomContextType> = {
 
 export type StopDepartureFiltersConfig<CustomContextType> = {
   readonly lines: "off" | "canonical" | readonly number[];
+  readonly linesForceSingleList?: boolean;
   readonly positions: "off" | "all" | readonly number[];
+  readonly positionsForceSingleList?: boolean;
   readonly customGroups: readonly CustomStopDepartureFilterGroupConfig<CustomContextType>[];
 };
 
@@ -24,6 +26,7 @@ export type CustomStopDepartureFilterGroupConfig<CustomContextType> = {
   readonly sortOrder?: number;
   readonly items: readonly CustomStopDepartureFilterConfig[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
+  readonly forceSingleList?: boolean;
 };
 
 export type CustomStopDepartureFilterConfig = {

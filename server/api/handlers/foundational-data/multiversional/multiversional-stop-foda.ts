@@ -35,7 +35,10 @@ export class MultiversionalStopFoda {
       })),
       departureFilters: {
         lines: stop.departureFilters.lines,
+        linesForceSingleList: stop.departureFilters.linesForceSingleList,
         positions: stop.departureFilters.positions,
+        positionsForceSingleList:
+          stop.departureFilters.positionsForceSingleList,
         customGroups: stop.departureFilters.customGroups.map((group) => ({
           key: group.key,
           name: group.name,
@@ -45,6 +48,7 @@ export class MultiversionalStopFoda {
             nameWithinGroup: item.nameWithinGroup,
             value: item.value,
           })),
+          forceSingleList: group.forceSingleList,
         })),
       },
     };
