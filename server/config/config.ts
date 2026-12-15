@@ -2,6 +2,7 @@ import type {
   AboutPageConfig,
   AssetConfig,
   FooterConfig,
+  GetFiltersAndFeedsForStopConfig,
   LandingPageConfig,
   LineConfig,
   LinesPageConfig,
@@ -12,12 +13,9 @@ import type {
 import type { Logger } from "@/server/logger/logger.js";
 import type { GetCanonicalLinesServingStopConfig } from "@/server/config/types/get-canonical-lines-serving-stop-config.js";
 import type { ServiceSourcesConfig } from "@/server/config/types/service-sources-config.js";
-import type { GetDepartureFiltersForStopConfig } from "@/server/config/types/get-filters-for-stop-config.js";
-import type { GetDefaultDepartureFeedsForStopConfig } from "@/server/config/types/get-default-departure-feeds-for-stop-config.js";
-import type { CustomDepartureFilterTypesConfig } from "@/server/config/types/custom-filter-function-type.js";
 import type { GetViaStringForDepartureConfig } from "@/server/config/types/get-via-string-for-departure-config.js";
 
-export type CorequeryConfig<CustomContextType = unknown> = {
+export type CorequeryConfig<CustomContextType> = {
   readonly logger: Logger;
   readonly port: number;
   readonly version: string;
@@ -32,10 +30,8 @@ export type CorequeryConfig<CustomContextType = unknown> = {
   readonly linesPage: LinesPageConfig;
   readonly tags: TagsConfig;
   readonly getCanonicalLinesServingStop: GetCanonicalLinesServingStopConfig;
-  readonly getDefaultDepartureFeedsForStop: GetDefaultDepartureFeedsForStopConfig;
-  readonly getDepartureFiltersForStop: GetDepartureFiltersForStopConfig;
+  readonly getFiltersAndFeedsForStop: GetFiltersAndFeedsForStopConfig<CustomContextType>;
   readonly getViaStringForDeparture?: GetViaStringForDepartureConfig;
-  readonly customDepartureFilterTypes?: CustomDepartureFilterTypesConfig<CustomContextType>;
   readonly serviceSources: ServiceSourcesConfig;
   readonly custom: CustomContextType;
 };

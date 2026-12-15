@@ -9,9 +9,6 @@ export type LinearMapDiagramStructure = {
   readonly continuingBelowContent?: ComponentChildren;
   readonly transparentUntilStopIndex?: number;
 
-  // TODO: Allow setting a threshold for the faded out section. Only linear
-  // needs it, as it's only for the service page.
-
   // TODO: Allow "Trains typically start from/continue to [other lines]" for
   // the Pakenham, Cranbourne, and Sunbury lines (and Sandringham, Werribee, and
   // Williamstown lines in future). Only linear needs it for now, as it doesn't

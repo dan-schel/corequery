@@ -1,51 +1,39 @@
 import type { stopFodaSchema } from "@/shared/apis/foundational-data/v1/foundational-data";
-import { CorequeryFilters } from "@/shared/data/corequery-filters";
-import { DepartureFilterSortOrder } from "@/shared/data/departure-filter-sort-order";
+import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
+import {
+  automaticLineFilterKey,
+  automaticPositionFilterKey,
+} from "@/shared/data/departure-filters/departure-filter-keys";
+import {
+  automaticLineFilterSortOrder,
+  automaticPositionFilterSortOrder,
+} from "@/shared/data/departure-filters/departure-filter-sort-order";
 import type { FoundationalData } from "@/web/data/foundational-data";
 import {
   lineFormattingSchemes,
   pluralServicesTerms,
   positionFormattingSchemes,
 } from "@/web/hooks/use-terminology";
-import { groupBy, itsOk, nonNull } from "@dan-schel/js-utils";
+import { nonNull } from "@dan-schel/js-utils";
 import type z from "zod";
 
 type RawData = z.output<typeof stopFodaSchema>["departureFilters"];
 
 export class FodaStopDepartureFilters {
-  static readonly notArrival = CorequeryFilters.not(CorequeryFilters.arr);
-  static readonly notDropOffOnly = CorequeryFilters.not(CorequeryFilters.doo);
-
   constructor(
     private readonly _raw: RawData,
     private readonly _stopId: number,
   ) {}
 
-  get defaultFilters(): readonly string[] {
-    return [
-      FodaStopDepartureFilters.notArrival,
-      FodaStopDepartureFilters.notDropOffOnly,
-    ];
-  }
-
-  format(selectedFilters: readonly string[], foda: FoundationalData) {
-    const nonDefaultFilters = this.extractNonDefaultFilters(selectedFilters);
-
-    if (nonDefaultFilters.length === 0) {
+  format(filter: DepartureFilterExpression, foda: FoundationalData) {
+    if (!filter.hasNonDefaultClauses()) {
       const pluralServicesTerm = pluralServicesTerms[foda.terminology.service];
 
-      const showArrivals = !selectedFilters.includes(
-        FodaStopDepartureFilters.notArrival,
-      );
-      const showDropOffOnly = !selectedFilters.includes(
-        FodaStopDepartureFilters.notDropOffOnly,
-      );
-
-      if (showArrivals && showDropOffOnly) {
+      if (filter.showArrivals && filter.showDropOffOnly) {
         return `All ${pluralServicesTerm} (including arrivals and drop off only)`;
-      } else if (showArrivals) {
+      } else if (filter.showArrivals) {
         return `All ${pluralServicesTerm} (including arrivals)`;
-      } else if (showDropOffOnly) {
+      } else if (filter.showDropOffOnly) {
         return `All ${pluralServicesTerm} (including drop off only)`;
       } else {
         return `All ${pluralServicesTerm}`;
@@ -55,65 +43,15 @@ export class FodaStopDepartureFilters {
     const availableFilterGroups = this.createGroups(foda);
 
     const names = availableFilterGroups.flatMap((g) =>
-      g.items
-        .filter((i) => nonDefaultFilters.includes(i.filterExpression))
-        .map((i) => i.name),
+      g.items.filter((i) => filter.has(g.key, i.value)).map((i) => i.name),
     );
 
     // Not using listifyAnd/listifyOr because the and/or relationship between
     // the filters depends on the group, and so formatting that correctly would
     // complex, and likely an exercise in excessive bracket use. It means this
     // formatted string is somewhat flawed, but it should be discernible to the
-    // user after they've seen the way the filter controls are laid out.
+    // user after they've seen the way the filter controls UI is laid out.
     return names.join(", ");
-  }
-
-  extractNonDefaultFilters(filters: readonly string[]): readonly string[] {
-    const defaultFilters = this.defaultFilters;
-    return filters.filter((f) => !defaultFilters.includes(f));
-  }
-
-  includesNonDefaultFilters(filters: readonly string[]): boolean {
-    return this.extractNonDefaultFilters(filters).length > 0;
-  }
-
-  createFilterExpression(
-    selectedFilters: readonly string[],
-    foda: FoundationalData,
-  ): string {
-    const availableFilterGroups = this.createGroups(foda);
-
-    const mappedByGroup = selectedFilters.map((f) => {
-      // TODO: This code (as well as some in the filter controls which controls
-      // which buttons are deselected when toggling on a new filter), assumes a
-      // filter expression can only exist in one group at a time. I don't think
-      // this'll also be true, so passing `selectedFilters` as a string array
-      // with no metadata about the selected group is not sufficient. It also
-      // means restoring filters from a URL will be ambiguous if the URL only
-      // contains the filter expression. Maybe we need a special syntax for URLs
-      // so it can be like `line:5,6,7+position:4` and "line" and "position"
-      // refer to the group, rather than being filter prefixes.
-      const group = availableFilterGroups.findIndex((g) =>
-        g.items.some((i) => i.filterExpression === f),
-      );
-
-      return {
-        filterExpression: f,
-        group: group === -1 ? null : group,
-      };
-    });
-
-    const withoutGroup = mappedByGroup.filter((m) => m.group === null);
-    const withGroup = mappedByGroup.filter((m) => m.group !== null);
-
-    const grouped = groupBy(withGroup, (m) => itsOk(m.group)).map((group) =>
-      CorequeryFilters.or(...group.items.map((item) => item.filterExpression)),
-    );
-
-    return CorequeryFilters.and(
-      ...withoutGroup.map((m) => m.filterExpression),
-      ...grouped,
-    );
   }
 
   createGroups(foda: FoundationalData): FodaStopDepartureFilterGroup[] {
@@ -124,6 +62,18 @@ export class FodaStopDepartureFilters {
     ].filter(nonNull);
 
     return groups.sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  shouldForceSingleList(
+    filter: DepartureFilterExpression,
+    foda: FoundationalData,
+  ) {
+    const availableFilterGroups = this.createGroups(foda);
+
+    return availableFilterGroups.some(
+      (g) =>
+        g.forceSingleList && g.items.some((i) => filter.has(g.key, i.value)),
+    );
   }
 
   private _createAutomaticLineFilters(
@@ -140,16 +90,18 @@ export class FodaStopDepartureFilters {
 
         return new FodaStopDepartureFilter({
           name: formattedLineName,
-          labelWithinGroup: line.name,
-          filterExpression: CorequeryFilters.line(line.id),
+          nameWithinGroup: line.name,
+          value: line.id.toFixed(),
         });
       })
-      .sort((a, b) => a.labelWithinGroup.localeCompare(b.labelWithinGroup));
+      .sort((a, b) => a.nameWithinGroup.localeCompare(b.nameWithinGroup));
 
     return new FodaStopDepartureFilterGroup({
-      label: "By line",
-      sortOrder: DepartureFilterSortOrder.AUTOMATIC_LINE,
+      key: automaticLineFilterKey,
+      name: "By line",
+      sortOrder: automaticLineFilterSortOrder,
       items: items,
+      forceSingleList: this._raw.linesForceSingleList,
     });
   }
 
@@ -167,16 +119,18 @@ export class FodaStopDepartureFilters {
 
         return new FodaStopDepartureFilter({
           name: formatter(position.name),
-          labelWithinGroup: position.name,
-          filterExpression: CorequeryFilters.position(position.id),
+          nameWithinGroup: position.name,
+          value: position.id.toFixed(),
         });
       })
-      .sort((a, b) => a.labelWithinGroup.localeCompare(b.labelWithinGroup));
+      .sort((a, b) => a.nameWithinGroup.localeCompare(b.nameWithinGroup));
 
     return new FodaStopDepartureFilterGroup({
-      label: "By position",
-      sortOrder: DepartureFilterSortOrder.AUTOMATIC_POSITION,
+      key: automaticPositionFilterKey,
+      name: "By position",
+      sortOrder: automaticPositionFilterSortOrder,
       items: items,
+      forceSingleList: this._raw.positionsForceSingleList,
     });
   }
 
@@ -185,58 +139,64 @@ export class FodaStopDepartureFilters {
       const items = g.items.map((i) => {
         return new FodaStopDepartureFilter({
           name: i.name,
-          labelWithinGroup: i.labelWithinGroup,
-          filterExpression: i.filterExpression,
+          nameWithinGroup: i.nameWithinGroup,
+          value: i.value,
         });
       });
 
       return new FodaStopDepartureFilterGroup({
-        label: g.label,
+        key: g.key,
+        name: g.name,
         sortOrder: g.sortOrder,
         items: items,
+        forceSingleList: g.forceSingleList,
       });
     });
   }
 }
 
 type FodaStopDepartureFilterGroupFields = {
-  readonly label: string;
+  readonly key: string;
+  readonly name: string;
   readonly sortOrder: number;
   readonly items: readonly FodaStopDepartureFilter[];
+  readonly forceSingleList: boolean;
 };
 
 export class FodaStopDepartureFilterGroup {
-  readonly label: string;
+  readonly key: string;
+  readonly name: string;
   readonly sortOrder: number;
   readonly items: readonly FodaStopDepartureFilter[];
+  readonly forceSingleList: boolean;
 
   constructor(fields: FodaStopDepartureFilterGroupFields) {
-    this.label = fields.label;
+    this.key = fields.key;
+    this.name = fields.name;
     this.sortOrder = fields.sortOrder;
     this.items = fields.items;
+    this.forceSingleList = fields.forceSingleList;
   }
 
-  includesFilterExpression(filterExpression: string): boolean {
-    return this.items.some(
-      (item) => item.filterExpression === filterExpression,
-    );
+  hasValue(value: string): boolean {
+    return this.items.some((item) => item.value === value);
   }
 }
 
 type FodaStopDepartureFilterFields = {
   readonly name: string;
-  readonly labelWithinGroup: string;
-  readonly filterExpression: string;
+  readonly nameWithinGroup: string;
+  readonly value: string;
 };
 
 export class FodaStopDepartureFilter {
   readonly name: string;
-  readonly labelWithinGroup: string;
-  readonly filterExpression: string;
+  readonly nameWithinGroup: string;
+  readonly value: string;
 
   constructor(fields: FodaStopDepartureFilterFields) {
     this.name = fields.name;
-    this.labelWithinGroup = fields.labelWithinGroup;
-    this.filterExpression = fields.filterExpression;
+    this.nameWithinGroup = fields.nameWithinGroup;
+    this.value = fields.value;
   }
 }

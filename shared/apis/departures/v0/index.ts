@@ -17,14 +17,19 @@ const argsSchema = z.object({
 
 const resultSchema = createFodaSyncedResultSchema(
   z.object({
-    feeds: z.object({ departures: departureSchema.array() }).array(),
+    feeds: z
+      .object({
+        departures: departureSchema.array(),
 
-    // If the client calls the departures API when its FODA is outdated, it
-    // might include filter tokens that aren't valid, e.g. `stops-at:123` after
-    // stop #123 is gone. In that case, the server will pretend the invalid
-    // tokens don't exist, and return them here so the frontend knows to show a
-    // toast saying the filters were modified, or whatever.
-    invalidFilterTokens: z.string().array(),
+        // If the client calls the departures API when its FODA is outdated, it
+        // might include clauses that aren't valid anyway, e.g. `stops-at:123`
+        // after stop #123 is gone. In that case, the server will amend the
+        // expression, pretending that the invalid bits don't exist, and return
+        // it here so the frontend knows how to amend it on it's side (and maybe
+        // to show a toast saying the filters were modified, or whatever).
+        amendedFilterExpression: z.string(),
+      })
+      .array(),
   }),
 );
 

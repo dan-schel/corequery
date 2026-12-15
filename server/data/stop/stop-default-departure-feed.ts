@@ -1,20 +1,21 @@
 import type { StopDefaultDepartureFeedConfig } from "@/server/config/index.js";
+import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression.js";
 
 type StopDefaultDepartureFeedFields = {
   readonly name: string;
   readonly desiredCount: number;
-  readonly filterExpression: string;
+  readonly filter: DepartureFilterExpression;
 };
 
 export class StopDefaultDepartureFeed {
   readonly name: string;
   readonly desiredCount: number;
-  readonly filterExpression: string;
+  readonly filter: DepartureFilterExpression;
 
   constructor(fields: StopDefaultDepartureFeedFields) {
     this.name = fields.name;
     this.desiredCount = fields.desiredCount;
-    this.filterExpression = fields.filterExpression;
+    this.filter = fields.filter;
   }
 
   static buildAll(configs: readonly StopDefaultDepartureFeedConfig[]) {
@@ -25,7 +26,7 @@ export class StopDefaultDepartureFeed {
     return new StopDefaultDepartureFeed({
       name: config.name,
       desiredCount: config.desiredCount,
-      filterExpression: config.filterExpression,
+      filter: config.filter,
     });
   }
 }

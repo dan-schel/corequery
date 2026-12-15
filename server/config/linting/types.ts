@@ -9,25 +9,20 @@ export type LintIssue = {
  * A subset of `CorequeryConfig` which can be constant, i.e. it doesn't require
  * a reference to `Corequery` to build.
  */
-export type LintableConfig = {
-  readonly stops: CorequeryConfig["stops"];
-  readonly lines: CorequeryConfig["lines"];
-  readonly terminology: CorequeryConfig["terminology"];
-  readonly formatTimezone: CorequeryConfig["formatTimezone"];
-  readonly landingPage: CorequeryConfig["landingPage"];
-  readonly footer: CorequeryConfig["footer"];
-  readonly aboutPage: CorequeryConfig["aboutPage"];
-  readonly linesPage: CorequeryConfig["linesPage"];
-  readonly tags: CorequeryConfig["tags"];
-  readonly getCanonicalLinesServingStop: CorequeryConfig["getCanonicalLinesServingStop"];
+export type LintableConfig<CustomContextType> = {
+  readonly stops: CorequeryConfig<CustomContextType>["stops"];
+  readonly lines: CorequeryConfig<CustomContextType>["lines"];
+  readonly terminology: CorequeryConfig<CustomContextType>["terminology"];
+  readonly formatTimezone: CorequeryConfig<CustomContextType>["formatTimezone"];
+  readonly landingPage: CorequeryConfig<CustomContextType>["landingPage"];
+  readonly footer: CorequeryConfig<CustomContextType>["footer"];
+  readonly aboutPage: CorequeryConfig<CustomContextType>["aboutPage"];
+  readonly linesPage: CorequeryConfig<CustomContextType>["linesPage"];
+  readonly tags: CorequeryConfig<CustomContextType>["tags"];
+  readonly getCanonicalLinesServingStop: CorequeryConfig<CustomContextType>["getCanonicalLinesServingStop"];
 
-  // TODO: Lint the outputs of these. Are they valid functions, and valid args?
-  // Is the departure feeds array non-empty? etc.
-  //
-  // I guess I'll have to make the custom filter types themselves lintable too.
-  // But that's good! We can catch duplicate/invalid prefixes, etc.
-  readonly getDefaultDepartureFeedsForStop: CorequeryConfig["getDefaultDepartureFeedsForStop"];
-  readonly getDepartureFiltersForStop: CorequeryConfig["getDepartureFiltersForStop"];
+  // TODO: Lint this.
+  readonly getFiltersAndFeedsForStop: CorequeryConfig<CustomContextType>["getFiltersAndFeedsForStop"];
 };
 
 export type LintOptions = {

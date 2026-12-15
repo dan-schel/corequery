@@ -7,11 +7,11 @@ export class MultiversionalStopFoda {
     readonly obj: ReturnType<typeof MultiversionalStopFoda._buildObj>,
   ) {}
 
-  static build(stop: Stop) {
+  static build<CustomContextType>(stop: Stop<CustomContextType>) {
     return new MultiversionalStopFoda(MultiversionalStopFoda._buildObj(stop));
   }
 
-  private static _buildObj(stop: Stop) {
+  private static _buildObj<CustomContextType>(stop: Stop<CustomContextType>) {
     return {
       id: stop.id,
       name: stop.name,
@@ -31,19 +31,24 @@ export class MultiversionalStopFoda {
       defaultDepartureFeeds: stop.defaultDepartureFeeds.map((feed) => ({
         name: feed.name,
         desiredCount: feed.desiredCount,
-        filterExpression: feed.filterExpression,
+        filterExpression: feed.filter.asString(),
       })),
       departureFilters: {
         lines: stop.departureFilters.lines,
+        linesForceSingleList: stop.departureFilters.linesForceSingleList,
         positions: stop.departureFilters.positions,
+        positionsForceSingleList:
+          stop.departureFilters.positionsForceSingleList,
         customGroups: stop.departureFilters.customGroups.map((group) => ({
-          label: group.label,
+          key: group.key,
+          name: group.name,
           sortOrder: group.sortOrder,
           items: group.items.map((item) => ({
             name: item.name,
-            labelWithinGroup: item.labelWithinGroup,
-            filterExpression: item.filterExpression,
+            nameWithinGroup: item.nameWithinGroup,
+            value: item.value,
           })),
+          forceSingleList: group.forceSingleList,
         })),
       },
     };

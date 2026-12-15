@@ -2,34 +2,34 @@ import { Collection } from "@/shared/data/collection.js";
 import { Stop } from "@/server/data/stop/stop.js";
 import type {
   GetCanonicalLinesServingStopConfig,
-  GetDefaultDepartureFeedsForStopConfig,
-  GetDepartureFiltersForStopConfig,
+  GetFiltersAndFeedsForStopConfig,
   StopConfig,
   TagSuccessionConfig,
 } from "@/server/config/index.js";
 
-export class StopCollection extends Collection<number, Stop> {
-  static build(
+export class StopCollection<CustomContextType> extends Collection<
+  number,
+  Stop<CustomContextType>
+> {
+  static build<CustomContextType>(
     stops: readonly StopConfig[],
     stopTagSuccession: TagSuccessionConfig,
     getCanonicalLinesServingStop: GetCanonicalLinesServingStopConfig,
-    getDepartureFiltersForStop: GetDepartureFiltersForStopConfig,
-    getDefaultDepartureFeedsForStop: GetDefaultDepartureFeedsForStopConfig,
+    getFiltersAndFeedsForStop: GetFiltersAndFeedsForStopConfig<CustomContextType>,
   ) {
-    return new StopCollection(
+    return new StopCollection<CustomContextType>(
       stops.map((s) =>
         Stop.build(
           s,
           stopTagSuccession,
           getCanonicalLinesServingStop,
-          getDepartureFiltersForStop,
-          getDefaultDepartureFeedsForStop,
+          getFiltersAndFeedsForStop,
         ),
       ),
     );
   }
 
-  protected _getID(item: Stop): number {
+  protected _getID(item: Stop<CustomContextType>): number {
     return item.id;
   }
 
