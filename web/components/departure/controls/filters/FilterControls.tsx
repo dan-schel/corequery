@@ -109,16 +109,7 @@ export function FilterControls(props: FilterControlsProps) {
 
         {
           // TODO: Turn this purely decorative switch into something useful!
-          //
-          // For things like line filters at stops like Caulfield, there's no
-          // reason to break the Citybound/Outbound separation, but certain
-          // filters e.g. platforms at most stations, there is, so filters will
-          // need to be able to specify whether use of that filter group should
-          // force this switch to be on (and disabled).
-          //
-          // Otherwise, it's just a useful way to finally enable an "All trains"
-          // departure feed at stations other than Flinders Street, which is
-          // currently impossible.
+          // Remember that when certain filters are used, it should "lock" on.
         }
         <Switch
           label={`Show all ${pluralServicesTerm} in a single list`}

@@ -24,8 +24,11 @@ export class FodaStopDefaultDepartureFeed {
   static build(raw: RawData) {
     const filter = DepartureFilterExpression.parse(raw.filterExpression);
 
-    // TODO: Could consider just silently using an empty filter expression?
-    // This should be linted server-side long before it gets to the frontend.
+    // Because this `build` method is called as part of a Zod transform on the
+    // FODA query, throwing here causes the query to fail, just like any other
+    // zod parsing error - which is to say, the frontend handles this error
+    // well, and I think this is the correct behavior (rather than just falling
+    // back to an empty filter, for example).
     if (filter == null) throw new Error("Invalid filter expression");
 
     return new FodaStopDefaultDepartureFeed({

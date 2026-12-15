@@ -5,10 +5,6 @@ import {
 import { type DepartureFilterFunction } from "@/server/data/departure-filters/types.js";
 import type { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause.js";
 
-// TODO: This and "not drop off only" will have to be two filters which are
-// hardcoded by CoreQuery to be available at every stop (under a constant key),
-// since the frontend hardcodes switches for them.
-
 export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
   app,
   stopId,
