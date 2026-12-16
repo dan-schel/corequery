@@ -15,6 +15,7 @@ export type LightweightDeparture = {
 
   readonly nextServiceOfEntireVehicle: {
     readonly lineIds: readonly number[];
+    readonly serviceTags: Tags;
   } | null;
 };
 
