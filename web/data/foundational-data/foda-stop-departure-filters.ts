@@ -13,6 +13,8 @@ import {
   lineFormattingSchemes,
   pluralServicesTerms,
   positionFormattingSchemes,
+  singularLineTerms,
+  singularPositionTerm,
 } from "@/web/hooks/use-terminology";
 import { nonNull } from "@dan-schel/js-utils";
 import type z from "zod";
@@ -82,6 +84,7 @@ export class FodaStopDepartureFilters {
     if (this._raw.lines.length === 0) return null;
 
     const formatter = lineFormattingSchemes[foda.terminology.line];
+    const term = singularLineTerms[foda.terminology.line];
 
     const items = this._raw.lines
       .map((l) => {
@@ -98,7 +101,7 @@ export class FodaStopDepartureFilters {
 
     return new FodaStopDepartureFilterGroup({
       key: automaticLineFilterKey,
-      name: "By line",
+      name: `By ${term}`,
       sortOrder: automaticLineFilterSortOrder,
       items: items,
       forceSingleList: this._raw.linesForceSingleList,
@@ -112,6 +115,7 @@ export class FodaStopDepartureFilters {
 
     const stop = foda.stops.require(this._stopId);
     const formatter = positionFormattingSchemes[foda.terminology.stopPosition];
+    const term = singularPositionTerm[foda.terminology.stopPosition];
 
     const items = this._raw.positions
       .map((p) => {
@@ -127,7 +131,7 @@ export class FodaStopDepartureFilters {
 
     return new FodaStopDepartureFilterGroup({
       key: automaticPositionFilterKey,
-      name: "By position",
+      name: `By ${term}`,
       sortOrder: automaticPositionFilterSortOrder,
       items: items,
       forceSingleList: this._raw.positionsForceSingleList,
