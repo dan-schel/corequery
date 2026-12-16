@@ -12,6 +12,11 @@ export type LightweightDeparture = {
   readonly lineIds: readonly number[];
   readonly serviceTags: Tags;
   readonly movement: ServiceServicingMovement;
+
+  readonly nextServiceOfEntireVehicle: {
+    readonly lineIds: readonly number[];
+    readonly serviceTags: Tags;
+  } | null;
 };
 
 export type DeparturesIterator = {
