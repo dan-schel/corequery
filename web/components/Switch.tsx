@@ -9,14 +9,14 @@ const pillStylesArr = [
   "rounded-full",
   "border-2",
 
-  "peer-hover:[&>div]:scale-[1.2]",
+  "peer-hover:not-peer-disabled:[&>div]:scale-[1.2]",
 
   "not-peer-checked:border-field-border",
-  "not-peer-checked:peer-active:bg-soft-active",
+  "not-peer-checked:peer-active:not-peer-disabled:bg-soft-active",
 
   "peer-checked:border-transparent",
   "peer-checked:bg-accent",
-  "peer-checked:peer-active:bg-accent-active",
+  "peer-checked:peer-active:not-peer-disabled:bg-accent-active",
   "peer-checked:[&>div]:translate-x-3",
   "peer-checked:[&>div]:bg-on-accent",
 
