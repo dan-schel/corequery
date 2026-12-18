@@ -11,7 +11,8 @@ import { FilterButton } from "@/web/components/departure/controls/filters/Filter
 import { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useMemo, useState } from "preact/hooks";
-import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
+import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
+import { MingcuteRefresh3Line } from "@/web/components/icons/MingcuteRefresh3Line";
 
 type FilterControlsProps = {
   class?: string;
@@ -58,12 +59,17 @@ export function FilterControls(props: FilterControlsProps) {
     }
   }
 
-  function toggleArrivals() {
+  function handleToggleArrivals() {
     props.setSelectedFilter(props.selectedFilter.toggleShowArrivals());
   }
 
-  function toggleDropOffOnly() {
+  function handleToggleDropOffOnly() {
     props.setSelectedFilter(props.selectedFilter.toggleShowDropOffOnly());
+  }
+
+  function handleReset() {
+    props.setSelectedFilter(DepartureFilterExpression.DEFAULT);
+    setPreferSingleList(false);
   }
 
   return (
@@ -99,12 +105,12 @@ export function FilterControls(props: FilterControlsProps) {
         <Switch
           label="Show arrivals"
           checked={showArrivals}
-          onChange={toggleArrivals}
+          onChange={handleToggleArrivals}
         />
         <Switch
           label={`Show drop off only ${pluralServicesTerm}`}
           checked={showDropOffOnly}
-          onChange={toggleDropOffOnly}
+          onChange={handleToggleDropOffOnly}
         />
 
         {
@@ -116,7 +122,14 @@ export function FilterControls(props: FilterControlsProps) {
           checked={preferSingleList}
           onChange={setPreferSingleList}
         />
-
+      </Column>
+      <Row xAlign="space-between">
+        <Button
+          class="self-end"
+          icon={MingcuteRefresh3Line}
+          text="Reset"
+          onClick={handleReset}
+        />
         <Button
           class="self-end"
           theme="accent"
@@ -124,7 +137,7 @@ export function FilterControls(props: FilterControlsProps) {
           text="Set"
           onClick={props.onClose}
         />
-      </Column>
+      </Row>
     </Column>
   );
 }

@@ -16,10 +16,11 @@ const dropdownClassList = [
   // not the individual button, so it can be full width on mobile.
   "absolute",
   "top-full",
-  "mt-2",
-  "not-desktop:left-2",
-  "not-desktop:right-2",
+  "desktop:mt-2",
   "desktop:w-1/2",
+  "not-desktop:mt-4",
+  "not-desktop:left-4",
+  "not-desktop:right-4",
 
   "rounded-lg",
   "border",
