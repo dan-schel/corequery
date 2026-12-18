@@ -94,6 +94,7 @@ export function FilterControls(props: FilterControlsProps) {
                   active={props.selectedFilter.has(group.key, item.value)}
                   text={item.nameWithinGroup}
                   onClick={() => toggleFilter(group.key, item.value)}
+                  style={group.buttonStyle}
                 />
               ))}
             </Row>

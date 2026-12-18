@@ -105,6 +105,7 @@ export class FodaStopDepartureFilters {
       sortOrder: automaticLineFilterSortOrder,
       items: items,
       forceSingleList: this._raw.linesForceSingleList,
+      buttonStyle: "regular",
     });
   }
 
@@ -139,6 +140,7 @@ export class FodaStopDepartureFilters {
       sortOrder: automaticPositionFilterSortOrder,
       items: items,
       forceSingleList: this._raw.positionsForceSingleList,
+      buttonStyle: "large",
     });
   }
 
@@ -158,10 +160,13 @@ export class FodaStopDepartureFilters {
         sortOrder: g.sortOrder,
         items: items,
         forceSingleList: g.forceSingleList,
+        buttonStyle: g.buttonStyle,
       });
     });
   }
 }
+
+type FodaStopDepartureFilterGroupButtonStyle = "regular" | "large";
 
 type FodaStopDepartureFilterGroupFields = {
   readonly key: string;
@@ -169,6 +174,7 @@ type FodaStopDepartureFilterGroupFields = {
   readonly sortOrder: number;
   readonly items: readonly FodaStopDepartureFilter[];
   readonly forceSingleList: boolean;
+  readonly buttonStyle: FodaStopDepartureFilterGroupButtonStyle;
 };
 
 export class FodaStopDepartureFilterGroup {
@@ -177,6 +183,7 @@ export class FodaStopDepartureFilterGroup {
   readonly sortOrder: number;
   readonly items: readonly FodaStopDepartureFilter[];
   readonly forceSingleList: boolean;
+  readonly buttonStyle: FodaStopDepartureFilterGroupButtonStyle;
 
   constructor(fields: FodaStopDepartureFilterGroupFields) {
     this.key = fields.key;
@@ -184,6 +191,7 @@ export class FodaStopDepartureFilterGroup {
     this.sortOrder = fields.sortOrder;
     this.items = fields.items;
     this.forceSingleList = fields.forceSingleList;
+    this.buttonStyle = fields.buttonStyle;
   }
 
   hasValue(value: string): boolean {

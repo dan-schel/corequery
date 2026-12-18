@@ -49,6 +49,7 @@ export class MultiversionalStopFoda {
             value: item.value,
           })),
           forceSingleList: group.forceSingleList,
+          buttonStyle: group.buttonStyle,
         })),
       },
     };

@@ -20,6 +20,8 @@ export type StopDepartureFiltersConfig<CustomContextType> = {
   readonly customGroups: readonly CustomStopDepartureFilterGroupConfig<CustomContextType>[];
 };
 
+export type DepartureFilterButtonStyle = "regular" | "large";
+
 export type CustomStopDepartureFilterGroupConfig<CustomContextType> = {
   readonly key: string;
   readonly name: string;
@@ -27,6 +29,7 @@ export type CustomStopDepartureFilterGroupConfig<CustomContextType> = {
   readonly items: readonly CustomStopDepartureFilterConfig[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
   readonly forceSingleList?: boolean;
+  readonly buttonStyle?: DepartureFilterButtonStyle;
 };
 
 export type CustomStopDepartureFilterConfig = {

@@ -1,6 +1,7 @@
 import {
   type CustomStopDepartureFilterConfig,
   type CustomStopDepartureFilterGroupConfig,
+  type DepartureFilterButtonStyle,
 } from "@/server/config/index.js";
 import type { DepartureFilterFunctionBuilder } from "@/server/data/departure-filters/types.js";
 import { DepartureFilterExpressionClause } from "@/shared/data/departure-filters/departure-filter-expression-clause.js";
@@ -14,6 +15,7 @@ type DepartureFiltersGroupFields<CustomContextType> = {
   readonly items: DepartureFiltersGroupItemFields[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
   readonly forceSingleList: boolean;
+  readonly buttonStyle: DepartureFilterButtonStyle;
 };
 
 export class DepartureFiltersGroup<CustomContextType> {
@@ -23,6 +25,7 @@ export class DepartureFiltersGroup<CustomContextType> {
   readonly items: DepartureFiltersGroupItem[];
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
   readonly forceSingleList: boolean;
+  readonly buttonStyle: DepartureFilterButtonStyle;
 
   constructor(fields: DepartureFiltersGroupFields<CustomContextType>) {
     this.key = fields.key;
@@ -31,6 +34,7 @@ export class DepartureFiltersGroup<CustomContextType> {
     this.items = fields.items;
     this.functionBuilder = fields.functionBuilder;
     this.forceSingleList = fields.forceSingleList;
+    this.buttonStyle = fields.buttonStyle;
   }
 
   hasValue(value: string) {
@@ -59,6 +63,7 @@ export class DepartureFiltersGroup<CustomContextType> {
       items: config.items.map((x) => DepartureFiltersGroupItem.build(x)),
       functionBuilder: config.functionBuilder,
       forceSingleList: config.forceSingleList ?? true,
+      buttonStyle: config.buttonStyle ?? "regular",
     });
   }
 }
