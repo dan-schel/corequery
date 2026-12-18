@@ -127,7 +127,11 @@ export class FodaStopDepartureFilters {
           value: position.id.toFixed(),
         });
       })
-      .sort((a, b) => a.nameWithinGroup.localeCompare(b.nameWithinGroup));
+      .sort((a, b) =>
+        a.nameWithinGroup.localeCompare(b.nameWithinGroup, "en", {
+          numeric: true,
+        }),
+      );
 
     return new FodaStopDepartureFilterGroup({
       key: automaticPositionFilterKey,
