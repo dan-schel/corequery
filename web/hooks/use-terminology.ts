@@ -29,6 +29,11 @@ const pluralStopsTerms = {
   station: "stations",
 };
 
+export const singularLineTerms = {
+  line: "line",
+  route: "route",
+};
+
 const pluralLinesTerms = {
   line: "lines",
   route: "routes",
@@ -57,6 +62,15 @@ const positionIndicatorHeaders = {
   "wharf": "Wharf",
   "wharf-and-side": "Wharf/Side",
   "stand": "Stand",
+};
+
+export const singularPositionTerm = {
+  "platform": "platform",
+  "track": "track",
+  "bay": "bay",
+  "wharf": "wharf",
+  "wharf-and-side": "wharf/side",
+  "stand": "stand",
 };
 
 export function useTerminology() {

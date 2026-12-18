@@ -47,6 +47,7 @@ function StopPageContent(props: StopPageContentProps) {
     useState<Temporal.PlainDateTime | null>(null);
   const [selectedFilter, setSelectedFilter] =
     useState<DepartureFilterExpression>(DepartureFilterExpression.DEFAULT);
+  const [preferSingleList, setPreferSingleList] = useState(false);
 
   const instant =
     selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??
@@ -54,11 +55,14 @@ function StopPageContent(props: StopPageContentProps) {
 
   const feeds = useMemo(() => {
     const filters = props.stop.departureFilters;
+    const forceSingleList = filters.shouldForceSingleList(selectedFilter, foda);
 
-    if (filters.shouldForceSingleList(selectedFilter, foda)) {
+    if (forceSingleList || preferSingleList) {
       return [
         {
-          title: `Filtered ${pluralServicesTerm}`,
+          title: forceSingleList
+            ? `Filtered ${pluralServicesTerm}`
+            : `All ${pluralServicesTerm}`,
           stopId: props.stop.id,
           desiredCount: 10,
           filterExpression: selectedFilter.asString(),
@@ -74,7 +78,7 @@ function StopPageContent(props: StopPageContentProps) {
         };
       });
     }
-  }, [foda, pluralServicesTerm, props.stop, selectedFilter]);
+  }, [foda, pluralServicesTerm, preferSingleList, props.stop, selectedFilter]);
 
   return (
     <Page
@@ -99,6 +103,9 @@ function StopPageContent(props: StopPageContentProps) {
           filters={props.stop.departureFilters}
           selectedFilter={selectedFilter}
           setSelectedFilter={setSelectedFilter}
+          preferSingleList={preferSingleList}
+          setPreferSingleList={setPreferSingleList}
+          isSingleListAnyway={props.stop.defaultDepartureFeeds.length < 2}
         />
         <DepartureFeeds class="z-0" feeds={feeds} instant={instant} />
       </Column>

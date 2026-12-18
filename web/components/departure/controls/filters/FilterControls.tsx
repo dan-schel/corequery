@@ -10,14 +10,18 @@ import { useTerminology } from "@/web/hooks/use-terminology";
 import { FilterButton } from "@/web/components/departure/controls/filters/FilterButton";
 import { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
-import { useMemo, useState } from "preact/hooks";
-import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
+import { useMemo } from "preact/hooks";
+import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
+import { MingcuteRefresh3Line } from "@/web/components/icons/MingcuteRefresh3Line";
 
 type FilterControlsProps = {
   class?: string;
   filters: FodaStopDepartureFilters;
   selectedFilter: DepartureFilterExpression;
   setSelectedFilter: (filter: DepartureFilterExpression) => void;
+  preferSingleList: boolean;
+  setPreferSingleList: (value: boolean) => void;
+  forceSingleList: boolean;
   onClose: () => void;
 };
 
@@ -32,7 +36,6 @@ export function FilterControls(props: FilterControlsProps) {
 
   const showArrivals = props.selectedFilter.showArrivals;
   const showDropOffOnly = props.selectedFilter.showDropOffOnly;
-  const [preferSingleList, setPreferSingleList] = useState(false);
 
   function toggleFilter(key: string, value: string) {
     const selectedFilter = props.selectedFilter;
@@ -58,12 +61,17 @@ export function FilterControls(props: FilterControlsProps) {
     }
   }
 
-  function toggleArrivals() {
+  function handleToggleArrivals() {
     props.setSelectedFilter(props.selectedFilter.toggleShowArrivals());
   }
 
-  function toggleDropOffOnly() {
+  function handleToggleDropOffOnly() {
     props.setSelectedFilter(props.selectedFilter.toggleShowDropOffOnly());
+  }
+
+  function handleReset() {
+    props.setSelectedFilter(DepartureFilterExpression.DEFAULT);
+    props.setPreferSingleList(false);
   }
 
   return (
@@ -86,6 +94,7 @@ export function FilterControls(props: FilterControlsProps) {
                   active={props.selectedFilter.has(group.key, item.value)}
                   text={item.nameWithinGroup}
                   onClick={() => toggleFilter(group.key, item.value)}
+                  style={group.buttonStyle}
                 />
               ))}
             </Row>
@@ -99,24 +108,27 @@ export function FilterControls(props: FilterControlsProps) {
         <Switch
           label="Show arrivals"
           checked={showArrivals}
-          onChange={toggleArrivals}
+          onChange={handleToggleArrivals}
         />
         <Switch
           label={`Show drop off only ${pluralServicesTerm}`}
           checked={showDropOffOnly}
-          onChange={toggleDropOffOnly}
+          onChange={handleToggleDropOffOnly}
         />
-
-        {
-          // TODO: Turn this purely decorative switch into something useful!
-          // Remember that when certain filters are used, it should "lock" on.
-        }
         <Switch
           label={`Show all ${pluralServicesTerm} in a single list`}
-          checked={preferSingleList}
-          onChange={setPreferSingleList}
+          checked={props.preferSingleList || props.forceSingleList}
+          onChange={props.setPreferSingleList}
+          disabled={props.forceSingleList}
         />
-
+      </Column>
+      <Row xAlign="space-between">
+        <Button
+          class="self-end"
+          icon={MingcuteRefresh3Line}
+          text="Reset"
+          onClick={handleReset}
+        />
         <Button
           class="self-end"
           theme="accent"
@@ -124,7 +136,7 @@ export function FilterControls(props: FilterControlsProps) {
           text="Set"
           onClick={props.onClose}
         />
-      </Column>
+      </Row>
     </Column>
   );
 }

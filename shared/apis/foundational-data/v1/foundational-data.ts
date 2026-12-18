@@ -73,6 +73,7 @@ export const stopFodaSchema = z.object({
           .array()
           .readonly(),
         forceSingleList: z.boolean(),
+        buttonStyle: z.enum(["regular", "large"]),
       })
       .array()
       .readonly(),

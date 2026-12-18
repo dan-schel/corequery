@@ -47,6 +47,7 @@ const backgroundStyles = clsx(backgroundStylesArr);
 
 const roundingStyles = {
   sm: "rounded-sm",
+  lg: "rounded-lg",
   full: "rounded-full",
   none: "",
 };
