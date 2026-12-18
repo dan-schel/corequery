@@ -10,7 +10,7 @@ import { useTerminology } from "@/web/hooks/use-terminology";
 import { FilterButton } from "@/web/components/departure/controls/filters/FilterButton";
 import { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
-import { useMemo, useState } from "preact/hooks";
+import { useMemo } from "preact/hooks";
 import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
 import { MingcuteRefresh3Line } from "@/web/components/icons/MingcuteRefresh3Line";
 
@@ -19,6 +19,9 @@ type FilterControlsProps = {
   filters: FodaStopDepartureFilters;
   selectedFilter: DepartureFilterExpression;
   setSelectedFilter: (filter: DepartureFilterExpression) => void;
+  preferSingleList: boolean;
+  setPreferSingleList: (value: boolean) => void;
+  forceSingleList: boolean;
   onClose: () => void;
 };
 
@@ -33,7 +36,6 @@ export function FilterControls(props: FilterControlsProps) {
 
   const showArrivals = props.selectedFilter.showArrivals;
   const showDropOffOnly = props.selectedFilter.showDropOffOnly;
-  const [preferSingleList, setPreferSingleList] = useState(false);
 
   function toggleFilter(key: string, value: string) {
     const selectedFilter = props.selectedFilter;
@@ -69,7 +71,7 @@ export function FilterControls(props: FilterControlsProps) {
 
   function handleReset() {
     props.setSelectedFilter(DepartureFilterExpression.DEFAULT);
-    setPreferSingleList(false);
+    props.setPreferSingleList(false);
   }
 
   return (
@@ -112,15 +114,11 @@ export function FilterControls(props: FilterControlsProps) {
           checked={showDropOffOnly}
           onChange={handleToggleDropOffOnly}
         />
-
-        {
-          // TODO: Turn this purely decorative switch into something useful!
-          // Remember that when certain filters are used, it should "lock" on.
-        }
         <Switch
           label={`Show all ${pluralServicesTerm} in a single list`}
-          checked={preferSingleList}
-          onChange={setPreferSingleList}
+          checked={props.preferSingleList || props.forceSingleList}
+          onChange={props.setPreferSingleList}
+          disabled={props.forceSingleList}
         />
       </Column>
       <Row xAlign="space-between">

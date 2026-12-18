@@ -14,6 +14,9 @@ type DepartureControlsProps = {
   filters: FodaStopDepartureFilters;
   selectedFilter: DepartureFilterExpression;
   setSelectedFilter: (filter: DepartureFilterExpression) => void;
+  preferSingleList: boolean;
+  setPreferSingleList: (value: boolean) => void;
+  isSingleListAnyway: boolean;
 };
 
 export function DepartureControls(props: DepartureControlsProps) {
@@ -34,6 +37,9 @@ export function DepartureControls(props: DepartureControlsProps) {
             filters={props.filters}
             selectedFilter={props.selectedFilter}
             setSelectedFilter={props.setSelectedFilter}
+            preferSingleList={props.preferSingleList}
+            setPreferSingleList={props.setPreferSingleList}
+            isSingleListAnyway={props.isSingleListAnyway}
           />
         </Grid>
       </Grid>

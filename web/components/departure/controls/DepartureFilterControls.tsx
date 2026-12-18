@@ -11,6 +11,9 @@ export type DepartureFilterControlsProps = {
   filters: FodaStopDepartureFilters;
   selectedFilter: DepartureFilterExpression;
   setSelectedFilter: (filter: DepartureFilterExpression) => void;
+  preferSingleList: boolean;
+  setPreferSingleList: (value: boolean) => void;
+  isSingleListAnyway: boolean;
 };
 
 export function DepartureFilterControls(props: DepartureFilterControlsProps) {
@@ -18,6 +21,13 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
 
   const [draftSelectedFilter, setDraftSelectedFilter] =
     useState<DepartureFilterExpression>(props.selectedFilter);
+  const [draftPreferSingleList, setDraftPreferSingleList] = useState<boolean>(
+    props.preferSingleList,
+  );
+
+  const forceSingleList = useMemo(() => {
+    return props.filters.shouldForceSingleList(draftSelectedFilter, foda);
+  }, [draftSelectedFilter, foda, props.filters]);
 
   const label = useMemo(
     () => props.filters.format(props.selectedFilter, foda),
@@ -31,6 +41,7 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
 
   function handleClose() {
     props.setSelectedFilter(draftSelectedFilter);
+    props.setPreferSingleList(draftPreferSingleList);
   }
 
   return (
@@ -47,6 +58,9 @@ export function DepartureFilterControls(props: DepartureFilterControlsProps) {
           filters={props.filters}
           selectedFilter={draftSelectedFilter}
           setSelectedFilter={setDraftSelectedFilter}
+          preferSingleList={draftPreferSingleList}
+          setPreferSingleList={setDraftPreferSingleList}
+          forceSingleList={forceSingleList || props.isSingleListAnyway}
           onClose={close}
         />
       )}

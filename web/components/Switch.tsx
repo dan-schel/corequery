@@ -19,6 +19,8 @@ const pillStylesArr = [
   "peer-checked:peer-active:bg-accent-active",
   "peer-checked:[&>div]:translate-x-3",
   "peer-checked:[&>div]:bg-on-accent",
+
+  "peer-disabled:opacity-50",
 ];
 
 const circleStylesArr = [
@@ -43,6 +45,7 @@ type SwitchProps = {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  disabled?: boolean;
 };
 
 export function Switch(props: SwitchProps) {
@@ -61,13 +64,17 @@ export function Switch(props: SwitchProps) {
 
         checked={props.checked}
         onChange={(e) => props.onChange(e.currentTarget.checked)}
+
+        disabled={props.disabled}
       />
 
       <div class={pillStyles}>
         <div class={circleStyles} />
       </div>
 
-      <TextBlock class="select-none shrink py-1">{props.label}</TextBlock>
+      <TextBlock class="select-none shrink py-1 peer-disabled:text-fg-weak">
+        {props.label}
+      </TextBlock>
     </Row>
   );
 }
