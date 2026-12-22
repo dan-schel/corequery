@@ -30,6 +30,8 @@ export type LineDiagramShapeConfig =
 export type LinearLineDiagramShapeConfig = {
   type: "linear";
   stops: readonly LineDiagramStopConfig[];
+  continuingAboveText?: string | null;
+  continuingBelowText?: string | null;
 };
 
 export type BranchLineDiagramShapeConfig = {
