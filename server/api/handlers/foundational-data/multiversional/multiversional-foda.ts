@@ -21,6 +21,15 @@ import type z from "zod";
 // succeed as it only knows how to call the v1 API, so the hash will always
 // differ.
 
+type JsonSerializable =
+  | undefined
+  | string
+  | number
+  | boolean
+  | null
+  | { [field: string]: JsonSerializable }
+  | readonly JsonSerializable[];
+
 export class MultiversionalFoda {
   readonly hash: string;
 
@@ -43,10 +52,6 @@ export class MultiversionalFoda {
     return new MultiversionalFoda(MultiversionalFoda._buildObj(app));
   }
 
-  // TODO: Do something to enforce that the return type of `_buildObj` is a
-  // plain object (i.e. doesn't contain any class instances or other
-  // non-serializable values). I remember doing something in ItIsBuses that did
-  // this (a `JsonSerializable` type or something).
   private static _buildObj<CustomContextType>(
     app: Corequery<CustomContextType>,
   ) {
@@ -88,7 +93,7 @@ export class MultiversionalFoda {
         name: s.name,
         debugPageSystemPath: s.debugPageSystemPath,
       })),
-    };
+    } satisfies JsonSerializable;
   }
 
   // Just like `hash`, this value can also be memoized in this class if we want.
