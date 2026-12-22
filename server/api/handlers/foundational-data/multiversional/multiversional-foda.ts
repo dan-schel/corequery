@@ -4,6 +4,7 @@ import { MultiversionalLineFoda } from "@/server/api/handlers/foundational-data/
 import { MultiversionalStopFoda } from "@/server/api/handlers/foundational-data/multiversional/multiversional-stop-foda.js";
 import type { fodaSchema as fodaV1Schema } from "@/shared/apis/foundational-data/v1/foundational-data.js";
 import type z from "zod";
+import type { JsonSerializable } from "@/server/api/handlers/foundational-data/multiversional/json-serializable.js";
 
 // This class exists because the `hash` value returned for FODA must remain
 // identical across different versions of the FODA API for the same FODA. This
@@ -20,15 +21,6 @@ import type z from "zod";
 // that client that it needs to update its FODA, but the client will never
 // succeed as it only knows how to call the v1 API, so the hash will always
 // differ.
-
-type JsonSerializable =
-  | undefined
-  | string
-  | number
-  | boolean
-  | null
-  | { [field: string]: JsonSerializable }
-  | readonly JsonSerializable[];
 
 export class MultiversionalFoda {
   readonly hash: string;

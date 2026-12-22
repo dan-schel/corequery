@@ -3,6 +3,7 @@ import { getHexCodesForColor } from "@/server/data/color.js";
 import type { lineFodaSchema as lineFodaV1Schema } from "@/shared/apis/foundational-data/v1/foundational-data.js";
 import type z from "zod";
 import { MultiversionalLineDiagramFoda } from "@/server/api/handlers/foundational-data/multiversional/multiversional-line-diagram-foda.js";
+import type { JsonSerializable } from "@/server/api/handlers/foundational-data/multiversional/json-serializable.js";
 
 export class MultiversionalLineFoda {
   constructor(
@@ -20,7 +21,7 @@ export class MultiversionalLineFoda {
       urlPath: line.urlPath,
       color: line.color != null ? getHexCodesForColor(line.color) : null,
       diagram: MultiversionalLineDiagramFoda.build(line.diagram).obj,
-    };
+    } satisfies JsonSerializable;
   }
 
   toFodaV1(): z.input<typeof lineFodaV1Schema> {

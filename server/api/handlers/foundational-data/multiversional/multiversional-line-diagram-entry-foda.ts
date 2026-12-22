@@ -2,6 +2,7 @@ import type { LineDiagramEntry } from "@/server/data/line/line-diagram-entry.js"
 import type { lineDiagramEntryFodaSchema as lineDiagramEntryFodaV1Schema } from "@/shared/apis/foundational-data/v1/foundational-data.js";
 import type z from "zod";
 import { getHexCodesForColor } from "@/server/data/color.js";
+import type { JsonSerializable } from "@/server/api/handlers/foundational-data/multiversional/json-serializable.js";
 
 export class MultiversionalLineDiagramEntryFoda {
   constructor(
@@ -21,7 +22,7 @@ export class MultiversionalLineDiagramEntryFoda {
       name: diagram.name,
       color: diagram.color != null ? getHexCodesForColor(diagram.color) : null,
       shape: diagram.shape,
-    };
+    } satisfies JsonSerializable;
   }
 
   toFodaV1(): z.input<typeof lineDiagramEntryFodaV1Schema> {
