@@ -87,6 +87,9 @@ export function FilterControls(props: FilterControlsProps) {
         {availableFilterGroups.map((group) => (
           <Column key={group.key} class="gap-3">
             <TextBlock style="strong">{group.name}</TextBlock>
+            {group.infoString != null && (
+              <TextBlock style="small">{group.infoString}</TextBlock>
+            )}
             <Row wrap class="gap-1">
               {group.items.map((item) => (
                 <FilterButton

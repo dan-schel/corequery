@@ -15,6 +15,8 @@ import {
   positionFormattingSchemes,
   singularLineTerms,
   singularPositionTerm,
+  singularPositionTermCapitalised,
+  singularServiceTerm,
 } from "@/web/hooks/use-terminology";
 import { nonNull } from "@dan-schel/js-utils";
 import type z from "zod";
@@ -106,6 +108,7 @@ export class FodaStopDepartureFilters {
       items: items,
       forceSingleList: this._raw.linesForceSingleList,
       buttonStyle: "regular",
+      infoString: null,
     });
   }
 
@@ -117,6 +120,9 @@ export class FodaStopDepartureFilters {
     const stop = foda.stops.require(this._stopId);
     const formatter = positionFormattingSchemes[foda.terminology.stopPosition];
     const term = singularPositionTerm[foda.terminology.stopPosition];
+    const termCapitalised =
+      singularPositionTermCapitalised[foda.terminology.stopPosition];
+    const serviceTerm = singularServiceTerm[foda.terminology.service];
 
     const items = this._raw.positions
       .map((p) => {
@@ -141,6 +147,9 @@ export class FodaStopDepartureFilters {
       items: items,
       forceSingleList: this._raw.positionsForceSingleList,
       buttonStyle: "large",
+      infoString: this._raw.showPositionsUnreliableWarning
+        ? `${termCapitalised} filtering can be unreliable, especially if the ${term} a ${serviceTerm} will use is unknown.`
+        : null,
     });
   }
 
@@ -161,6 +170,7 @@ export class FodaStopDepartureFilters {
         items: items,
         forceSingleList: g.forceSingleList,
         buttonStyle: g.buttonStyle,
+        infoString: g.infoString,
       });
     });
   }
@@ -175,6 +185,7 @@ type FodaStopDepartureFilterGroupFields = {
   readonly items: readonly FodaStopDepartureFilter[];
   readonly forceSingleList: boolean;
   readonly buttonStyle: FodaStopDepartureFilterGroupButtonStyle;
+  readonly infoString: string | null;
 };
 
 export class FodaStopDepartureFilterGroup {
@@ -184,6 +195,7 @@ export class FodaStopDepartureFilterGroup {
   readonly items: readonly FodaStopDepartureFilter[];
   readonly forceSingleList: boolean;
   readonly buttonStyle: FodaStopDepartureFilterGroupButtonStyle;
+  readonly infoString: string | null;
 
   constructor(fields: FodaStopDepartureFilterGroupFields) {
     this.key = fields.key;
@@ -192,6 +204,7 @@ export class FodaStopDepartureFilterGroup {
     this.items = fields.items;
     this.forceSingleList = fields.forceSingleList;
     this.buttonStyle = fields.buttonStyle;
+    this.infoString = fields.infoString;
   }
 
   hasValue(value: string): boolean {
