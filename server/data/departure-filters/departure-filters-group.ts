@@ -16,6 +16,7 @@ type DepartureFiltersGroupFields<CustomContextType> = {
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
   readonly forceSingleList: boolean;
   readonly buttonStyle: DepartureFilterButtonStyle;
+  readonly infoString: string | null;
 };
 
 export class DepartureFiltersGroup<CustomContextType> {
@@ -26,6 +27,7 @@ export class DepartureFiltersGroup<CustomContextType> {
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
   readonly forceSingleList: boolean;
   readonly buttonStyle: DepartureFilterButtonStyle;
+  readonly infoString: string | null;
 
   constructor(fields: DepartureFiltersGroupFields<CustomContextType>) {
     this.key = fields.key;
@@ -35,6 +37,7 @@ export class DepartureFiltersGroup<CustomContextType> {
     this.functionBuilder = fields.functionBuilder;
     this.forceSingleList = fields.forceSingleList;
     this.buttonStyle = fields.buttonStyle;
+    this.infoString = fields.infoString;
   }
 
   hasValue(value: string) {
@@ -64,6 +67,7 @@ export class DepartureFiltersGroup<CustomContextType> {
       functionBuilder: config.functionBuilder,
       forceSingleList: config.forceSingleList ?? true,
       buttonStyle: config.buttonStyle ?? "regular",
+      infoString: config.infoString ?? null,
     });
   }
 }

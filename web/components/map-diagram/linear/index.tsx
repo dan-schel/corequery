@@ -55,7 +55,9 @@ export function LinearMapDiagram(props: LinearMapDiagramProps) {
     [],
   );
 
-  if (data.structure.stops.length < 2) {
+  // 1 stop is ok, given that there might be `continuingAboveContent` or
+  // `continuingBelowContent`.
+  if (data.structure.stops.length < 1) {
     return <MapDiagramError />;
   }
 

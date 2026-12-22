@@ -17,6 +17,7 @@ export type StopDepartureFiltersConfig<CustomContextType> = {
   readonly linesForceSingleList?: boolean;
   readonly positions: "off" | "all" | readonly number[];
   readonly positionsForceSingleList?: boolean;
+  readonly showPositionsUnreliableWarning?: boolean;
   readonly customGroups: readonly CustomStopDepartureFilterGroupConfig<CustomContextType>[];
 };
 
@@ -30,6 +31,7 @@ export type CustomStopDepartureFilterGroupConfig<CustomContextType> = {
   readonly functionBuilder: DepartureFilterFunctionBuilder<CustomContextType>;
   readonly forceSingleList?: boolean;
   readonly buttonStyle?: DepartureFilterButtonStyle;
+  readonly infoString?: string | null;
 };
 
 export type CustomStopDepartureFilterConfig = {

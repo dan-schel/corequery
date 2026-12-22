@@ -58,6 +58,7 @@ export const stopFodaSchema = z.object({
     linesForceSingleList: z.boolean(),
     positions: z.number().array().readonly(),
     positionsForceSingleList: z.boolean(),
+    showPositionsUnreliableWarning: z.boolean(),
 
     customGroups: z
       .object({
@@ -74,6 +75,7 @@ export const stopFodaSchema = z.object({
           .readonly(),
         forceSingleList: z.boolean(),
         buttonStyle: z.enum(["regular", "large"]),
+        infoString: z.string().nullable(),
       })
       .array()
       .readonly(),

@@ -82,6 +82,11 @@ function ServicePageContent(props: ServicePageContentProps) {
     [foda.formatTimezone, props.movement],
   );
 
+  const isArrival = props.movementIndex === props.service.movements.length - 1;
+  const pretitle = isArrival
+    ? `${scheduledTimeStr} ${singularServiceTerm} arriving at`
+    : `${scheduledTimeStr} ${singularServiceTerm} to`;
+
   return (
     <Page
       {...useCollapsingHeaders({
@@ -93,9 +98,7 @@ function ServicePageContent(props: ServicePageContentProps) {
         overriddenContent: (
           <Column class="gap-6">
             <Column class="gap-4">
-              <TextBlock>
-                {scheduledTimeStr} {singularServiceTerm} to
-              </TextBlock>
+              <TextBlock>{pretitle}</TextBlock>
               <TextBlock style="megatitle">
                 {props.service.primaryDestinationText}
               </TextBlock>

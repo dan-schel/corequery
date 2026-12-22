@@ -20,6 +20,7 @@ type StopDepartureFiltersFields<CustomContextType> = {
   readonly linesForceSingleList: boolean;
   readonly positions: readonly number[];
   readonly positionsForceSingleList: boolean;
+  readonly showPositionsUnreliableWarning: boolean;
 
   readonly customGroups: readonly DepartureFiltersGroup<CustomContextType>[];
 };
@@ -29,6 +30,7 @@ export class StopDepartureFilters<CustomContextType> {
   readonly linesForceSingleList: boolean;
   readonly positions: readonly number[];
   readonly positionsForceSingleList: boolean;
+  readonly showPositionsUnreliableWarning: boolean;
 
   readonly customGroups: readonly DepartureFiltersGroup<CustomContextType>[];
 
@@ -37,6 +39,7 @@ export class StopDepartureFilters<CustomContextType> {
     this.linesForceSingleList = fields.linesForceSingleList;
     this.positions = fields.positions;
     this.positionsForceSingleList = fields.positionsForceSingleList;
+    this.showPositionsUnreliableWarning = fields.showPositionsUnreliableWarning;
     this.customGroups = fields.customGroups;
   }
 
@@ -119,6 +122,8 @@ export class StopDepartureFilters<CustomContextType> {
       linesForceSingleList: config.linesForceSingleList ?? true,
       positions,
       positionsForceSingleList: config.positionsForceSingleList ?? true,
+      showPositionsUnreliableWarning:
+        config.showPositionsUnreliableWarning ?? false,
       customGroups,
     });
   }
