@@ -4,6 +4,7 @@ import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { LinearMapDiagram } from "@/web/components/map-diagram/linear";
 import { buildStopStructures } from "@/web/components/pages/line/diagram/utils/build-stop-structures";
 import type { LinearMapDiagramStructure } from "@/web/components/map-diagram/linear/types";
+import { StartsContinuesLinesList } from "@/web/components/pages/line/diagram/shapes/StartsContinuesLinesList";
 
 type LinearLineDiagramProps = {
   class?: string;
@@ -17,8 +18,20 @@ export function LinearLineDiagram(props: LinearLineDiagramProps) {
     () => ({
       type: "linear",
       stops: buildStopStructures(foda, props.diagram.stops),
+      continuingAboveContent:
+        props.diagram.continuingAboveLines.length > 0 ? (
+          <StartsContinuesLinesList
+            lineIds={props.diagram.continuingAboveLines}
+          />
+        ) : null,
+      continuingBelowContent:
+        props.diagram.continuingBelowLines.length > 0 ? (
+          <StartsContinuesLinesList
+            lineIds={props.diagram.continuingBelowLines}
+          />
+        ) : null,
     }),
-    [foda, props.diagram.stops],
+    [foda, props.diagram],
   );
 
   return (

@@ -16,7 +16,7 @@ export function LineDiagram(props: LineDiagramProps) {
     <Grid
       class={clsx(
         props.class,
-        "bg-bg-raised px-4 py-8 justify-center rounded-sm border border-soft-border",
+        "bg-bg-raised px-6 py-8 justify-center rounded-sm border border-soft-border",
       )}
     >
       <Content diagram={props.diagram} />

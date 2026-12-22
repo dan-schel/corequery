@@ -2,6 +2,7 @@ import type { LineDiagram } from "@/server/data/line/line-diagram.js";
 import type { lineDiagramFodaSchema as lineDiagramFodaV1Schema } from "@/shared/apis/foundational-data/v1/foundational-data.js";
 import type z from "zod";
 import { MultiversionalLineDiagramEntryFoda } from "@/server/api/handlers/foundational-data/multiversional/multiversional-line-diagram-entry-foda.js";
+import type { JsonSerializable } from "@/server/api/handlers/foundational-data/multiversional/json-serializable.js";
 
 export class MultiversionalLineDiagramFoda {
   constructor(
@@ -20,7 +21,7 @@ export class MultiversionalLineDiagramFoda {
         (entry) => MultiversionalLineDiagramEntryFoda.build(entry).obj,
       ),
       fallbackStopList: diagram.getFallbackStopList(),
-    };
+    } satisfies JsonSerializable;
   }
 
   toFodaV1(): z.input<typeof lineDiagramFodaV1Schema> {

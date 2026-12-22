@@ -4,6 +4,7 @@ import { MultiversionalLineFoda } from "@/server/api/handlers/foundational-data/
 import { MultiversionalStopFoda } from "@/server/api/handlers/foundational-data/multiversional/multiversional-stop-foda.js";
 import type { fodaSchema as fodaV1Schema } from "@/shared/apis/foundational-data/v1/foundational-data.js";
 import type z from "zod";
+import type { JsonSerializable } from "@/server/api/handlers/foundational-data/multiversional/json-serializable.js";
 
 // This class exists because the `hash` value returned for FODA must remain
 // identical across different versions of the FODA API for the same FODA. This
@@ -43,10 +44,6 @@ export class MultiversionalFoda {
     return new MultiversionalFoda(MultiversionalFoda._buildObj(app));
   }
 
-  // TODO: Do something to enforce that the return type of `_buildObj` is a
-  // plain object (i.e. doesn't contain any class instances or other
-  // non-serializable values). I remember doing something in ItIsBuses that did
-  // this (a `JsonSerializable` type or something).
   private static _buildObj<CustomContextType>(
     app: Corequery<CustomContextType>,
   ) {
@@ -88,7 +85,7 @@ export class MultiversionalFoda {
         name: s.name,
         debugPageSystemPath: s.debugPageSystemPath,
       })),
-    };
+    } satisfies JsonSerializable;
   }
 
   // Just like `hash`, this value can also be memoized in this class if we want.
