@@ -10,6 +10,11 @@ export type FrontendServiceTimeType =
 type FrontendServiceMovementType =
   "originating" | "regular" | "terminating" | "passing";
 
+export type FrontendServiceMovementPosition = {
+  readonly id: number;
+  readonly confidence: "high" | "low";
+};
+
 type FrontendServiceTime = {
   readonly timeType: FrontendServiceTimeType;
   readonly time: Temporal.Instant;
@@ -19,7 +24,7 @@ type FrontendServiceTime = {
 type FrontendServiceMovementFields = {
   readonly type: FrontendServiceMovementType;
   readonly stopId: number;
-  readonly positionId: number | null;
+  readonly position: FrontendServiceMovementPosition | null;
   readonly arrival: FrontendServiceTime | null;
   readonly departure: FrontendServiceTime | null;
   readonly picksUp: boolean;
@@ -29,7 +34,7 @@ type FrontendServiceMovementFields = {
 export class FrontendServiceMovement {
   readonly type: FrontendServiceMovementType;
   readonly stopId: number;
-  readonly positionId: number | null;
+  readonly position: FrontendServiceMovementPosition | null;
   readonly arrival: FrontendServiceTime | null;
   readonly departure: FrontendServiceTime | null;
   readonly picksUp: boolean;
@@ -38,7 +43,7 @@ export class FrontendServiceMovement {
   constructor(fields: FrontendServiceMovementFields) {
     this.type = fields.type;
     this.stopId = fields.stopId;
-    this.positionId = fields.positionId;
+    this.position = fields.position;
     this.arrival = fields.arrival;
     this.departure = fields.departure;
     this.picksUp = fields.picksUp;
@@ -87,7 +92,7 @@ export class FrontendServiceMovement {
     return new FrontendServiceMovement({
       type: movement.type,
       stopId: movement.stopId,
-      positionId: movement.positionId,
+      position: movement.position,
       arrival: FrontendServiceMovement._wrapTime(movement.arrival),
       departure: FrontendServiceMovement._wrapTime(movement.departure),
       picksUp: movement.picksUp,

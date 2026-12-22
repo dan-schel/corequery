@@ -21,7 +21,12 @@ export const departureSchema = z.object({
     // So that it can link to a service page.
     index: z.number(),
 
-    positionId: z.number().nullable(),
+    position: z
+      .object({
+        id: z.number(),
+        confidence: z.enum(["high", "low"]),
+      })
+      .nullable(),
 
     // "time" not "departureTime", as for arrivals it'll be the arrival time.
     timeType: z.enum([

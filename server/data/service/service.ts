@@ -145,8 +145,8 @@ export class Service {
     const movements = [
       new ServiceOriginatingMovement({
         stopId: origination.stopId,
-        originalPositionId: null,
-        currentPositionId: null,
+        originalPosition: null,
+        currentPosition: null,
 
         departureTimeType: "scheduled-time" as const,
         departureTime: origination.time,
@@ -158,8 +158,8 @@ export class Service {
 
         return new ServiceRegularMovement({
           stopId,
-          originalPositionId: null,
-          currentPositionId: null,
+          originalPosition: null,
+          currentPosition: null,
 
           arrivalTimeType: "scheduled-time" as const,
           arrivalTime: time,
@@ -176,8 +176,8 @@ export class Service {
 
       new ServiceTerminatingMovement({
         stopId: termination.stopId,
-        originalPositionId: null,
-        currentPositionId: null,
+        originalPosition: null,
+        currentPosition: null,
 
         arrivalTimeType: "scheduled-time" as const,
         arrivalTime: termination.time,

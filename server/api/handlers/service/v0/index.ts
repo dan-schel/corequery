@@ -51,7 +51,7 @@ function toApiMovement(x: ServiceMovement): ApiMovement {
     return {
       type: x.type,
       stopId: x.stopId,
-      positionId: x.currentPositionId,
+      position: x.currentPosition,
       arrival: null,
       departure: {
         timeType: x.departureTimeType,
@@ -65,7 +65,7 @@ function toApiMovement(x: ServiceMovement): ApiMovement {
     return {
       type: x.type,
       stopId: x.stopId,
-      positionId: x.currentPositionId,
+      position: x.currentPosition,
       arrival: {
         timeType: x.arrivalTimeType,
         time: x.arrivalTime.toString(),
@@ -83,7 +83,7 @@ function toApiMovement(x: ServiceMovement): ApiMovement {
     return {
       type: x.type,
       stopId: x.stopId,
-      positionId: x.currentPositionId,
+      position: x.currentPosition,
       arrival: {
         timeType: x.arrivalTimeType,
         time: x.arrivalTime.toString(),
@@ -97,7 +97,7 @@ function toApiMovement(x: ServiceMovement): ApiMovement {
     return {
       type: x.type,
       stopId: x.stopId,
-      positionId: null,
+      position: null,
       arrival: null,
       departure: null,
       picksUp: false,

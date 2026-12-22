@@ -43,13 +43,15 @@ export function ServiceDiagramServicingMovement(
   const url = CorequeryUrls.stop(stopData.urlPath);
 
   const positionStr = useMemo(() => {
-    if (props.movement.positionId == null) return null;
+    if (props.movement.position == null) return null;
 
     const position = foda.stops
       .require(props.movement.stopId)
-      .positions.require(props.movement.positionId);
+      .positions.require(props.movement.position.id);
 
-    return formatPosition(position.name);
+    const suffix = props.movement.position.confidence === "low" ? "?" : "";
+
+    return `${formatPosition(position.name)}${suffix}`;
   }, [foda, formatPosition, props.movement]);
 
   const typeStr = useMemo(() => {
