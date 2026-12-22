@@ -20,11 +20,15 @@ export function LinearLineDiagram(props: LinearLineDiagramProps) {
       stops: buildStopStructures(foda, props.diagram.stops),
       continuingAboveContent:
         props.diagram.continuingAboveText != null ? (
-          <TextBlock>{props.diagram.continuingAboveText}</TextBlock>
+          <TextBlock style="skipped-stop">
+            {props.diagram.continuingAboveText}
+          </TextBlock>
         ) : null,
       continuingBelowContent:
         props.diagram.continuingBelowText != null ? (
-          <TextBlock>{props.diagram.continuingBelowText}</TextBlock>
+          <TextBlock style="skipped-stop">
+            {props.diagram.continuingBelowText}
+          </TextBlock>
         ) : null,
     }),
     [foda, props.diagram],
