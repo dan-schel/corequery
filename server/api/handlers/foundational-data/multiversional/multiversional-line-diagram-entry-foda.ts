@@ -32,8 +32,8 @@ export class MultiversionalLineDiagramEntryFoda {
       return {
         type: "linear" as const,
         stops: shape.stops,
-        continuingAboveText: shape.continuingAboveText,
-        continuingBelowText: shape.continuingBelowText,
+        continuingAboveLines: shape.continuingAboveLines,
+        continuingBelowLines: shape.continuingBelowLines,
       };
     } else if (shape.type === "branch") {
       return {

@@ -10,28 +10,28 @@ export type LineDiagramShape =
 
 type LinearLineDiagramShapeFields = {
   readonly stops: readonly LineDiagramStopConfig[];
-  readonly continuingAboveText: string | null;
-  readonly continuingBelowText: string | null;
+  readonly continuingAboveLines: readonly number[];
+  readonly continuingBelowLines: readonly number[];
 };
 
 export class LinearLineDiagramShape {
   readonly type = "linear";
 
   readonly stops: readonly LineDiagramStopConfig[];
-  readonly continuingAboveText: string | null;
-  readonly continuingBelowText: string | null;
+  readonly continuingAboveLines: readonly number[];
+  readonly continuingBelowLines: readonly number[];
 
   constructor(fields: LinearLineDiagramShapeFields) {
     this.stops = fields.stops;
-    this.continuingAboveText = fields.continuingAboveText;
-    this.continuingBelowText = fields.continuingBelowText;
+    this.continuingAboveLines = fields.continuingAboveLines;
+    this.continuingBelowLines = fields.continuingBelowLines;
   }
 
   static build(config: LinearLineDiagramShapeConfig): LinearLineDiagramShape {
     return new LinearLineDiagramShape({
       stops: config.stops,
-      continuingAboveText: config.continuingAboveText ?? null,
-      continuingBelowText: config.continuingBelowText ?? null,
+      continuingAboveLines: config.continuingAboveLines ?? [],
+      continuingBelowLines: config.continuingBelowLines ?? [],
     });
   }
 }

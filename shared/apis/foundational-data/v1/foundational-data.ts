@@ -93,8 +93,8 @@ export const lineDiagramEntryFodaSchema = z.union([
     name: z.string().nullable(),
     color: colorFodaSchema.nullable(),
     stops: lineDiagramStopFodaSchema.array().readonly(),
-    continuingAboveText: z.string().nullable(),
-    continuingBelowText: z.string().nullable(),
+    continuingAboveLines: z.number().array().readonly(),
+    continuingBelowLines: z.number().array().readonly(),
   }),
   z.object({
     type: z.literal("branch"),
