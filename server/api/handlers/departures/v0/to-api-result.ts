@@ -33,7 +33,7 @@ export async function toApiResult<CustomContextType>(
 
     movement: {
       index: movementIndex,
-      positionId: movement.currentPositionId,
+      position: movement.currentPosition,
 
       timeType: movement.timeTypeRelevantToDeparturesAlgorithm,
       time: movement.timeRelevantToDeparturesAlgorithm.toString(),

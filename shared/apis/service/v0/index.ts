@@ -44,7 +44,12 @@ const resultSchema = createFodaSyncedResultSchema(
           .object({
             type: z.enum(["originating", "regular", "terminating", "passing"]),
             stopId: z.number(),
-            positionId: z.number().nullable(),
+            position: z
+              .object({
+                id: z.number(),
+                confidence: z.enum(["high", "low"]),
+              })
+              .nullable(),
             arrival: timeSchema.nullable(),
             departure: timeSchema.nullable(),
             picksUp: z.boolean(),

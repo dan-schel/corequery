@@ -4,11 +4,12 @@ import { TextBlock } from "@/web/components/core/TextBlock";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useMemo } from "preact/hooks";
 import { useTerminology } from "@/web/hooks/use-terminology";
+import type { FrontendServiceMovementPosition } from "@/web/data/service/frontend-service-movement";
 
 type DeparturePlatformIndicatorProps = {
   class?: string;
   stopId: number;
-  positionId: number | null;
+  position: FrontendServiceMovementPosition | null;
 };
 
 export function DeparturePositionIndicator(
@@ -18,12 +19,14 @@ export function DeparturePositionIndicator(
   const { positionIndicatorHeader } = useTerminology();
 
   const name = useMemo(() => {
-    if (props.positionId == null) return null;
+    if (props.position == null) return null;
 
     const stop = foda.stops.require(props.stopId);
-    const position = stop.positions.require(props.positionId);
-    return position.name;
-  }, [foda, props.stopId, props.positionId]);
+    const position = stop.positions.require(props.position.id);
+    const suffix = props.position.confidence === "low" ? "?" : "";
+
+    return `${position.name}${suffix}`;
+  }, [foda, props.stopId, props.position]);
 
   if (name == null) return null;
 

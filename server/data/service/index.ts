@@ -5,6 +5,7 @@ export * from "./connection/service-connection.js";
 export * from "./service-movement.js";
 export * from "./service-originating-movement.js";
 export * from "./service-passing-movement.js";
+export * from "./service-position.js";
 export * from "./service-regular-movement.js";
 export * from "./service-source.js";
 export * from "./service-terminating-movement.js";

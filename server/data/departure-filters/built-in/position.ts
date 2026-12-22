@@ -26,7 +26,10 @@ export const filterFunctionBuilder: GenericDepartureFilterFunctionBuilder = (
   if (positionIds.length === 0) return unrecognisedFilter;
 
   const func: DepartureFilterFunction = (departure) => {
-    return positionIds.some((x) => departure.movement.currentPositionId === x);
+    const position = departure.movement.currentPosition;
+    if (position == null) return false;
+
+    return positionIds.includes(position.id);
   };
 
   const amendedClause = clause.withValues(validValues);

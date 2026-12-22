@@ -84,7 +84,7 @@ export function Departure(props: DepartureProps) {
         <DeparturePositionIndicator
           class="-mb-0.5"
           stopId={props.departure.stopId}
-          positionId={props.departure.positionId}
+          position={props.departure.position}
         />
       </Row>
     </Column>

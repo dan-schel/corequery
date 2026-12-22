@@ -1,9 +1,10 @@
+import type { ServicePosition } from "@/server/data/service/service-position.js";
 import type { ServiceTimeType } from "@/server/data/service/service-time-type.js";
 
 type ServiceTerminatingMovementFields = {
   readonly stopId: number;
-  readonly originalPositionId: number | null;
-  readonly currentPositionId: number | null;
+  readonly originalPosition: ServicePosition | null;
+  readonly currentPosition: ServicePosition | null;
 
   readonly arrivalTimeType: ServiceTimeType;
   readonly arrivalTime: Temporal.Instant;
@@ -12,8 +13,8 @@ type ServiceTerminatingMovementFields = {
 
 export class ServiceTerminatingMovement {
   readonly stopId: number;
-  readonly originalPositionId: number | null;
-  readonly currentPositionId: number | null;
+  readonly originalPosition: ServicePosition | null;
+  readonly currentPosition: ServicePosition | null;
 
   readonly arrivalTimeType: ServiceTimeType;
   readonly arrivalTime: Temporal.Instant;
@@ -21,8 +22,8 @@ export class ServiceTerminatingMovement {
 
   constructor(fields: ServiceTerminatingMovementFields) {
     this.stopId = fields.stopId;
-    this.originalPositionId = fields.originalPositionId;
-    this.currentPositionId = fields.currentPositionId;
+    this.originalPosition = fields.originalPosition;
+    this.currentPosition = fields.currentPosition;
 
     this.arrivalTimeType = fields.arrivalTimeType;
     this.arrivalTime = fields.arrivalTime;

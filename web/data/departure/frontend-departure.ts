@@ -2,7 +2,10 @@ import type { DEPARTURES_V0 } from "@/shared/apis";
 import type { TextColor } from "@/web/components/core/ColoredText";
 import { FormattedServiceTimes } from "@/web/components/service-times/formatted-service-times";
 import { FrontendDepartureStoppingPatternFormatter } from "@/web/data/departure/frontend-departure-stopping-pattern-formatter";
-import type { FrontendServiceTimeType } from "@/web/data/service/frontend-service-movement";
+import type {
+  FrontendServiceMovementPosition,
+  FrontendServiceTimeType,
+} from "@/web/data/service/frontend-service-movement";
 import type { ClientFodaSyncedResultOf } from "@/web/hooks/api/types";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 
@@ -27,7 +30,7 @@ type FrontendDepartureFields = {
 
   readonly movementIndex: number;
   readonly stopId: number;
-  readonly positionId: number | null;
+  readonly position: FrontendServiceMovementPosition | null;
   readonly timeType: FrontendServiceTimeType;
   readonly time: Temporal.Instant;
   readonly formerTime: Temporal.Instant | null;
@@ -51,7 +54,7 @@ export class FrontendDeparture {
 
   readonly movementIndex: number;
   readonly stopId: number;
-  readonly positionId: number | null;
+  readonly position: FrontendServiceMovementPosition | null;
   readonly timeType: FrontendServiceTimeType;
   readonly time: Temporal.Instant;
   readonly formerTime: Temporal.Instant | null;
@@ -74,7 +77,7 @@ export class FrontendDeparture {
 
     this.movementIndex = fields.movementIndex;
     this.stopId = fields.stopId;
-    this.positionId = fields.positionId;
+    this.position = fields.position;
     this.timeType = fields.timeType;
     this.time = fields.time;
     this.formerTime = fields.formerTime;
@@ -120,7 +123,7 @@ export class FrontendDeparture {
 
       movementIndex: departure.movement.index,
       stopId,
-      positionId: departure.movement.positionId ?? null,
+      position: departure.movement.position,
       timeType: departure.movement.timeType,
       time: Temporal.Instant.from(departure.movement.time),
       formerTime:
