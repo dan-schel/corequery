@@ -27,7 +27,7 @@ export function DepartureFeeds(props: DepartureFeedsProps) {
       feeds: props.feeds.map((x) => ({ ...x, skips: [] })),
     },
     {
-      retryIntervalsMs: [1000, 5000],
+      retryIntervalsMs: [1000, 3000, 5000],
     },
   );
 
