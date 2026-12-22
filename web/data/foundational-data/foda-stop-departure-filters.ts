@@ -143,7 +143,7 @@ export class FodaStopDepartureFilters {
       items: items,
       forceSingleList: this._raw.positionsForceSingleList,
       buttonStyle: "large",
-      infoString: true
+      infoString: this._raw.showPositionsUnreliableWarning
         ? `Using these filters will also hide any ${servicesTerm} with an unknown ${term}.`
         : null,
     });
