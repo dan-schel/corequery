@@ -15,8 +15,6 @@ import {
   positionFormattingSchemes,
   singularLineTerms,
   singularPositionTerm,
-  singularPositionTermCapitalised,
-  singularServiceTerm,
 } from "@/web/hooks/use-terminology";
 import { nonNull } from "@dan-schel/js-utils";
 import type z from "zod";
@@ -120,9 +118,7 @@ export class FodaStopDepartureFilters {
     const stop = foda.stops.require(this._stopId);
     const formatter = positionFormattingSchemes[foda.terminology.stopPosition];
     const term = singularPositionTerm[foda.terminology.stopPosition];
-    const termCapitalised =
-      singularPositionTermCapitalised[foda.terminology.stopPosition];
-    const serviceTerm = singularServiceTerm[foda.terminology.service];
+    const servicesTerm = pluralServicesTerms[foda.terminology.service];
 
     const items = this._raw.positions
       .map((p) => {
@@ -147,8 +143,8 @@ export class FodaStopDepartureFilters {
       items: items,
       forceSingleList: this._raw.positionsForceSingleList,
       buttonStyle: "large",
-      infoString: this._raw.showPositionsUnreliableWarning
-        ? `${termCapitalised} filtering can be unreliable, especially if the ${term} a ${serviceTerm} will use is unknown.`
+      infoString: true
+        ? `Using these filters will also hide any ${servicesTerm} with an unknown ${term}.`
         : null,
     });
   }

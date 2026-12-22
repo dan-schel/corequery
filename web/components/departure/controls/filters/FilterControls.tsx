@@ -13,6 +13,9 @@ import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useMemo } from "preact/hooks";
 import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
 import { MingcuteRefresh3Line } from "@/web/components/icons/MingcuteRefresh3Line";
+import { UilInfoCircle } from "@/web/components/icons/UilInfoCircle";
+import { VerticalBleed } from "@/web/components/core/VerticalBleed";
+import { getTextBoxHeightRem } from "@/web/components/core/TextBoxTrim";
 
 type FilterControlsProps = {
   class?: string;
@@ -88,7 +91,14 @@ export function FilterControls(props: FilterControlsProps) {
           <Column key={group.key} class="gap-3">
             <TextBlock style="strong">{group.name}</TextBlock>
             {group.infoString != null && (
-              <TextBlock style="small">{group.infoString}</TextBlock>
+              <Row class="gap-1 my-1">
+                <VerticalBleed heightRem={getTextBoxHeightRem("text-sm")}>
+                  <UilInfoCircle class="text-fg text-icon-md" />
+                </VerticalBleed>
+                <TextBlock style="small" class="shrink">
+                  {group.infoString}
+                </TextBlock>
+              </Row>
             )}
             <Row wrap class="gap-1">
               {group.items.map((item) => (

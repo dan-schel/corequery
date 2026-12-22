@@ -39,7 +39,7 @@ const pluralLinesTerms = {
   route: "routes",
 };
 
-export const singularServiceTerm = {
+const singularServiceTerm = {
   service: "service",
   trip: "trip",
   train: "train",
@@ -72,7 +72,6 @@ export const singularPositionTerm = {
   "wharf-and-side": "wharf/side",
   "stand": "stand",
 };
-export const singularPositionTermCapitalised = positionIndicatorHeaders;
 
 export function useTerminology() {
   const { foda } = useFoundationalData();
