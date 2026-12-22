@@ -3,6 +3,8 @@ import type { lineDiagramEntryFodaSchema as lineDiagramEntryFodaV1Schema } from 
 import type z from "zod";
 import { getHexCodesForColor } from "@/server/data/color.js";
 import type { JsonSerializable } from "@/server/api/handlers/foundational-data/multiversional/json-serializable.js";
+import type { LineDiagramShape } from "@/server/data/line/line-diagram-shape.js";
+import { assertNever } from "@dan-schel/js-utils";
 
 export class MultiversionalLineDiagramEntryFoda {
   constructor(
@@ -21,8 +23,35 @@ export class MultiversionalLineDiagramEntryFoda {
     return {
       name: diagram.name,
       color: diagram.color != null ? getHexCodesForColor(diagram.color) : null,
-      shape: diagram.shape,
+      shape: MultiversionalLineDiagramEntryFoda._buildShapeObj(diagram.shape),
     } satisfies JsonSerializable;
+  }
+
+  private static _buildShapeObj(shape: LineDiagramShape) {
+    if (shape.type === "linear") {
+      return {
+        type: "linear" as const,
+        stops: shape.stops,
+        continuingAboveText: shape.continuingAboveText,
+        continuingBelowText: shape.continuingBelowText,
+      };
+    } else if (shape.type === "branch") {
+      return {
+        type: "branch" as const,
+        commonStops: shape.commonStops,
+        branchAStops: shape.branchAStops,
+        branchBStops: shape.branchBStops,
+      };
+    } else if (shape.type === "loop") {
+      return {
+        type: "loop" as const,
+        loopLeftStops: shape.loopLeftStops,
+        loopRightStops: shape.loopRightStops,
+        mainStops: shape.mainStops,
+      };
+    } else {
+      return assertNever(shape);
+    }
   }
 
   toFodaV1(): z.input<typeof lineDiagramEntryFodaV1Schema> {
