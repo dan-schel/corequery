@@ -22,7 +22,8 @@ type ServiceDiagramProps = {
 };
 
 export function ServiceDiagram(props: ServiceDiagramProps) {
-  const canCollapse = props.movementIndex > 2;
+  const isArrival = props.movementIndex === props.service.movements.length - 1;
+  const canCollapse = props.movementIndex > 2 && !isArrival;
   const [collapsed, setCollapsed] = useState(canCollapse);
 
   const handleExpand = useCallback(() => setCollapsed(false), []);
