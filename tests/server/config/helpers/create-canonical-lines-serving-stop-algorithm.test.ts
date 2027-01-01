@@ -24,15 +24,12 @@ describe("createCanonicalLinesServingStopAlgorithm", () => {
             diagram: createDiagramWithStops([2, 3]),
           }),
         ],
-        lineTagSuccession: {},
       });
 
     expect(getCanonicalLinesServingStop(1, Tags.EMPTY)).toEqual([10, 20]);
   });
 
   it("only returns lines from the highest-priority populated tier", () => {
-    const GREAT_LINE = 101;
-    const AWFUL_LINE = 102;
     const HIGH_PRIORITY = 103;
     const LOW_PRIORITY = 104;
 
@@ -41,24 +38,20 @@ describe("createCanonicalLinesServingStopAlgorithm", () => {
         lines: [
           createLine({
             id: 1,
-            tags: [GREAT_LINE],
+            tags: [HIGH_PRIORITY],
             diagram: createDiagramWithStops([77, 78]),
           }),
           createLine({
             id: 2,
-            tags: [AWFUL_LINE],
+            tags: [LOW_PRIORITY],
             diagram: createDiagramWithStops([77, 78]),
           }),
           createLine({
             id: 3,
-            tags: [AWFUL_LINE],
+            tags: [LOW_PRIORITY],
             diagram: createDiagramWithStops([77, 78]),
           }),
         ],
-        lineTagSuccession: {
-          [GREAT_LINE]: [HIGH_PRIORITY],
-          [AWFUL_LINE]: [LOW_PRIORITY],
-        },
         tierLinesByTag: [HIGH_PRIORITY, LOW_PRIORITY],
       });
 
@@ -82,7 +75,6 @@ describe("createCanonicalLinesServingStopAlgorithm", () => {
             diagram: createDiagramWithStops([5]),
           }),
         ],
-        lineTagSuccession: {},
         tierLinesByTag: [TIERED_TAG],
       });
 
@@ -113,7 +105,6 @@ describe("createCanonicalLinesServingStopAlgorithm", () => {
             },
           }),
         ],
-        lineTagSuccession: {},
       });
 
     expect(getCanonicalLinesServingStop(1, Tags.EMPTY)).toEqual([10]);

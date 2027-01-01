@@ -18,7 +18,6 @@ export type LintableConfig<CustomContextType> = {
   readonly footer: CorequeryConfig<CustomContextType>["footer"];
   readonly aboutPage: CorequeryConfig<CustomContextType>["aboutPage"];
   readonly linesPage: CorequeryConfig<CustomContextType>["linesPage"];
-  readonly tags: CorequeryConfig<CustomContextType>["tags"];
   readonly getCanonicalLinesServingStop: CorequeryConfig<CustomContextType>["getCanonicalLinesServingStop"];
 
   // TODO: Lint this.

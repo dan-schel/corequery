@@ -68,14 +68,10 @@ export class Corequery<CustomContextType = unknown> {
 
     this.stops = StopCollection.build(
       this._config.stops,
-      this._config.tags.stopTagSuccession,
       this._config.getCanonicalLinesServingStop,
       this._config.getFiltersAndFeedsForStop,
     );
-    this.lines = LineCollection.build(
-      this._config.lines,
-      this._config.tags.lineTagSuccession,
-    );
+    this.lines = LineCollection.build(this._config.lines);
     this.services = ServiceRepository.build(this._config.serviceSources);
 
     this.landingPageConfig = this._config.landingPage;
