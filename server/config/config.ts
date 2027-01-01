@@ -7,7 +7,6 @@ import type {
   LineConfig,
   LinesPageConfig,
   StopConfig,
-  TagsConfig,
   TerminologyConfig,
 } from "@/server/config/types/index.js";
 import type { Logger } from "@/server/logger/logger.js";
@@ -28,7 +27,6 @@ export type CorequeryConfig<CustomContextType> = {
   readonly footer: FooterConfig;
   readonly aboutPage: AboutPageConfig;
   readonly linesPage: LinesPageConfig;
-  readonly tags: TagsConfig;
   readonly getCanonicalLinesServingStop: GetCanonicalLinesServingStopConfig;
   readonly getFiltersAndFeedsForStop: GetFiltersAndFeedsForStopConfig<CustomContextType>;
   readonly getViaStringForDeparture?: GetViaStringForDepartureConfig;

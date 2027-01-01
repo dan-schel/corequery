@@ -4,7 +4,6 @@ import type {
 } from "@/server/config/types/line-config.js";
 import type { StopConfig } from "@/server/config/types/stop-config.js";
 import type { LinesPageConfig } from "@/server/config/types/lines-page-config.js";
-import type { TagsConfig } from "@/server/config/types/tags-config.js";
 
 export function createStop(overrides: Partial<StopConfig> = {}): StopConfig {
   return {
@@ -66,17 +65,6 @@ export function createLinesPage(
 ): LinesPageConfig {
   return {
     sections: [],
-    ...overrides,
-  };
-}
-
-export function createTagsConfig(
-  overrides: Partial<TagsConfig> = {},
-): TagsConfig {
-  return {
-    stopTagSuccession: {},
-    lineTagSuccession: {},
-    serviceTagSuccession: {},
     ...overrides,
   };
 }

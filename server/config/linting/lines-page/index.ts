@@ -4,27 +4,13 @@ import { checkLinesPageAllLinesListed } from "@/server/config/linting/lines-page
 import { checkLinesPageNoDuplicateLines } from "@/server/config/linting/lines-page/no-duplicate-lines.js";
 import type { LinesPageConfig } from "@/server/config/types/lines-page-config.js";
 import type { LineConfig } from "@/server/config/types/line-config.js";
-import type { TagSuccessionConfig } from "@/server/config/types/tags-config.js";
 
 export function lintLinesPageConfig(
   issues: IssueCollector,
   linesPage: LinesPageConfig,
   lines: readonly LineConfig[],
-  lineTagSuccession: TagSuccessionConfig,
   options: Record<number, LinesPageLineLintOptions>,
 ): void {
-  checkLinesPageAllLinesListed(
-    issues,
-    linesPage,
-    lines,
-    lineTagSuccession,
-    options,
-  );
-  checkLinesPageNoDuplicateLines(
-    issues,
-    linesPage,
-    lines,
-    lineTagSuccession,
-    options,
-  );
+  checkLinesPageAllLinesListed(issues, linesPage, lines, options);
+  checkLinesPageNoDuplicateLines(issues, linesPage, lines, options);
 }

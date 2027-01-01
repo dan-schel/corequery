@@ -4,7 +4,6 @@ import type {
   GetCanonicalLinesServingStopConfig,
   GetFiltersAndFeedsForStopConfig,
   StopConfig,
-  TagSuccessionConfig,
 } from "@/server/config/index.js";
 
 export class StopCollection<CustomContextType> extends Collection<
@@ -13,18 +12,12 @@ export class StopCollection<CustomContextType> extends Collection<
 > {
   static build<CustomContextType>(
     stops: readonly StopConfig[],
-    stopTagSuccession: TagSuccessionConfig,
     getCanonicalLinesServingStop: GetCanonicalLinesServingStopConfig,
     getFiltersAndFeedsForStop: GetFiltersAndFeedsForStopConfig<CustomContextType>,
   ) {
     return new StopCollection<CustomContextType>(
       stops.map((s) =>
-        Stop.build(
-          s,
-          stopTagSuccession,
-          getCanonicalLinesServingStop,
-          getFiltersAndFeedsForStop,
-        ),
+        Stop.build(s, getCanonicalLinesServingStop, getFiltersAndFeedsForStop),
       ),
     );
   }

@@ -4,8 +4,6 @@ import type {
   LineDiagramConfig,
   LineDiagramStopTypeConfig,
 } from "@/server/config/types/line-config.js";
-import type { TagSuccessionConfig } from "@/server/config/types/tags-config.js";
-import { Tags } from "@/server/data/tags.js";
 import { extractStopsFromLineDiagramShape } from "@/server/config/helpers/extract-stops-from-line-diagram-shape.js";
 
 const isCanonicalMapping: Record<LineDiagramStopTypeConfig, boolean> = {
@@ -15,7 +13,6 @@ const isCanonicalMapping: Record<LineDiagramStopTypeConfig, boolean> = {
 
 type Options = {
   readonly lines: readonly LineConfig[];
-  readonly lineTagSuccession: TagSuccessionConfig;
 
   /**
    * Defines tiers such that lines from a subsequent tier are ignored if the
@@ -34,15 +31,10 @@ type Options = {
 export function createCanonicalLinesServingStopAlgorithm(
   options: Options,
 ): GetCanonicalLinesServingStopConfig {
-  const lines = options.lines.map((line) => ({
-    ...line,
-    tags: Tags.build(line.tags, options.lineTagSuccession),
-  }));
-
   const tierLinesByTag = options.tierLinesByTag ?? [];
 
   return (stopId, _tags) => {
-    const allCandidateLines = lines.filter((line) =>
+    const allCandidateLines = options.lines.filter((line) =>
       isStopInDiagram(stopId, line.diagram),
     );
 
@@ -53,7 +45,9 @@ export function createCanonicalLinesServingStopAlgorithm(
     // Assign each line to a tier, using 0 as the default if tier unclear.
     const linesByTier = new Map<number, number[]>();
     for (const line of allCandidateLines) {
-      const foundTier = tierLinesByTag.findIndex((tag) => line.tags.has(tag));
+      const foundTier = tierLinesByTag.findIndex((tag) =>
+        line.tags.includes(tag),
+      );
       const tier = foundTier === -1 ? 0 : foundTier;
       linesByTier.set(tier, [...(linesByTier.get(tier) ?? []), line.id]);
     }

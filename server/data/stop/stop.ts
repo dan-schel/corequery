@@ -1,6 +1,5 @@
 import type {
   StopConfig,
-  TagSuccessionConfig,
   GetCanonicalLinesServingStopConfig,
   GetFiltersAndFeedsForStopConfig,
 } from "@/server/config/index.js";
@@ -50,12 +49,11 @@ export class Stop<CustomContextType> {
 
   static build<CustomContextType>(
     stopConfig: StopConfig,
-    stopTagSuccession: TagSuccessionConfig,
     getCanonicalLinesServingStop: GetCanonicalLinesServingStopConfig,
     getFiltersAndFeedsForStop: GetFiltersAndFeedsForStopConfig<CustomContextType>,
   ): Stop<CustomContextType> {
     const positions = StopPosition.buildAll(stopConfig.positions);
-    const tags = Tags.build(stopConfig.tags, stopTagSuccession);
+    const tags = Tags.build(stopConfig.tags);
 
     const canonicalLinesServingStop = getCanonicalLinesServingStop(
       stopConfig.id,
@@ -73,7 +71,7 @@ export class Stop<CustomContextType> {
     return new Stop<CustomContextType>({
       id: stopConfig.id,
       name: stopConfig.name,
-      tags: Tags.build(stopConfig.tags, stopTagSuccession),
+      tags,
       urlPath: stopConfig.urlPath,
       location: Location.buildIfPresent(stopConfig.location),
       positions: positions,

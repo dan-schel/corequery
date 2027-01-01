@@ -17,14 +17,13 @@ describe("checkLinesPageNoDuplicateLines", () => {
       linesPage,
       lines,
       {},
-      {},
     );
 
     expectIssueMessages(issues, []);
   });
 
   it("returns issues when a line appears twice", () => {
-    const lines = [createLine({ id: 1, tags: [10] })];
+    const lines = [createLine({ id: 1, tags: [10, 11] })];
     const linesPage = createLinesPage({
       sections: [
         { tag: 10, name: "A" },
@@ -36,7 +35,6 @@ describe("checkLinesPageNoDuplicateLines", () => {
       checkLinesPageNoDuplicateLines,
       linesPage,
       lines,
-      { 10: [11] },
       {},
     );
 
@@ -58,7 +56,6 @@ describe("checkLinesPageNoDuplicateLines", () => {
       checkLinesPageNoDuplicateLines,
       linesPage,
       lines,
-      {},
       { 1: { ignoreDuplicatedLine: true } },
     );
 

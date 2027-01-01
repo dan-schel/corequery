@@ -1,15 +1,10 @@
 import { Collection } from "@/shared/data/collection.js";
 import { Line } from "@/server/data/line/line.js";
-import type { LineConfig, TagSuccessionConfig } from "@/server/config/index.js";
+import type { LineConfig } from "@/server/config/index.js";
 
 export class LineCollection extends Collection<number, Line> {
-  static build(
-    stops: readonly LineConfig[],
-    lineTagSuccession: TagSuccessionConfig,
-  ) {
-    return new LineCollection(
-      stops.map((s) => Line.build(s, lineTagSuccession)),
-    );
+  static build(stops: readonly LineConfig[]) {
+    return new LineCollection(stops.map((s) => Line.build(s)));
   }
 
   protected _getID(item: Line): number {

@@ -1,5 +1,3 @@
-import type { TagSuccessionConfig } from "@/server/config/index.js";
-
 export class Tags {
   static readonly EMPTY = new Tags(new Set());
 
@@ -13,26 +11,7 @@ export class Tags {
     return Array.from(this._tags);
   }
 
-  static build(
-    explicitTags: readonly number[],
-    tagSuccessionConfig: TagSuccessionConfig,
-  ): Tags {
-    const tags = new Set<number>(explicitTags);
-
-    let runAgain = true;
-    while (runAgain) {
-      runAgain = false;
-      for (const tag of tags) {
-        const successorTags = tagSuccessionConfig[tag] ?? [];
-        for (const succTag of successorTags) {
-          if (!tags.has(succTag)) {
-            tags.add(succTag);
-            runAgain = true;
-          }
-        }
-      }
-    }
-
-    return new Tags(tags);
+  static build(tags: readonly number[]): Tags {
+    return new Tags(new Set(tags));
   }
 }

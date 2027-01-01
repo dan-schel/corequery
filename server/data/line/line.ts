@@ -1,4 +1,4 @@
-import type { LineConfig, TagSuccessionConfig } from "@/server/config/index.js";
+import type { LineConfig } from "@/server/config/index.js";
 import { Tags } from "@/server/data/tags.js";
 import { type Color } from "@/server/data/color.js";
 import { LineDiagram } from "@/server/data/line/line-diagram.js";
@@ -29,14 +29,11 @@ export class Line {
     this.diagram = fields.diagram;
   }
 
-  static build(
-    lineConfig: LineConfig,
-    lineTagSuccession: TagSuccessionConfig,
-  ): Line {
+  static build(lineConfig: LineConfig): Line {
     return new Line({
       id: lineConfig.id,
       name: lineConfig.name,
-      tags: Tags.build(lineConfig.tags, lineTagSuccession),
+      tags: Tags.build(lineConfig.tags),
       urlPath: lineConfig.urlPath,
       color: lineConfig.color,
       diagram: LineDiagram.build(lineConfig.diagram),

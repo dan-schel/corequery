@@ -9,14 +9,13 @@ import {
 
 describe("checkLinesPageAllLinesListed", () => {
   it("returns no issues when all lines are listed", () => {
-    const lines = [createLine({ id: 1, tags: [1] })];
+    const lines = [createLine({ id: 1, tags: [10] })];
     const linesPage = createLinesPage({ sections: [{ tag: 10, name: "A" }] });
 
     const issues = collectIssues(
       checkLinesPageAllLinesListed,
       linesPage,
       lines,
-      { 1: [10] },
       {},
     );
 
@@ -31,7 +30,6 @@ describe("checkLinesPageAllLinesListed", () => {
       checkLinesPageAllLinesListed,
       linesPage,
       lines,
-      {},
       {},
     );
 
@@ -48,7 +46,6 @@ describe("checkLinesPageAllLinesListed", () => {
       checkLinesPageAllLinesListed,
       linesPage,
       lines,
-      {},
       { 2: { ignoreUnlistedLine: true } },
     );
 
