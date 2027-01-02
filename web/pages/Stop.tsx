@@ -13,17 +13,37 @@ import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
 import { useTerminology } from "@/web/hooks/use-terminology";
 import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
+import z from "zod";
+
+const routeSchema = z.object({
+  params: z.object({
+    id: z.string(),
+  }),
+});
 
 export default function Stop() {
-  const {
-    params: { id: stopUrlPath },
-  } = useRoute();
+  const rawRoute = useRoute();
+  const route = routeSchema.safeParse(rawRoute);
 
+  if (!route.success) {
+    // Maybe in a newer version of the frontend, these params would be valid?
+    return <NotFoundPage afterConfirming="frontend-version" />;
+  }
+
+  return <StopPageWithValidRoute route={route.data} />;
+}
+
+type StopPageWithValidRouteProps = {
+  route: z.infer<typeof routeSchema>;
+};
+
+function StopPageWithValidRoute(props: StopPageWithValidRouteProps) {
   const { foda } = useFoundationalData();
+  const urlPath = props.route.params.id;
 
   const stop = useMemo(
-    () => foda.stops.getByUrlPath(stopUrlPath ?? ""),
-    [foda.stops, stopUrlPath],
+    () => foda.stops.getByUrlPath(urlPath),
+    [foda.stops, urlPath],
   );
 
   if (stop == null) {
