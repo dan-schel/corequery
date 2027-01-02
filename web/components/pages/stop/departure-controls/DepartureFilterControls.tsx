@@ -1,7 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { MingcuteFilterLine } from "@/web/components/icons/MingcuteFilterLine";
-import { DepartureControlsPopover } from "@/web/components/departure/controls/DepartureControlsPopover";
-import { FilterControls } from "@/web/components/departure/controls/filters/FilterControls";
+import { DepartureControlsPopover } from "@/web/components/pages/stop/departure-controls/DepartureControlsPopover";
+import { FilterControls } from "@/web/components/pages/stop/departure-controls/filters/FilterControls";
 import type { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";

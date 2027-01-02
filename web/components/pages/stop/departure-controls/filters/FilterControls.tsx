@@ -7,7 +7,7 @@ import { Switch } from "@/web/components/Switch";
 import { Button } from "@/web/components/button/Button";
 import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
 import { useTerminology } from "@/web/hooks/use-terminology";
-import { FilterButton } from "@/web/components/departure/controls/filters/FilterButton";
+import { FilterButton } from "@/web/components/pages/stop/departure-controls/filters/FilterButton";
 import { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useMemo } from "preact/hooks";

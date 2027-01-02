@@ -10,7 +10,7 @@ import { DepartureFeeds } from "@/web/components/departure/DepartureFeeds";
 import { useNow } from "@/web/hooks/use-now";
 import type { FodaStop } from "@/web/data/foundational-data/foda-stop";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
-import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
+import { DepartureControls } from "@/web/components/pages/stop/departure-controls/DepartureControls";
 import { useTerminology } from "@/web/hooks/use-terminology";
 import { useUrlSyncedDepartureControls } from "@/web/components/pages/stop/use-url-synced-departure-controls";
 import z from "zod";

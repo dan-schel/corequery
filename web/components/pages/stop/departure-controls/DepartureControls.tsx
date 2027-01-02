@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Grid } from "@/web/components/core/Grid";
-import { DepartureTimeControls } from "@/web/components/departure/controls/DepartureTimeControls";
-import { DepartureFilterControls } from "@/web/components/departure/controls/DepartureFilterControls";
+import { DepartureTimeControls } from "@/web/components/pages/stop/departure-controls/DepartureTimeControls";
+import { DepartureFilterControls } from "@/web/components/pages/stop/departure-controls/DepartureFilterControls";
 import type { FodaStopDepartureFilters } from "@/web/data/foundational-data/foda-stop-departure-filters";
 import type { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
 

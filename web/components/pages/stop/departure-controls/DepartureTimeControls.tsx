@@ -3,8 +3,8 @@ import { MingcuteTimeLine } from "@/web/components/icons/MingcuteTimeLine";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { useNow } from "@/web/hooks/use-now";
 import { formatRelativeTime } from "@/web/data/time-formatting";
-import { DepartureControlsPopover } from "@/web/components/departure/controls/DepartureControlsPopover";
-import { TimeControls } from "@/web/components/departure/controls/time/TimeControls";
+import { DepartureControlsPopover } from "@/web/components/pages/stop/departure-controls/DepartureControlsPopover";
+import { TimeControls } from "@/web/components/pages/stop/departure-controls/time/TimeControls";
 
 type DepartureTimeControlsProps = {
   class?: string;
