@@ -5,8 +5,8 @@ import { Grid } from "@/web/components/core/Grid";
 import { TextBlock } from "@/web/components/core/TextBlock";
 import { NumberWheel } from "@/web/components/NumberWheel";
 import type { PickerOption } from "@/web/components/Picker";
-import { TypeableTimeInput } from "@/web/components/departure/controls/time/TypeableTimeInput";
-import { AmPmPicker } from "@/web/components/departure/controls/time/AmPmPicker";
+import { TypeableTimeInput } from "@/web/components/pages/stop/departure-controls/time/TypeableTimeInput";
+import { AmPmPicker } from "@/web/components/pages/stop/departure-controls/time/AmPmPicker";
 
 type Half = "am" | "pm";
 

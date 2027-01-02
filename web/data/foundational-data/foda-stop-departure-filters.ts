@@ -48,6 +48,28 @@ export class FodaStopDepartureFilters {
       g.items.filter((i) => filter.has(g.key, i.value)).map((i) => i.name),
     );
 
+    // TODO: This can happen because the frontend accepts anything in the
+    // `?filter=` URL param that passes `DepartureFilterExpression.parse`, and
+    // doesn't validate it against this class.
+    //
+    // Once I've implemented `amendedFilterExpression` support on the frontend,
+    // presumably the frontend will drop the bad filter and that mitigates the
+    // issue, but only after a round trip from the server. I don't see why the
+    // client shouldn't validate the string properly first! I designed
+    // `amendedFilterExpression` to deal with outdated FODA, not as a roundabout
+    // mechanism for client-side validation!
+    //
+    // (To be real, the frontend needn't even really listen to
+    // `amendedFilterExpression`. If it always validated against this class,
+    // even in reaction to FODA updates, it'd automatically amend the filter
+    // expression when the request came back purely due to the FODA sync that
+    // would follow. I still think it's useful though, as anytime
+    // `amendedFilterExpression != whatever we just sent` it can be a trigger to
+    // show a toast. That, and it just feels like good API design: if the API's
+    // gonna essentially disobey the request, it should tell the client what
+    // it's doing instead.
+    if (names.length === 0) return "No filters?";
+
     // Not using listifyAnd/listifyOr because the and/or relationship between
     // the filters depends on the group, and so formatting that correctly would
     // complex, and likely an exercise in excessive bracket use. It means this

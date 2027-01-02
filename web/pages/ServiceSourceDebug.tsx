@@ -11,18 +11,40 @@ import type { ClientFodaSyncedResultOf } from "@/web/hooks/api/types";
 import { NotFoundPage } from "@/web/components/NotFoundPage";
 import { DynamicPage } from "@/web/components/dynamic-page/DynamicPage";
 import { useCallback } from "preact/hooks";
+import z from "zod";
+
+const routeSchema = z.object({
+  params: z.object({
+    sourceId: z.string(),
+    systemPath: z.string(),
+  }),
+});
 
 export default function ServiceSourceDebug() {
-  const {
-    params: { sourceId, systemPath },
-  } = useRoute();
+  const rawRoute = useRoute();
+  const route = routeSchema.safeParse(rawRoute);
 
-  // TODO: Should I use zod to parse URL/query params?
+  if (!route.success) {
+    return <ServiceSourceDebugNotFoundPage />;
+  }
+
+  return <ServiceSourceDebugPageWithValidRoute route={route.data} />;
+}
+
+type ServiceSourceDebugPageWithValidRouteProps = {
+  route: z.infer<typeof routeSchema>;
+};
+
+function ServiceSourceDebugPageWithValidRoute(
+  props: ServiceSourceDebugPageWithValidRouteProps,
+) {
+  const { sourceId, systemPath } = props.route.params;
+
   const { data, loading, error } = useFodaSyncedQuery(
     SERVICE_SOURCE_DEBUG_PAGE_V1,
     {
-      sourceId: sourceId ?? "",
-      systemPath: systemPath ?? "",
+      sourceId,
+      systemPath,
     },
   );
 
@@ -36,7 +58,7 @@ export default function ServiceSourceDebug() {
     return (
       <ServiceSourceDebugPageContent
         key={`${sourceId}/${systemPath}`}
-        sourceId={sourceId ?? ""}
+        sourceId={sourceId}
         dynamicPage={data.dynamicPage}
       />
     );

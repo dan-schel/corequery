@@ -6,7 +6,7 @@ import { TextBlock } from "@/web/components/core/TextBlock";
 import { Button } from "@/web/components/button/Button";
 import { MingcuteCloseLine } from "@/web/components/icons/MingcuteCloseLine";
 import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
-import { TypeableTime } from "@/web/components/departure/controls/time/typeable-time";
+import { TypeableTime } from "@/web/components/pages/stop/departure-controls/time/typeable-time";
 import { Column } from "@/web/components/core/Column";
 
 type TypeableTimeInputProps = {

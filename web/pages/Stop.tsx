@@ -3,27 +3,47 @@ import { Page } from "@/web/components/page/Page";
 import { useRoute } from "preact-iso";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
 import { NotFoundPage } from "@/web/components/NotFoundPage";
-import { useMemo, useState } from "preact/hooks";
+import { useMemo } from "preact/hooks";
 import { LinesList } from "@/web/components/LinesList";
 import { useCollapsingHeaders } from "@/web/components/page/header/use-collapsing-mobile-header";
 import { DepartureFeeds } from "@/web/components/departure/DepartureFeeds";
 import { useNow } from "@/web/hooks/use-now";
 import type { FodaStop } from "@/web/data/foundational-data/foda-stop";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
-import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
+import { DepartureControls } from "@/web/components/pages/stop/departure-controls/DepartureControls";
 import { useTerminology } from "@/web/hooks/use-terminology";
-import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
+import { useUrlSyncedDepartureControls } from "@/web/components/pages/stop/departure-controls/use-url-synced-departure-controls";
+import z from "zod";
+
+const routeSchema = z.object({
+  params: z.object({
+    id: z.string(),
+  }),
+});
 
 export default function Stop() {
-  const {
-    params: { id: stopUrlPath },
-  } = useRoute();
+  const rawRoute = useRoute();
+  const route = routeSchema.safeParse(rawRoute);
 
+  if (!route.success) {
+    // Maybe in a newer version of the frontend, these params would be valid?
+    return <NotFoundPage afterConfirming="frontend-version" />;
+  }
+
+  return <StopPageWithValidRoute route={route.data} />;
+}
+
+type StopPageWithValidRouteProps = {
+  route: z.infer<typeof routeSchema>;
+};
+
+function StopPageWithValidRoute(props: StopPageWithValidRouteProps) {
   const { foda } = useFoundationalData();
+  const urlPath = props.route.params.id;
 
   const stop = useMemo(
-    () => foda.stops.getByUrlPath(stopUrlPath ?? ""),
-    [foda.stops, stopUrlPath],
+    () => foda.stops.getByUrlPath(urlPath),
+    [foda.stops, urlPath],
   );
 
   if (stop == null) {
@@ -41,13 +61,14 @@ function StopPageContent(props: StopPageContentProps) {
   const { foda } = useFoundationalData();
   const { currentMinute } = useNow();
   const { pluralServicesTerm } = useTerminology();
-
-  // TODO: Are we gonna write these to the URL?
-  const [selectedTime, setSelectedTime] =
-    useState<Temporal.PlainDateTime | null>(null);
-  const [selectedFilter, setSelectedFilter] =
-    useState<DepartureFilterExpression>(DepartureFilterExpression.DEFAULT);
-  const [preferSingleList, setPreferSingleList] = useState(false);
+  const {
+    selectedTime,
+    setSelectedTime,
+    selectedFilter,
+    setSelectedFilter,
+    preferSingleList,
+    setPreferSingleList,
+  } = useUrlSyncedDepartureControls();
 
   const instant =
     selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??

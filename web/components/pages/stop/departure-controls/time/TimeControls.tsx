@@ -4,7 +4,7 @@ import { TextBlock } from "@/web/components/core/TextBlock";
 import { MingcuteTimeLine } from "@/web/components/icons/MingcuteTimeLine";
 import { Button } from "@/web/components/button/Button";
 import { Divider } from "@/web/components/core/Divider";
-import { TimeInput } from "@/web/components/departure/controls/time/TimeInput";
+import { TimeInput } from "@/web/components/pages/stop/departure-controls/time/TimeInput";
 import { NumberWheel } from "@/web/components/NumberWheel";
 import { MingcuteCheckLine } from "@/web/components/icons/MingcuteCheckLine";
 import { useState } from "preact/hooks";
