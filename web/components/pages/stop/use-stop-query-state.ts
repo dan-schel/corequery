@@ -49,6 +49,7 @@ export function useStopQueryState() {
   function setSelectedFilter(filter: DepartureFilterExpression) {
     const value = filter.asString();
     const defaultValue = DepartureFilterExpression.DEFAULT.asString();
+
     updateQuery({ filter: value === defaultValue ? null : value });
   }
 
