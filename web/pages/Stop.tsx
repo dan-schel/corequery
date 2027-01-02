@@ -12,7 +12,7 @@ import type { FodaStop } from "@/web/data/foundational-data/foda-stop";
 import { CorequeryUrls } from "@/web/pages/corequery-urls";
 import { DepartureControls } from "@/web/components/departure/controls/DepartureControls";
 import { useTerminology } from "@/web/hooks/use-terminology";
-import { useStopQueryState } from "@/web/components/pages/stop/use-stop-query-state";
+import { useUrlSyncedDepartureControls } from "@/web/components/pages/stop/use-url-synced-departure-controls";
 import z from "zod";
 
 const routeSchema = z.object({
@@ -68,7 +68,7 @@ function StopPageContent(props: StopPageContentProps) {
     setSelectedFilter,
     preferSingleList,
     setPreferSingleList,
-  } = useStopQueryState();
+  } = useUrlSyncedDepartureControls();
 
   const instant =
     selectedTime?.toZonedDateTime(foda.formatTimezone).toInstant() ??

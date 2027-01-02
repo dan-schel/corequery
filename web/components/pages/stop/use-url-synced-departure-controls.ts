@@ -2,31 +2,43 @@ import { useLocation, useRoute } from "preact-iso";
 import { DepartureFilterExpression } from "@/shared/data/departure-filters/departure-filter-expression";
 import { booleanStringSchema, plainDateTimeSchema } from "@/shared/zod";
 import z from "zod";
-import { buildZodTransform } from "@dan-schel/js-utils";
 
 const routeSchema = z.object({
   query: z.object({
-    time: plainDateTimeSchema.optional(),
+    // Using .catch here so that an invalid time doesn't break the parsing of
+    // the other parameters, and it won't get the page stuck (given that the
+    // url params ARE the state itself).
+    //
+    // Without this, if the `time` was invalid you wouldn't even be able to set
+    // any filters at all (because despite putting the new filters in the URL,
+    // the query wouldn't parse, and so the `selectedFilter` var would never
+    // change). The user would have to interact with the time controls to clear
+    // the broken value, and THEN they could set filters (not intuitive at all,
+    // and a refresh wouldn't fix it).
+    time: plainDateTimeSchema.optional().catch(undefined),
 
+    // `DepartureFilterExpression.parse(x)` doesn't throw, so the `.catch`
+    // probably has no effect in this case, but it can't hurt.
     filter: z
       .string()
-      .transform(buildZodTransform((x) => DepartureFilterExpression.parse(x)))
-      .optional(),
+      .transform((x) => DepartureFilterExpression.parse(x))
+      .optional()
+      .catch(undefined),
 
-    singleList: booleanStringSchema.optional(),
+    singleList: booleanStringSchema.optional().catch(undefined),
   }),
 });
 
 type StopQueryParam = "time" | "filter" | "singleList";
 
-export function useStopQueryState() {
+export function useUrlSyncedDepartureControls() {
   const rawRoute = useRoute();
-  const { query } = routeSchema.parse(rawRoute);
+  const query = routeSchema.safeParse(rawRoute).data?.query;
   const { route } = useLocation();
 
-  const selectedTime = query.time ?? null;
-  const selectedFilter = query.filter ?? DepartureFilterExpression.DEFAULT;
-  const preferSingleList = query.singleList ?? false;
+  const selectedTime = query?.time ?? null;
+  const selectedFilter = query?.filter ?? DepartureFilterExpression.DEFAULT;
+  const preferSingleList = query?.singleList ?? false;
 
   function updateQuery(params: Partial<Record<StopQueryParam, string | null>>) {
     const url = new URL(window.location.href);
