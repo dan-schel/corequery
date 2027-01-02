@@ -3,7 +3,6 @@ import { Column } from "@/web/components/core/Column";
 import { Page } from "@/web/components/page/Page";
 import { useSimpleHeaders } from "@/web/components/page/header/use-simple-headers";
 import { useRoute } from "preact-iso";
-import { parseIntNull } from "@dan-schel/js-utils";
 import { useFodaSyncedQuery } from "@/web/hooks/api/use-foda-synced-query";
 import { SERVICE_V0 } from "@/shared/apis";
 import { LoadingSpinner } from "@/web/components/LoadingSpinner";
@@ -19,17 +18,41 @@ import { LinesList } from "@/web/components/LinesList";
 import { Row } from "@/web/components/core/Row";
 import type { FrontendServiceMovement } from "@/web/data/service/frontend-service-movement";
 import { useFoundationalData } from "@/web/hooks/use-foundational-data";
+import z from "zod";
+import { intStringSchema } from "@/shared/zod";
+
+const routeSchema = z.object({
+  params: z.object({
+    sourceId: z.string(),
+    intrasourceId: z.string(),
+  }),
+  query: z.object({
+    from: intStringSchema,
+  }),
+});
 
 export default function Service() {
-  const {
-    params: { sourceId, intrasourceId },
-    query: { from },
-  } = useRoute();
+  const rawRoute = useRoute();
+  const route = routeSchema.safeParse(rawRoute);
 
-  // TODO: Should I use zod to parse URL/query params?
+  if (!route.success) {
+    return <ServiceNotFoundPage />;
+  }
+
+  return <ServicePageWithValidRoute route={route.data} />;
+}
+
+type ServicePageWithValidRouteProps = {
+  route: z.infer<typeof routeSchema>;
+};
+
+function ServicePageWithValidRoute(props: ServicePageWithValidRouteProps) {
+  const { sourceId, intrasourceId } = props.route.params;
+  const movementIndex = props.route.query.from;
+
   const { data, loading, error } = useFodaSyncedQuery(SERVICE_V0, {
-    sourceId: sourceId ?? "",
-    intrasourceId: intrasourceId ?? "",
+    sourceId,
+    intrasourceId,
   });
 
   const service = useMemo(() => {
@@ -37,13 +60,12 @@ export default function Service() {
     return FrontendService.wrap(data.service);
   }, [data]);
 
-  const movementIndex = parseIntNull(from ?? "");
-
   const movement = useMemo(() => {
-    if (service == null || movementIndex == null) return null;
-    const movement = service.movements[movementIndex];
+    if (service == null) return null;
 
+    const movement = service.movements[movementIndex];
     if (movement == null || movement.isPassing) return null;
+
     return movement;
   }, [service, movementIndex]);
 
@@ -53,7 +75,7 @@ export default function Service() {
     return <ServiceErrorPage />;
   } else if (service == null) {
     return <ServiceNotFoundPage />;
-  } else if (movement == null || movementIndex == null) {
+  } else if (movement == null) {
     return <ServiceErrorPage />;
   } else {
     return (
